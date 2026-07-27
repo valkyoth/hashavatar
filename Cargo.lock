@@ -264,15 +264,15 @@ dependencies = [
 
 [[package]]
 name = "sanitization"
-version = "2.0.1"
+version = "2.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1811b2a04b8eca8d87ef9cdafec4d6899cefee224e1977ffd0e2c1e45b444c3e"
+checksum = "75e43f2762b31232062e8ba7bfbdfcbd33c80c43bf7a306a7e195c3c4f734e0f"
 
 [[package]]
 name = "sanitization-crypto-interop"
-version = "2.0.1"
+version = "2.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "15c2cc197715849f1585d220129687a722f6ee001b1d439117b337642f20c1ee"
+checksum = "f7132f605a835c043cb017aea2e00b63c6f5c5e46938a9356b1e4054a09f211c"
 dependencies = [
  "sanitization",
  "sha2",
