@@ -134,7 +134,7 @@ change pixels. Applications that require exact 1.x output should pin the latest
 
 ```toml
 [dependencies]
-hashavatar = "=1.3.0"
+hashavatar = "=1.3.1"
 ```
 
 A separate `compat-v1` package is not currently planned. It will be considered

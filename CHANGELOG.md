@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+- Refresh runtime, optional, test, and fuzz dependencies for the 1.3 maintenance line.
+- Build releases with Rust 1.100.1 and retain Rust 1.90.0 as the MSRV.
+- Update GitHub Actions and the pinned Kani verifier. Run CI on `release/1.3`.
+
 ## 1.3.0
 
 - Added the additive `AvatarRequest`/`AvatarRequestBuilder` and immutable

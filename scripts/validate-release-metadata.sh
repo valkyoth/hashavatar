@@ -34,8 +34,8 @@ if [ "$cargo_rust_version" != "1.90" ]; then
     exit 1
 fi
 
-if [ "$toolchain_version" != "1.97.1" ]; then
-    echo "release metadata: rust-toolchain.toml channel must be the development toolchain 1.97.1, got $toolchain_version" >&2
+if [ "$toolchain_version" != "1.100.1" ]; then
+    echo "release metadata: rust-toolchain.toml channel must be the development toolchain 1.100.1, got $toolchain_version" >&2
     exit 1
 fi
 
@@ -125,7 +125,7 @@ then
     exit 1
 fi
 
-if ! grep -q 'expected_kani="cargo-kani 0.67.0"' scripts/check_kani.sh \
+if ! grep -q 'expected_kani="Kani Rust Verifier 0.68.0 (cargo plugin)"' scripts/check_kani.sh \
     || ! grep -q 'expected_sbom="cargo-sbom 0.10.0"' scripts/generate-sbom.sh
 then
     echo "release metadata: Kani and SBOM tool versions must remain pinned" >&2

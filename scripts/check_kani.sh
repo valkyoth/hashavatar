@@ -42,7 +42,8 @@ if ! actual_kani="$(cargo_kani --version 2>/dev/null)"; then
     fail_or_skip "cargo kani is not installed"
 fi
 
-expected_kani="cargo-kani 0.67.0"
+expected_kani="Kani Rust Verifier 0.68.0 (cargo plugin)"
+actual_kani="$(printf '%s\n' "$actual_kani" | sed -n '1p')"
 if [ "$actual_kani" != "$expected_kani" ]; then
     fail_or_skip "expected $expected_kani, found $actual_kani"
 fi

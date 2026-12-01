@@ -29,7 +29,7 @@ The crate starts conservative: validated avatar dimensions, bounded identity inp
 
 ## Current Status
 
-The current crate version is `1.3.0`.
+The current crate version is `1.3.1`.
 
 Implemented now:
 
@@ -108,7 +108,7 @@ Planned or intentionally external:
 | --- | --- |
 | License | `MIT OR Apache-2.0` |
 | MSRV | Rust `1.90.0` |
-| Development toolchain | Rust `1.97.1` |
+| Development toolchain | Rust `1.100.1` |
 | Crate shape | Library only |
 | Runtime graph | `image`, `palette`, `rand`, `sanitization`, `sanitization-crypto-interop`, transitive `sha2`, `subtle`; optional `blake3`, `xxhash-rust`, `image/png`, `image/jpeg`, `image/gif` |
 | Unsafe policy | `#![forbid(unsafe_code)]` |
@@ -127,32 +127,20 @@ Security-control details live in [docs/SECURITY_CONTROLS.md](docs/SECURITY_CONTR
 The accepted preparation and 2.0 roadmap lives in
 [plan-towards-2.0.0.md](plan-towards-2.0.0.md). The historical path to the
 current crate remains in [docs/VERSION_PLAN.md](docs/VERSION_PLAN.md).
-`hashavatar` remains one crate through `1.3.0`; the workspace split begins with
+`hashavatar` remains one crate through `1.3.1`; the workspace split begins with
 `2.0.0-alpha.1`. Applications preparing for that transition should follow
 [docs/MIGRATION_2.0.md](docs/MIGRATION_2.0.md).
 
 ## Rust Version Support
 
-The minimum supported Rust version is Rust `1.90.0`, as declared by
-`Cargo.toml`. Local development and release checks use the pinned
-`rust-toolchain.toml` toolchain, currently Rust `1.97.1`. CI also checks back
-to Rust `1.90.0` so the MSRV stays honest. New deployments should prefer the
-latest stable Rust; as of July 21, 2026, that is Rust `1.97.1`.
+The `release/1.3` branch supports Rust 1.90.0 and newer. Development and release
+builds use the toolchain pinned in `rust-toolchain.toml`.
 
-Compatibility evidence for `1.3.0`:
-
-| Rust | Local Evidence |
+| Rust | Coverage |
 | --- | --- |
-| `1.90.0` | ✓ `cargo check`; ✓ `cargo check --features all-formats`; ✓ `cargo check --features "blake3 all-formats"`; ✓ `cargo check --features "xxh3 all-formats"` |
-| `1.91.0` | ✓ `cargo check --features all-formats` |
-| `1.92.0` | ✓ `cargo check --features all-formats` |
-| `1.93.0` | ✓ `cargo check --features all-formats` |
-| `1.94.0` | ✓ `cargo check --features all-formats` |
-| `1.95.0` | ✓ `cargo check --features all-formats` |
-| `1.96.0` | ✓ `cargo check --features all-formats` |
-| `1.96.1` | ✓ `cargo check --features all-formats` |
-| `1.97.0` | ✓ `cargo check --features all-formats` |
-| `1.97.1` | ✓ full release gate; ✓ `cargo check --features all-formats` |
+| `1.90.0` | MSRV. CI checks the default build and all formats with each hash mode. |
+| `1.91.0` - `1.100.0` | Local compatibility checks with `cargo check --locked --features all-formats`. |
+| `1.100.1` | Pinned development and release toolchain. CI runs `scripts/checks.sh`. |
 
 Optional hash modes are mutually exclusive, so `hashavatar` cannot use a single
 `--all-features` evidence run.
@@ -161,7 +149,7 @@ Optional hash modes are mutually exclusive, so `hashavatar` cannot use a single
 
 ```toml
 [dependencies]
-hashavatar = "1.3.0"
+hashavatar = "1.3.1"
 ```
 
 Optional identity hash modes and extra raster encoders are disabled by default.
@@ -169,28 +157,28 @@ Hash modes are mutually exclusive, so enable at most one of `blake3` or `xxh3`:
 
 ```toml
 [dependencies]
-hashavatar = { version = "1.3.0", features = ["blake3"] }
+hashavatar = { version = "1.3.1", features = ["blake3"] }
 ```
 
 Enable additional raster formats explicitly:
 
 ```toml
 [dependencies]
-hashavatar = { version = "1.3.0", features = ["png", "jpeg", "gif"] }
+hashavatar = { version = "1.3.1", features = ["png", "jpeg", "gif"] }
 ```
 
 Or enable every optional raster encoder at once:
 
 ```toml
 [dependencies]
-hashavatar = { version = "1.3.0", features = ["all-formats"] }
+hashavatar = { version = "1.3.1", features = ["all-formats"] }
 ```
 
 Enable string serialization/deserialization for public style enums:
 
 ```toml
 [dependencies]
-hashavatar = { version = "1.3.0", features = ["serde"] }
+hashavatar = { version = "1.3.1", features = ["serde"] }
 ```
 
 Combine these as needed, for example `features = ["blake3", "png", "serde"]`.
@@ -364,9 +352,9 @@ For example, using keyed BLAKE3 from the sanitization sister crate:
 
 ```toml
 [dependencies]
-hashavatar = "1.3.0"
-sanitization = "2.0.1"
-sanitization-crypto-interop = { version = "2.0.1", features = ["blake3"] }
+hashavatar = "1.3.1"
+sanitization = "2.2.1"
+sanitization-crypto-interop = { version = "2.2.1", features = ["blake3"] }
 ```
 
 ```rust
@@ -738,7 +726,7 @@ your namespace style version when intentionally migrating output.
 
 ```toml
 [dependencies]
-hashavatar = { version = "1.3.0", features = ["blake3"] }
+hashavatar = { version = "1.3.1", features = ["blake3"] }
 ```
 
 ```rust
@@ -766,7 +754,7 @@ assert!(svg.contains("alien avatar"));
 
 ```toml
 [dependencies]
-hashavatar = { version = "1.3.0", features = ["xxh3"] }
+hashavatar = { version = "1.3.1", features = ["xxh3"] }
 ```
 
 ```rust

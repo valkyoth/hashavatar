@@ -231,7 +231,7 @@
   1.x family.
 - The crate package excludes fuzz harnesses and generated build output.
 - `scripts/checks.sh` runs formatting, metadata, dependency, unsafe-boundary, panic-policy, tests, `cargo deny`, and `cargo audit`.
-- Stable release mode requires exactly `cargo-kani 0.67.0`, its pinned Rust
+- Stable release mode requires exactly `cargo-kani 0.68.0`, its pinned Rust
   `1.90.0` verifier toolchain, and `cargo-sbom 0.10.0`. Missing or mismatched
   tooling fails closed. The ordinary local check mode may report an explicit
   skip so contributors can run the rest of the gate without those tools.
