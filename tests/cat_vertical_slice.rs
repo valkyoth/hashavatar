@@ -133,9 +133,18 @@ fn caller_surface_matches_owned_output_and_preserves_padding() -> Result<(), Ava
         prepared.render_into(&mut surface)?;
         digest = surface.pixel_digest()?;
     }
-    for (row, expected) in owned.pixels().chunks_exact(64 * 4).enumerate() {
+    for (row, expected) in owned
+        .pixels()
+        .as_chunks::<{ 64 * 4 }>()
+        .0
+        .iter()
+        .enumerate()
+    {
         let start = row * stride;
-        assert_eq!(storage.get(start..start + 64 * 4), Some(expected));
+        assert_eq!(
+            storage.get(start..start + 64 * 4),
+            Some(expected.as_slice())
+        );
         assert_eq!(
             storage.get(start + 64 * 4..start + stride),
             Some(&[0xa5; 7][..])
@@ -180,10 +189,7 @@ fn fnv1a64(bytes: &[u8]) -> u64 {
 fn distinct_colors(bytes: &[u8]) -> usize {
     let mut colors = [[0_u8; 4]; 16];
     let mut count = 0_usize;
-    for pixel in bytes.chunks_exact(4) {
-        let Ok(color) = <[u8; 4]>::try_from(pixel) else {
-            continue;
-        };
+    for &color in bytes.as_chunks::<4>().0 {
         if !colors.get(..count).unwrap_or_default().contains(&color)
             && let Some(slot) = colors.get_mut(count)
         {

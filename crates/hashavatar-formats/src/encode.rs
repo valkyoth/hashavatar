@@ -198,11 +198,8 @@ impl WipingRgb {
         bytes
             .try_reserve_exact(required)
             .map_err(|_| FormatError::Allocation)?;
-        for pixel in rgba.chunks_exact(4) {
-            let red = pixel.first().copied().unwrap_or_default();
-            let green = pixel.get(1).copied().unwrap_or_default();
-            let blue = pixel.get(2).copied().unwrap_or_default();
-            let alpha = u32::from(pixel.get(3).copied().unwrap_or_default());
+        for &[red, green, blue, alpha] in rgba.as_chunks::<4>().0 {
+            let alpha = u32::from(alpha);
             let inverse = 255_u32.saturating_sub(alpha);
             for channel in [red, green, blue] {
                 let blended = (u32::from(channel) * alpha + 255_u32 * inverse + 127_u32) / 255_u32;

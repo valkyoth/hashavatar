@@ -2,7 +2,7 @@
 
 ## Published Line
 
-The latest crates.io release is `hashavatar 1.3.0`. The signed `v1.3.0` tag and
+The latest crates.io release is `hashavatar 1.3.1`. The `v1.3.1` tag and
 `release/1.3` branch preserve the final 1.x renderer. That branch accepts
 serious security and correctness fixes; new features and intentional visual
 changes belong to 2.0.
@@ -73,7 +73,7 @@ digest under
 | Item | Version or policy |
 | --- | --- |
 | MSRV | Rust `1.90.0` |
-| Development toolchain | Rust `1.97.1` |
+| Development toolchain | Rust `1.100.1` |
 | Workspace resolver | Cargo resolver `3` |
 | CodeQL | GitHub default setup |
 | Unsafe Rust | Forbidden in first-party library code |

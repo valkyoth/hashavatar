@@ -106,11 +106,9 @@ where
 }
 
 fn blit(destination: &mut [u8], width: usize, x: usize, y: usize, source: &[u8]) {
-    for (row, source_row) in source.chunks_exact(AVATAR * 4).enumerate() {
-        for (column, pixel) in source_row.chunks_exact(4).enumerate() {
-            let [red, green, blue, alpha] = pixel else {
-                continue;
-            };
+    for (row, source_row) in source.as_chunks::<{ AVATAR * 4 }>().0.iter().enumerate() {
+        for (column, [red, green, blue, alpha]) in source_row.as_chunks::<4>().0.iter().enumerate()
+        {
             let alpha = u32::from(*alpha);
             let offset = ((y + row) * width + x + column) * 3;
             if let Some(output) = destination.get_mut(offset..offset + 3) {

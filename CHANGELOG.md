@@ -2,6 +2,9 @@
 
 ## 2.0.0-alpha.5
 
+- Refresh workspace and fuzz dependencies, GitHub Actions, and Kani. Use Rust
+  1.100.1 for development and retain 1.90.0 as the workspace MSRV.
+
 - Added owned redacted identities, the recommended request builder, public
   canonical asset keys, contract IDs, resource budgets, and reusable RGBA
   storage to `hashavatar-core`.
@@ -100,6 +103,12 @@
 - Documented the maintained `release/1.3` branch, source-only 2.0 prerelease
   policy, future companion-crate README policy, and crate version matrix.
 - No runtime behavior or published 1.3.0 package metadata changed.
+
+## 1.3.1
+
+- Refreshed dependencies and GitHub Actions on the 1.3 maintenance branch
+  and extended dependency-policy checks to the optional feature profiles.
+  See the [release notes](release-notes/RELEASE_NOTES_1.3.1.md).
 
 ## 1.3.0
 

@@ -6,7 +6,6 @@ rust-version.workspace = true
 description = "Bounded canonical fixed-point rendering core for Hashavatar 2.0 alpha"
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 documentation = "https://docs.rs/hashavatar-core/latest/hashavatar_core/"
 readme = "README.md"
 keywords = ["avatar", "graphics", "no-std", "svg"]

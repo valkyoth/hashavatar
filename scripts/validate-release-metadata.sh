@@ -29,8 +29,8 @@ if [ "$formats_version" != "0.1.0-alpha.5" ]; then
     echo "release metadata: formats must be 0.1.0-alpha.5, got $formats_version" >&2
     exit 1
 fi
-if [ "$toolchain_version" != "1.97.1" ]; then
-    echo "release metadata: development toolchain must be 1.97.1" >&2
+if [ "$toolchain_version" != "1.100.1" ]; then
+    echo "release metadata: development toolchain must be 1.100.1" >&2
     exit 1
 fi
 if ! grep -q '^rust-version = "1.90"$' Cargo.toml; then
@@ -125,6 +125,7 @@ for script in \
     scripts/generate-sbom.sh \
     scripts/reproducible_build_check.sh \
     scripts/stable_release_gate.sh \
+    scripts/test-dependency-policy.sh \
     scripts/validate-dependencies.sh \
     scripts/validate-panic-policy.sh \
     scripts/validate-release-metadata.sh \
@@ -144,7 +145,7 @@ for script in scripts/release_crates.py scripts/test_release_crates.py; do
     fi
 done
 
-if ! grep -q 'expected_kani="cargo-kani 0.67.0"' scripts/check_kani.sh \
+if ! grep -q 'expected_kani="Kani Rust Verifier 0.68.0 (cargo plugin)"' scripts/check_kani.sh \
     || ! grep -q 'expected_sbom="cargo-sbom 0.10.0"' scripts/generate-sbom.sh
 then
     echo "release metadata: assurance tool pins changed" >&2
@@ -154,8 +155,8 @@ fi
 facade_files="$(cargo package -p hashavatar --locked --allow-dirty --list)"
 core_files="$(cargo package -p hashavatar-core --locked --allow-dirty --list)"
 formats_files="$(cargo package -p hashavatar-formats --locked --allow-dirty --list)"
-for file in Cargo.toml README.md src/lib.rs; do
-    if ! printf '%s\n' "$facade_files" | grep -qx "$file"; then
+for file in Cargo.toml README.md src/lib.rs scripts/test-dependency-policy.sh scripts/validate-dependencies.sh; do
+    if ! printf '%s\n' "$facade_files" | grep -Fqx "$file"; then
         echo "release metadata: facade archive is missing $file" >&2
         exit 1
     fi

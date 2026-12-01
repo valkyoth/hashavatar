@@ -1,36 +1,34 @@
 #!/usr/bin/env sh
 set -eu
 
-metadata="$(
-    cargo metadata --no-deps --format-version 1
-)"
+metadata="$(cargo metadata --locked --no-deps --format-version 1)"
+printf '%s' "$metadata" | python3 -c '
+import json, sys
 
-for dependency in image sanitization sanitization-crypto-interop roxmltree; do
-    case "$metadata" in
-        *'"name":"'"$dependency"'"'*)
-            ;;
-        *)
-            echo "dependency policy: missing expected direct dependency $dependency" >&2
-            exit 1
-            ;;
-    esac
-done
-
-for forbidden in axum tokio hyper tower reqwest openssl actix-web rocket warp rand serde_json; do
-    case "$metadata" in
-        *'"name":"'"$forbidden"'"'*)
-            echo "dependency policy: $forbidden does not belong in the reusable crate" >&2
-            exit 1
-            ;;
-    esac
-done
-
-for package in hashavatar hashavatar-core hashavatar-formats; do
-    if ! cargo tree -p "$package" -e normal --depth 0 | grep -q "^$package v"; then
-        echo "dependency policy: missing workspace package $package" >&2
-        exit 1
-    fi
-done
+# Each entry includes the kind, package name and local dependency name.
+expected = {
+    "hashavatar": {
+        "normal": ["hashavatar-core", "hashavatar-formats"],
+        "dev": ["roxmltree", "sanitization-crypto-interop"],
+    },
+    "hashavatar-core": {
+        "normal": ["sanitization", "sanitization-crypto-interop"],
+        "dev": ["roxmltree"],
+    },
+    "hashavatar-formats": {
+        "normal": ["hashavatar-core", "image", "sanitization", "sanitization-crypto-interop"],
+    },
+}
+packages = {p["name"]: p for p in json.load(sys.stdin)["packages"]}
+if packages.keys() != expected.keys():
+    sys.exit(f"dependency policy: unexpected workspace membership: {sorted(packages)}")
+for name, kinds in expected.items():
+    admitted = sorted((kind, dep, dep) for kind, deps in kinds.items() for dep in deps)
+    actual = sorted((d["kind"] or "normal", d["name"], d["rename"] or d["name"])
+                    for d in packages[name]["dependencies"])
+    if actual != admitted:
+        sys.exit(f"dependency policy: {name} expected {admitted}, got {actual}")
+'
 
 if cargo tree -p hashavatar-core -e normal | grep -q '^.*image v'; then
     echo "dependency policy: image leaked into hashavatar-core" >&2

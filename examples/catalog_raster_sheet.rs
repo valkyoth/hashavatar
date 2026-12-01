@@ -22,20 +22,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .render_rgba()?;
         let tile_x = (index % COLUMNS) * TILE + 4;
         let tile_y = (index / COLUMNS) * TILE + 4;
-        for (row, source_row) in image.pixels().chunks_exact(AVATAR * 4).enumerate() {
-            for (column, source) in source_row.chunks_exact(4).enumerate() {
-                let Some(red) = source.first().copied() else {
-                    continue;
-                };
-                let Some(green) = source.get(1).copied() else {
-                    continue;
-                };
-                let Some(blue) = source.get(2).copied() else {
-                    continue;
-                };
-                let Some(alpha) = source.get(3).copied() else {
-                    continue;
-                };
+        for (row, source_row) in image
+            .pixels()
+            .as_chunks::<{ AVATAR * 4 }>()
+            .0
+            .iter()
+            .enumerate()
+        {
+            for (column, &[red, green, blue, alpha]) in
+                source_row.as_chunks::<4>().0.iter().enumerate()
+            {
                 let destination = ((tile_y + row) * width + tile_x + column) * 3;
                 let end = destination + 3;
                 let Some(pixel) = pixels.get_mut(destination..end) else {

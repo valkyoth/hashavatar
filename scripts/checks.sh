@@ -19,6 +19,7 @@ python3 scripts/test_release_crates.py
 
 echo "checks: minimal dependency graph"
 scripts/validate-dependencies.sh
+scripts/test-dependency-policy.sh
 
 echo "checks: format feature isolation"
 scripts/check_format_features.sh
@@ -58,7 +59,8 @@ echo "checks: docs"
 cargo doc --workspace --all-features --no-deps
 
 echo "checks: dependency and license policy"
-cargo deny check
+cargo deny --workspace --locked check
+cargo deny --workspace --locked --all-features check
 cargo audit
 
 echo "checks: fuzz harnesses"

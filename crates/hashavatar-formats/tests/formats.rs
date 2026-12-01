@@ -167,9 +167,9 @@ fn gif_decodes_within_frozen_quantization_evidence_bound() -> Result<(), Box<dyn
 #[cfg(feature = "jpeg")]
 fn rgba_over_white(rgba: &[u8]) -> Vec<u8> {
     let mut output = Vec::new();
-    for pixel in rgba.chunks_exact(4) {
-        let alpha = u32::from(pixel.get(3).copied().unwrap_or_default());
-        for channel in pixel.iter().take(3).copied() {
+    for &[red, green, blue, alpha] in rgba.as_chunks::<4>().0 {
+        let alpha = u32::from(alpha);
+        for channel in [red, green, blue] {
             let value = (u32::from(channel) * alpha + 255 * (255 - alpha) + 127) / 255;
             output.push(u8::try_from(value).unwrap_or_default());
         }

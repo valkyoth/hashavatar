@@ -2,7 +2,7 @@
 
 Hashavatar 2.0 intentionally changes API and pixels. The final 1.x renderer is
 preserved by `v1.3.0` and `release/1.3`; applications requiring exact 1.x
-output should pin `hashavatar = "=1.3.0"` until they deliberately migrate.
+output should pin `hashavatar = "=1.3.1"` until they deliberately migrate.
 
 Alpha.5 ports the complete 1.3 style catalog to typed canonical composition and
 adds the intended prepared-request, key, reusable raster, and established-

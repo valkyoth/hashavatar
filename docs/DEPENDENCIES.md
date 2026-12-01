@@ -3,10 +3,10 @@
 Alpha.5 keeps canonical rendering dependencies limited to identity derivation
 and cleanup, while codec dependencies live behind the formats boundary:
 
-- `sanitization` `2.0.1` supplies bounded secret containers and drop cleanup.
-- `sanitization-crypto-interop` `2.0.1` supplies SHA-512 with reviewed hasher
+- `sanitization` `2.2.1` supplies bounded secret containers and drop cleanup.
+- `sanitization-crypto-interop` `2.2.1` supplies SHA-512 with reviewed hasher
   cleanup through upstream `sha2` hooks.
-- `roxmltree` `0.21.1` is dev-only in `hashavatar-core` for parser-backed SVG
+- `roxmltree` `0.21.2` is dev-only in `hashavatar-core` for parser-backed SVG
   tests and is also used by the separate fuzz package.
 - `image` `0.25.10` is optional and direct only in `hashavatar-formats`.
   Default features are disabled; WebP, PNG, JPEG, and GIF activate only their
@@ -35,3 +35,7 @@ Schema, heapless storage, AVIF, and GPU support follow later admission gates.
 
 `scripts/validate-dependencies.sh` and `scripts/check_format_features.sh`
 enforce the current package and per-format graphs.
+
+CI audits the default and all-feature workspace graphs. The PNG graph needs
+both `miniz_oxide 0.8.9` (via `png`) and 0.9 (via `flate2`). The duplicate
+exception in `deny.toml` is scoped to 0.8.9 until those requirements align.

@@ -9,12 +9,11 @@ edition = "2024"
 rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/valkyoth/hashavatar"
-homepage = "https://github.com/valkyoth/hashavatar"
 
 [workspace.dependencies]
-roxmltree = "0.21.1"
-sanitization = { version = "2.0.1", default-features = false, features = ["alloc"] }
-sanitization-crypto-interop = { version = "2.0.1", default-features = false, features = ["sha2"] }
+roxmltree = "0.21.2"
+sanitization = { version = "2.2.1", default-features = false, features = ["alloc"] }
+sanitization-crypto-interop = { version = "2.2.1", default-features = false, features = ["sha2"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -44,7 +43,6 @@ rust-version.workspace = true
 description = "Security-oriented deterministic procedural avatar rendering facade"
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 documentation = "https://docs.rs/hashavatar/latest/hashavatar/"
 readme = "README.md"
 keywords = ["avatar", "identicon", "procedural", "graphics", "svg"]

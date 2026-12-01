@@ -38,9 +38,17 @@ owned by `hashavatar-formats`; `hashavatar-core` remains codec-free
 `no_std + alloc`. Hashavatar has no filesystem API, CLI, server, async runtime,
 user-supplied SVG, or HTTP policy.
 
+## Rust Version Support
+
+| Rust | Workspace coverage |
+| --- | --- |
+| `1.90.0` | MSRV. CI checks all targets with all features and with default features disabled. |
+| `1.91.0` - `1.100.0` | Local compatibility builds with all workspace features. |
+| `1.100.1` | Pinned development and release toolchain. |
+
 ## Release Status
 
-The latest crates.io release is `1.3.0`, maintained on
+The latest crates.io release is `1.3.1`, maintained on
 [`release/1.3`](https://github.com/valkyoth/hashavatar/tree/release/1.3). The
 `2.0.0-alpha.x` line uses named implementation-stop commits. Exact commit SHAs
 are tested through GitHub and `hashavatar-website`; prereleases are neither
@@ -61,7 +69,7 @@ appropriate default palettes, and their recognizable visual signatures. The
 full raster and SVG catalogs are reviewed against the deployed 1.3 catalog;
 ordered per-family fingerprints then prevent unreviewed drift within 2.0.
 
-Applications that require exact 1.3 pixels should pin `hashavatar = "=1.3.0"`.
+Applications that require exact 1.3 pixels should pin `hashavatar = "=1.3.1"`.
 Applications trialing 2.0 must use a new style-version and cache namespace. See
 the [migration guide](docs/MIGRATION_2.0.md) for the rollout contract.
 

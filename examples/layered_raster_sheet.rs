@@ -60,20 +60,23 @@ fn render_tile(
         .render_rgba()?;
     let tile_x = column * TILE + 2;
     let tile_y = row * TILE + 2;
-    for (y, source_row) in image.pixels().chunks_exact(AVATAR * 4).enumerate() {
-        for (x, source) in source_row.chunks_exact(4).enumerate() {
-            let Some(channels) = source.get(..4) else {
-                continue;
-            };
+    for (y, source_row) in image
+        .pixels()
+        .as_chunks::<{ AVATAR * 4 }>()
+        .0
+        .iter()
+        .enumerate()
+    {
+        for (x, &[red, green, blue, alpha]) in source_row.as_chunks::<4>().0.iter().enumerate() {
             let destination_offset = ((tile_y + y) * sheet_width + tile_x + x) * 3;
             let Some(pixel) = destination.get_mut(destination_offset..destination_offset + 3)
             else {
                 continue;
             };
-            let alpha = u32::from(channels.get(3).copied().unwrap_or_default());
-            for (output, input) in pixel.iter_mut().zip(channels.iter().take(3)) {
+            let alpha = u32::from(alpha);
+            for (output, input) in pixel.iter_mut().zip([red, green, blue]) {
                 *output =
-                    u8::try_from((u32::from(*input) * alpha + 255 * (255 - alpha) + 127) / 255)
+                    u8::try_from((u32::from(input) * alpha + 255 * (255 - alpha) + 127) / 255)
                         .unwrap_or_default();
             }
         }

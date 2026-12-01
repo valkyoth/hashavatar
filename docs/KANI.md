@@ -6,7 +6,7 @@ are not whole-crate formal verification and do not prove SHA-512 internals.
 
 - Source: `crates/hashavatar-core/src/kani_proofs.rs`
 - Current admitted harness count: `9`.
-- Pinned tool: `cargo-kani 0.67.0`
+- Pinned tool: `cargo-kani 0.68.0`
 - Toolchain: Rust `1.90.0-x86_64-unknown-linux-gnu`
 
 The harnesses cover exact dimension admission, Q16.16 unit conversion,

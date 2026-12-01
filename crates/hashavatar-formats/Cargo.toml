@@ -6,7 +6,6 @@ rust-version.workspace = true
 description = "Feature-gated established image format encoders for Hashavatar"
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 documentation = "https://docs.rs/hashavatar-formats/latest/hashavatar_formats/"
 readme = "README.md"
 keywords = ["avatar", "webp", "png", "jpeg", "gif"]

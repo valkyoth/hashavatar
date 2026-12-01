@@ -3,6 +3,7 @@ name = "hashavatar-fuzz"
 version = "0.0.0"
 edition = "2024"
 publish = false
+rust-version = "1.90"
 
 [package.metadata]
 cargo-fuzz = true
@@ -10,7 +11,7 @@ cargo-fuzz = true
 [dependencies]
 hashavatar = { path = "..", version = "2.0.0-alpha.5", features = ["all-formats"] }
 libfuzzer-sys = "0.4.13"
-roxmltree = "0.21.1"
+roxmltree = "0.21.2"
 
 [[bin]]
 name = "avatar_inputs"

@@ -66,6 +66,6 @@ evidence and may change before stable 2.0 with explicit migration notes.
 
 ## Exact 1.x Output
 
-Applications requiring exact 1.x output should pin `=1.3.0` or a later
+Applications requiring exact 1.x output should pin `=1.3.1` or a later
 maintenance patch from the 1.3 line. Main does not carry the old renderer. See
 [MIGRATION_2.0.md](MIGRATION_2.0.md).
