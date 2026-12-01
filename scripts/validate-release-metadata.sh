@@ -77,6 +77,7 @@ for required_script in \
     "scripts/generate-sbom.sh" \
     "scripts/reproducible_build_check.sh" \
     "scripts/stable_release_gate.sh" \
+    "scripts/test-dependency-policy.sh" \
     "scripts/validate-dependencies.sh" \
     "scripts/validate-panic-policy.sh" \
     "scripts/validate-release-metadata.sh" \
@@ -195,6 +196,7 @@ for required_package_file in \
     "scripts/generate-sbom.sh" \
     "scripts/reproducible_build_check.sh" \
     "scripts/stable_release_gate.sh" \
+    "scripts/test-dependency-policy.sh" \
     "scripts/validate-dependencies.sh" \
     "scripts/validate-panic-policy.sh" \
     "scripts/validate-release-metadata.sh" \
@@ -205,7 +207,7 @@ for required_package_file in \
     "tests/compatibility_corpus_v1.tsv" \
     "tests/golden_fingerprints.txt"
 do
-    if ! printf '%s\n' "$package_list" | grep -qx "$required_package_file"; then
+    if ! printf '%s\n' "$package_list" | grep -Fqx "$required_package_file"; then
         echo "release metadata: package is missing $required_package_file" >&2
         exit 1
     fi

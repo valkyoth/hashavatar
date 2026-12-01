@@ -12,7 +12,7 @@ scripts/validate-release-metadata.sh
 
 echo "checks: minimal dependency graph"
 scripts/validate-dependencies.sh
-sh scripts/test-dependency-policy.sh
+scripts/test-dependency-policy.sh
 
 echo "checks: unsafe boundary"
 scripts/validate-unsafe-boundary.sh
