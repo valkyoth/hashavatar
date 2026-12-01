@@ -1,39 +1,37 @@
 #!/usr/bin/env sh
 set -eu
 
-metadata="$(
-    cargo metadata --no-deps --format-version 1
-)"
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
 
-for dependency in blake3 image palette rand sanitization sanitization-crypto-interop serde sha2 subtle xxhash-rust; do
-    case "$metadata" in
-        *'"name":"'"$dependency"'"'*)
-            ;;
-        *)
-            echo "dependency policy: missing expected direct dependency $dependency" >&2
-            exit 1
-            ;;
-    esac
-done
+cargo metadata --no-deps --format-version 1 > "$work_dir/metadata.json"
+jq -er '
+    .workspace_root as $root
+    | .packages[]
+    | select(.manifest_path == ($root + "/Cargo.toml") and .name == "hashavatar")
+    | [.dependencies[] | [(.kind // "normal"), .name, (.rename // .name)]]
+    | sort[] | @tsv
+' "$work_dir/metadata.json" > "$work_dir/actual"
 
-for forbidden in axum tokio hyper tower reqwest openssl actix-web rocket warp; do
-    case "$metadata" in
-        *'"name":"'"$forbidden"'"'*)
-            echo "dependency policy: $forbidden does not belong in the reusable crate" >&2
-            exit 1
-            ;;
-    esac
-done
+# Compare kind, package name and local crate name, including optional dependencies.
+awk '{print $1 "\t" $2 "\t" $2}' > "$work_dir/expected" <<'DEPENDENCIES'
+dev roxmltree
+dev serde_json
+dev sha2
+normal blake3
+normal image
+normal palette
+normal rand
+normal sanitization
+normal sanitization-crypto-interop
+normal serde
+normal subtle
+normal xxhash-rust
+DEPENDENCIES
 
-tree_root="$(
-    cargo tree -e normal --depth 0
-)"
-case "$tree_root" in
-    "hashavatar v"*) ;;
-    *)
-        echo "dependency policy: unexpected cargo tree root: $tree_root" >&2
-        exit 1
-        ;;
-esac
+if ! diff -u "$work_dir/expected" "$work_dir/actual"; then
+    echo "dependency policy: direct dependency set changed" >&2
+    exit 1
+fi
 
 echo "dependency policy: ok"

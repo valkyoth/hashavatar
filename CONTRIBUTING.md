@@ -4,7 +4,7 @@ Thanks for helping improve `hashavatar`.
 
 ## Development
 
-Use the stable Rust toolchain.
+Use the pinned Rust toolchain and install `jq` for the Cargo metadata check.
 
 ```bash
 scripts/checks.sh

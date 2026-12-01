@@ -12,6 +12,7 @@ scripts/validate-release-metadata.sh
 
 echo "checks: minimal dependency graph"
 scripts/validate-dependencies.sh
+sh scripts/test-dependency-policy.sh
 
 echo "checks: unsafe boundary"
 scripts/validate-unsafe-boundary.sh
@@ -49,7 +50,10 @@ echo "checks: docs"
 cargo doc --no-deps
 
 echo "checks: dependency and license policy"
-cargo deny check
+cargo deny --locked check
+for profile in all-formats,serde blake3,all-formats,serde xxh3,all-formats,serde; do
+    cargo deny --locked --no-default-features --features "$profile" check
+done
 cargo audit
 
 echo "checks: fuzz harnesses"

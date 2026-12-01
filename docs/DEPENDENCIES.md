@@ -83,7 +83,14 @@ Dependency changes should be reviewed for:
   SHA-512, BLAKE3, and XXH3 modes. Encoder fixtures use fixed pixels so codec
   contracts are tested independently from identity-hash selection.
 
-`scripts/validate-dependencies.sh` enforces the current dependency allowlist.
+`scripts/validate-dependencies.sh` uses `jq` to compare the published crate's
+complete direct dependency list against the reviewed package names, local
+names, and dependency kinds (normal, dev, or build).
+
+CI checks the default dependency graph and each supported hash mode with all
+formats and serde enabled. The PNG graph needs a duplicate-version exception
+for `miniz_oxide 0.8.9`: `png 0.18.1` requires 0.8 while its `flate2 1.1.11`
+dependency requires 0.9. Remove the exception when both resolve to one version.
 
 ## Crate Boundary
 

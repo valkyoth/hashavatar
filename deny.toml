@@ -14,7 +14,11 @@ multiple-versions = "deny"
 wildcards = "deny"
 deny = []
 allow = []
-skip = []
+
+[[bans.skip]]
+name = "miniz_oxide"
+version = "=0.8.9"
+reason = "png 0.18.1 needs 0.8 while flate2 1.1.11 needs 0.9; remove when their requirements align"
 
 [licenses]
 confidence-threshold = 0.8
