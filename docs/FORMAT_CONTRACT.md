@@ -12,25 +12,27 @@ RGBA8 output from `hashavatar-core`. Codecs cannot author or mutate scenes.
 | `png` | PNG | Best compression, adaptive filter | Full | Lossless |
 | `jpeg` | JPEG | Quality 92, alpha flattened over white | None | Lossy |
 | `gif` | Single-frame GIF | Speed 1 palette quantization | Binary | Lossy |
+| `avif` | Single-image AVIF | AV1 lossless GBR8, fast, one thread | Full | Lossless |
 
 The facade and formats package enable only `webp` by default. `png`, `jpeg`,
-and `gif` are explicit opt-ins. `all-formats` enables all four. Format enum
+`gif` and `avif` are explicit opt-ins. `all-formats` enables all five. Format enum
 variants always exist, but selecting a disabled format returns
 `FormatError::FormatDisabled` before rendering or writing.
 
-The alpha.5 provider is `image-rs/image/0.25.10`. `hashavatar-core` and the
+The first four formats use `image-rs/image/0.25.10`. AVIF uses
+[`heifer/1.10.0`](AVIF_ADMISSION.md). `hashavatar-core` and the
 no-default facade do not depend on `image` or a codec.
 
 ## Encoding
 
 `encode` returns owned `EncodedAvatar` bytes and metadata. `encode_to_writer`
-streams to `std::io::Write`; a writer or codec error may leave an arbitrary
+writes to `std::io::Write`; a writer or codec error may leave an arbitrary
 encoded prefix and retry requires a fresh destination.
 `encode_to_writer_with_scratch` reuses caller-retained `ReusableRgbaBuffer`
 storage. That scratch remains public caller-owned output after success or
 failure until cleared or dropped.
 
-WebP and PNG decode exactly to canonical RGBA8 in the admitted test corpus.
+WebP, PNG and AVIF decode exactly to canonical RGBA8 in the admitted test corpus.
 JPEG first applies, per channel:
 
 ```text
@@ -61,10 +63,16 @@ content-addressable storage, hash the returned bytes instead.
 
 ## Resource And Cleanup Boundary
 
-`FormatResourceBudget` reports exact canonical RGBA bytes and exact additional
-Hashavatar-owned JPEG RGB conversion bytes. image-rs does not expose complete
+Use `FormatResourceBudget::for_avatar(&prepared, format)` before encoding.
+This reports exact canonical RGBA bytes and exact additional
+Hashavatar-owned JPEG RGB conversion bytes. Neither provider exposes complete
 codec scratch bounds, so `codec_scratch_is_bounded()` is false. Applications
 must include conservative codec and output overhead in concurrency policy.
+
+For AVIF, `buffers_encoded_file()` is true. Owned encoding transfers the
+complete file directly. Writer encoding holds that file until copying
+finishes or fails, then sanitizes it on drop. A writer cannot cancel
+compression. A false value makes no claim about internal codec buffering.
 
 Hashavatar-owned temporary RGBA storage, failed owned-output buffers, replaced
 output allocations, and JPEG conversion buffers are sanitized. Successful

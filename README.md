@@ -28,12 +28,12 @@
 # hashavatar
 
 `hashavatar` is the recommended facade for deterministic avatar generation.
-The `2.0.0-alpha.7` source tree combines the portable canonical renderer with
+The `2.0.0-alpha.8` source tree combines the portable canonical renderer with
 an isolated established-format provider. All 31 families, 13 backgrounds, five
 frames, typed palettes, expressions, and multi-accessory stacks compile to one
 private validated Q16.16 scene used by CPU RGBA8 and SVG.
 
-Lossless WebP is enabled by default. PNG, JPEG, and GIF are explicit features
+Lossless WebP is enabled by default. PNG, JPEG, GIF, and AVIF are explicit features
 owned by `hashavatar-formats`; `hashavatar-core` remains codec-free
 `no_std` with optional `alloc`. Hashavatar has no filesystem API, CLI, server, async runtime,
 user-supplied SVG, or HTTP policy.
@@ -54,7 +54,7 @@ The latest crates.io release is `1.3.1`, maintained on
 are tested through GitHub and `hashavatar-website`; prereleases are neither
 tagged nor uploaded to crates.io.
 
-To test alpha.7 from a local checkout:
+To test alpha.8 from a local checkout:
 
 ```toml
 [dependencies]
@@ -248,10 +248,16 @@ hashavatar = { path = "../hashavatar", default-features = false, features = ["pn
 | `png` | No | Lossless RGBA, best/adaptive settings |
 | `jpeg` | No | Quality 92, alpha flattened over white |
 | `gif` | No | Single-frame speed-1 palette quantization |
-| `all-formats` | No | All four established formats |
+| `avif` | No | Lossless AV1, 8-bit RGB and full alpha |
+| `all-formats` | No | All five formats |
 
-`encode_to_writer` and `encode_to_writer_with_scratch` support streaming and
-allocation reuse. Writer errors may leave a partial prefix. Semantic keys bind
+For AVIF alone, use `default-features = false, features = ["avif"]` and
+pass `AvatarOutputFormat::Avif` to `encode`. AVIF uses substantially more
+memory and CPU than WebP for the same pixels. Even writer output buffers
+the whole AVIF file before the first write. See the [measurements](docs/AVIF_ADMISSION.md).
+
+`encode_to_writer` and `encode_to_writer_with_scratch` support caller-owned
+output and scratch reuse. Writer errors may leave a partial prefix. Semantic keys bind
 the canonical asset and encoder settings; build keys additionally bind a
 caller-supplied encoder build ID. See the
 [format contract](docs/FORMAT_CONTRACT.md).
@@ -350,16 +356,16 @@ and [example document](https://github.com/valkyoth/hashavatar/blob/main/crates/h
 
 ## Crates
 
-| Package | Alpha.7 role |
+| Package | Alpha.8 role |
 | --- | --- |
 | `hashavatar` | Recommended facade, default WebP workflow, and common import path |
 | `hashavatar-core` | `no_std` identity, catalog, keys, scene, CPU RGBA8, and SVG |
 | `hashavatar-heapless` | Caller-owned scene slots, raster scratch, RGBA8 and streamed SVG without allocation |
 | `hashavatar-schema` | Bounded V1 rendering requests with optional Serde and JSON Schema |
-| `hashavatar-formats` | `std` writer/owned WebP, PNG, JPEG, and GIF encoding boundary |
+| `hashavatar-formats` | `std` writer/owned WebP, PNG, JPEG, GIF, and AVIF encoding boundary |
 
-The private scene representation is not a general graphics API. Future AVIF
-and GPU support will consume narrow reviewed boundaries
+The private scene representation is not a general graphics API. Future GPU
+support will use a narrow reviewed boundary
 without making internal scene layout a compatibility promise.
 
 ## Security Boundaries
@@ -410,7 +416,7 @@ The normal suite checks 2,175 automatic and stacked requests against the
 approved RGBA and SVG outputs. The longer tests check all 7,585,890
 supported explicit styles at 64 x 64 for one identity against the same
 artwork baseline, both policies for every accessory input order,
-and 8,060 encode/decode checks. Other tests sample different identities,
+and 10,075 encode/decode checks. Other tests sample different identities,
 seeds, and sizes. See the [catalog contract](docs/CATALOG_CONTRACT.md) for
 what the counts cover.
 

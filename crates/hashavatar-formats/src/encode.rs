@@ -16,13 +16,27 @@ pub fn encode(
     prepared: &hashavatar_core::PreparedAvatar,
     format: AvatarOutputFormat,
 ) -> Result<EncodedAvatar, FormatError> {
+    if !format.is_enabled() {
+        return Err(FormatError::FormatDisabled { format });
+    }
+    #[cfg(feature = "avif")]
+    if format == AvatarOutputFormat::Avif {
+        let mut scratch = hashavatar_core::ReusableRgbaBuffer::new();
+        prepared.render_reusing(&mut scratch)?;
+        let output = encode_avif(scratch.pixels(), prepared.width(), prepared.height())?;
+        let metadata = completion(prepared, format, output.bytes().len())?;
+        return Ok(EncodedAvatar::new(output.into_inner(), metadata));
+    }
     let mut output =
         SanitizingWriter::try_with_capacity(prepared.resource_budget().canonical_rgba_bytes())?;
     let metadata = encode_to_writer(prepared, format, &mut output)?;
     Ok(EncodedAvatar::new(output.into_inner(), metadata))
 }
 
-/// Renders and streams one encoded image to a caller-owned writer.
+/// Renders and writes one encoded image to a caller-owned writer.
+///
+/// AVIF completes compression in memory before the first write. A writer
+/// error cannot cancel that work.
 ///
 /// Writer or codec failure may leave a partial encoded prefix. Retry with a
 /// fresh destination. The temporary canonical RGBA allocation is sanitized on
@@ -36,7 +50,7 @@ pub fn encode_to_writer<W: Write>(
     encode_to_writer_with_scratch(prepared, format, &mut scratch, writer)
 }
 
-/// Renders and streams using caller-retained reusable canonical RGBA storage.
+/// Renders and writes using caller-retained reusable canonical RGBA storage.
 ///
 /// On success or failure, `scratch` remains caller-owned and may contain the
 /// rendered public pixels. Call [`hashavatar_core::ReusableRgbaBuffer::clear`]
@@ -59,12 +73,20 @@ pub fn encode_to_writer_with_scratch<W: Write>(
         format,
         &mut counter,
     )?;
+    completion(prepared, format, counter.written())
+}
+
+fn completion(
+    prepared: &hashavatar_core::PreparedAvatar,
+    format: AvatarOutputFormat,
+    written: usize,
+) -> Result<EncodedAvatarMetadata, FormatError> {
     let semantic_key = semantic_key(prepared.asset_key(), format)?;
     Ok(EncodedAvatarMetadata::new(
         format,
-        counter.written(),
+        written,
         semantic_key,
-        FormatResourceBudget::new(prepared.resource_budget().canonical_rgba_bytes(), format),
+        FormatResourceBudget::for_avatar(prepared, format),
     ))
 }
 
@@ -79,6 +101,15 @@ fn write_pixels<W: Write>(
         AvatarOutputFormat::WebP => write_webp(pixels, width, height, writer),
         AvatarOutputFormat::Png => write_png(pixels, width, height, writer),
         AvatarOutputFormat::Jpeg => write_jpeg(pixels, width, height, writer),
+        #[cfg(feature = "avif")]
+        AvatarOutputFormat::Avif => {
+            let encoded = encode_avif(pixels, width, height)?;
+            writer
+                .write_all(encoded.bytes())
+                .map_err(FormatError::Write)
+        }
+        #[cfg(not(feature = "avif"))]
+        AvatarOutputFormat::Avif => Err(FormatError::FormatDisabled { format }),
         AvatarOutputFormat::Gif => write_gif(pixels, width, height, writer),
     }
 }
@@ -218,5 +249,33 @@ impl WipingRgb {
 impl Drop for WipingRgb {
     fn drop(&mut self) {
         wipe::vec(&mut self.bytes);
+    }
+}
+
+#[cfg(feature = "avif")]
+fn encode_avif(pixels: &[u8], width: u32, height: u32) -> Result<SanitizingWriter, FormatError> {
+    let options = heifer::EncodeOptions::new()
+        .with_codec(heifer::EncodeCodec::Av1)
+        .with_format(heifer::EncodeFormat::Lossless)
+        .with_speed(heifer::EncodeSpeed::Fast)
+        .with_max_threads(1);
+    heifer::encode_rgba8(width, height, pixels, &options)
+        .map(SanitizingWriter::from_encoded)
+        .map_err(FormatError::Avif)
+}
+
+#[cfg(test)]
+#[cfg(feature = "avif")]
+mod tests {
+    use super::{FormatError, encode_avif};
+
+    #[test]
+    fn avif_rejects_malformed_rasters() {
+        for (width, height, bytes) in [(0, 64, &[][..]), (64, 64, &[0; 4][..])] {
+            assert!(matches!(
+                encode_avif(bytes, width, height),
+                Err(FormatError::Avif(_))
+            ));
+        }
     }
 }

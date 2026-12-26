@@ -863,8 +863,8 @@ and unchanged visible pixels.
 ### v2.0.0-alpha.7 - Versioned Request Schema
 
 **Status:** Implemented for testing. See the [V1 contract](SCHEMA_CONTRACT.md).
-Local packaged website and independent consumer trials passed. External
-validation remains pending.
+Local packaged website and independent consumer trials passed. The maintainer
+confirmed green GitHub checks; see the [review](../security/pentest/v2.0.0-alpha.7.md).
 
 **Goal:** Provide reusable service-building data contracts without importing
 HTTP or deployment policy into Hashavatar.
@@ -887,7 +887,9 @@ policy remain application-owned.
 
 ### v2.0.0-alpha.8 - AVIF Format Admission
 
-**Status:** Planned.
+**Status:** Implemented for testing. See [AVIF admission](AVIF_ADMISSION.md)
+for the provider decision, lossless contract and measured costs. External
+validation remains pending.
 
 **Goal:** Ship AVIF as a securely admitted, explicit output feature.
 

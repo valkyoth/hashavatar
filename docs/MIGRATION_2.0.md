@@ -10,6 +10,16 @@ format boundaries. Pixels intentionally differ from 1.x, while family-aware
 colors and defining silhouettes preserve the recognizable subject and visual
 intent of each 1.3 family.
 
+## Alpha.8 Trial
+
+Update exact local pins to `=2.0.0-alpha.8` and `=0.1.0-alpha.8` for direct
+companions. WebP stays the default. Exhaustive matches must handle
+`AvatarOutputFormat::Avif` even when disabled. `all-formats` now pulls in
+Heifer; select `webp`, `png`, `jpeg` and `gif` explicitly to keep the previous
+graph. Review [AVIF memory costs](AVIF_ADMISSION.md) before serving it.
+Existing render and semantic format keys do not change. Rotate deployment
+build IDs as usual.
+
 ## Alpha.7 Trial
 
 Update exact local pins to `=2.0.0-alpha.7` for the facade and

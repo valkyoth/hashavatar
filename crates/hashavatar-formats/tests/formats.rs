@@ -1,4 +1,4 @@
-//! Alpha.5 feature, metadata, writer, and decode-to-canonical format evidence.
+//! Feature, metadata, writer, and decode-to-canonical format evidence.
 
 use std::io::Write;
 
@@ -51,6 +51,9 @@ fn disabled_formats_fail_before_rendering_or_writing() -> Result<(), Box<dyn std
         .copied()
         .filter(|format| !format.is_enabled())
     {
+        assert!(matches!(encode(&prepared, format),
+            Err(FormatError::FormatDisabled { format: rejected }) if rejected == format
+        ));
         let mut output = Vec::new();
         assert!(matches!(
             encode_to_writer(&prepared, format, &mut output),
@@ -200,7 +203,8 @@ fn round_trip_all(
     lossless_round_trip(&avatar, AvatarOutputFormat::WebP, image::ImageFormat::WebP)?;
     lossless_round_trip(&avatar, AvatarOutputFormat::Png, image::ImageFormat::Png)?;
     jpeg_round_trip(&avatar)?;
-    gif_round_trip(&avatar)
+    gif_round_trip(&avatar)?;
+    avif_round_trip(&avatar)
 }
 
 #[cfg(feature = "all-formats")]
@@ -248,4 +252,44 @@ fn mean_absolute_error(first: &[u8], second: &[u8]) -> u64 {
             sum.saturating_add(u64::from(first.abs_diff(*second)))
         });
     total / u64::try_from(first.len().max(1)).unwrap_or(1)
+}
+
+#[cfg(feature = "avif")]
+fn avif_round_trip(prepared: &PreparedAvatar) -> Result<(), Box<dyn std::error::Error>> {
+    let canonical = prepared.render_rgba()?;
+    let encoded = encode(prepared, AvatarOutputFormat::Avif)?;
+    let decoded = heifer::decode(encoded.bytes())?;
+    assert_eq!((decoded.width, decoded.height), canonical.dimensions());
+    assert!(
+        decoded.to_rgba8() == canonical.pixels(),
+        "AVIF: {:?}",
+        prepared.style()
+    );
+    Ok(())
+}
+
+#[cfg(feature = "avif")]
+#[test]
+fn avif_preserves_opaque_and_straight_alpha_pixels() -> Result<(), Box<dyn std::error::Error>> {
+    for (width, height, background) in [
+        (64, 64, AvatarBackground::White),
+        (65, 81, AvatarBackground::Transparent),
+        (129, 128, AvatarBackground::Ocean),
+    ] {
+        let style = AvatarStyle::new(AvatarKind::Dragon, background, AvatarShape::Square);
+        avif_round_trip(&AvatarRequest::new(width, height, 7, b"avif", style)?.prepare()?)?;
+    }
+    Ok(())
+}
+
+#[cfg(feature = "avif")]
+#[test]
+#[ignore = "maximum-size AVIF memory and conformance check"]
+fn avif_maximum_dimensions() -> Result<(), Box<dyn std::error::Error>> {
+    let style = AvatarStyle::automatic(
+        AvatarKind::Dragon,
+        AvatarBackground::Transparent,
+        AvatarShape::Circle,
+    );
+    avif_round_trip(&AvatarRequest::new(2048, 2048, 7, b"avif", style)?.prepare()?)
 }

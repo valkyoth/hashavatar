@@ -50,6 +50,13 @@ order, family anchor profiles, and complete decision reporting. Layer-free
 alpha.3 KATs remain unchanged; layered pixels remain prerelease evidence rather
 than a stable compatibility promise.
 
+## Alpha.8 AVIF
+
+AVIF appends catalog ID 4 without renumbering formats. The contract
+`hashavatar/avif-lossless-gbr8-fast/v1` identifies lossless pixel semantics,
+not the encoded bitstream. A settings change requires a new contract; a
+provider/build change requires a fresh deployment build ID.
+
 ## Alpha.7 Rendering Documents
 
 The [V1 contract](SCHEMA_CONTRACT.md) is independent of package SemVer.

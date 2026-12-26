@@ -69,6 +69,10 @@ jobs:
           cargo check --locked -p hashavatar-core --target ${{ matrix.target }}
           cargo check --locked -p hashavatar-heapless --target ${{ matrix.target }} --no-default-features
 
+      - name: Check standalone AVIF on targets with std
+        if: matrix.target != 'thumbv7em-none-eabihf'
+        run: cargo check --locked -p hashavatar-formats --target ${{ matrix.target }} --no-default-features --features avif
+
       - name: Link without a global allocator
         if: matrix.target == 'thumbv7em-none-eabihf' || matrix.target == 'wasm32-unknown-unknown'
         run: scripts/check_heapless.sh ${{ matrix.target }}

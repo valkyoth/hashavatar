@@ -19,24 +19,24 @@ schema_version="$(package_version hashavatar-schema)"
 formats_version="$(package_version hashavatar-formats)"
 toolchain_version="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml | sed -n '1p')"
 
-if [ "$facade_version" != "2.0.0-alpha.7" ]; then
-    echo "release metadata: facade must be 2.0.0-alpha.7, got $facade_version" >&2
+if [ "$facade_version" != "2.0.0-alpha.8" ]; then
+    echo "release metadata: facade must be 2.0.0-alpha.8, got $facade_version" >&2
     exit 1
 fi
-if [ "$core_version" != "0.1.0-alpha.7" ]; then
-    echo "release metadata: core must be 0.1.0-alpha.7, got $core_version" >&2
+if [ "$core_version" != "0.1.0-alpha.8" ]; then
+    echo "release metadata: core must be 0.1.0-alpha.8, got $core_version" >&2
     exit 1
 fi
-if [ "$formats_version" != "0.1.0-alpha.7" ]; then
-    echo "release metadata: formats must be 0.1.0-alpha.7, got $formats_version" >&2
+if [ "$formats_version" != "0.1.0-alpha.8" ]; then
+    echo "release metadata: formats must be 0.1.0-alpha.8, got $formats_version" >&2
     exit 1
 fi
-if [ "$heapless_version" != "0.1.0-alpha.7" ]; then
-    echo "release metadata: heapless must be 0.1.0-alpha.7, got $heapless_version" >&2
+if [ "$heapless_version" != "0.1.0-alpha.8" ]; then
+    echo "release metadata: heapless must be 0.1.0-alpha.8, got $heapless_version" >&2
     exit 1
 fi
-if [ "$schema_version" != "0.1.0-alpha.7" ]; then
-    echo "release metadata: schema must be 0.1.0-alpha.7, got $schema_version" >&2
+if [ "$schema_version" != "0.1.0-alpha.8" ]; then
+    echo "release metadata: schema must be 0.1.0-alpha.8, got $schema_version" >&2
     exit 1
 fi
 if [ "$toolchain_version" != "1.101.0" ]; then
@@ -99,7 +99,9 @@ for required_file in \
     docs/VERSIONING.md \
     release-crates.toml \
     docs/FORMAT_CONTRACT.md \
+    docs/AVIF_ADMISSION.md \
     release-notes/RELEASE_NOTES_2.0.0-alpha.7.md \
+    release-notes/RELEASE_NOTES_2.0.0-alpha.8.md \
     rust-toolchain.toml \
     security/pentest/README.md
 do
@@ -110,12 +112,12 @@ if [ -e PENTEST.md ]; then
     echo "release metadata: root PENTEST.md is temporary and must be removed" >&2
     exit 1
 fi
-if ! grep -q '^## 2.0.0-alpha.7$' CHANGELOG.md; then
-    echo "release metadata: changelog is missing alpha.7" >&2
+if ! grep -q '^## 2.0.0-alpha.8$' CHANGELOG.md; then
+    echo "release metadata: changelog is missing alpha.8" >&2
     exit 1
 fi
-if ! grep -q 'version = "2.0.0-alpha.7"' release-crates.toml; then
-    echo "release metadata: release plan is not alpha.7" >&2
+if ! grep -q 'version = "2.0.0-alpha.8"' release-crates.toml; then
+    echo "release metadata: release plan is not alpha.8" >&2
     exit 1
 fi
 if grep -q '^publish = true$' release-crates.toml; then

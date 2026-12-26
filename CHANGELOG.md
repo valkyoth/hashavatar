@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0-alpha.8
+
+- Add lossless AVIF with full alpha to the formats package and facade via
+  `avif` and `all-formats`. Keep WebP as the only default codec.
+- Expose format budget information before encoding, including whole-file
+  buffering. Reject impossible writer counts and disabled owned encodes early.
+- Extend feature isolation and exact decoded-pixel tests. The five-format
+  matrix now exercises 10,075 catalog round trips. Artwork remains frozen.
+
 ## 2.0.0-alpha.7
 
 - Add `hashavatar-schema` for bounded V1 rendering documents, with opt-in

@@ -11,7 +11,7 @@ occur before canonical scene execution. `AutomaticFallback` converts only the
 documented compatibility cases into immutable report decisions; allocation,
 numeric, surface, scene, and writer errors are never converted into fallback.
 
-Alpha.5 format selection fails with `FormatDisabled` before rendering or
+Disabled format selection fails with `FormatDisabled` before rendering or
 writer modification when its feature is absent. Canonical render/allocation
 failure also occurs before codec output. Once an encoder writes, a writer or
 codec error may leave an arbitrary partial image prefix; retry with a fresh
@@ -23,6 +23,11 @@ Alpha.6 [caller storage](HEAPLESS_CONTRACT.md) failures never change output
 pixels. Scene slots can be partially populated on failure; only successful
 preparation yields an executable borrow. `StoredAvatar::write_svg` follows
 the same streaming contract as owned preparation.
+
+AVIF encoder rejection returns `FormatError::Avif` before the first write.
+Writer failure returns `FormatError::Write`; a zero-length write before
+completion or an impossible count greater than the supplied length fails
+without publishing success metadata. An error cannot cancel compression.
 
 Alpha.7 `AvatarRequestDocumentV1::from_json` returns `JsonError::TooLarge`
 before parsing oversized bytes and `JsonError::InvalidDocument` for rejected

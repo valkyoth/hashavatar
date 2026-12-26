@@ -57,6 +57,10 @@ supply-chain scope.
 - Codec features and dependencies are isolated in `hashavatar-formats`.
   Disabled formats fail before rendering/writing; codec scratch remains
   application-budgeted and codec-owned buffers cannot be sanitized here.
+  [AVIF](AVIF_ADMISSION.md) is single-threaded per call, not cancellable
+  during compression, and buffers the complete file even for writer output.
+  Limit concurrent jobs before rendering. The 16 MiB RGBA cap does not
+  bound the encoder, encoded file, or process RSS.
 - Pixel fingerprints stream visible rows through fixed-size, clear-on-drop
   SHA-512 state without allocating another image-sized buffer.
 - Caller surfaces are prevalidated and preserve all row-padding bytes.

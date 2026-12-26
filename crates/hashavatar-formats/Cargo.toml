@@ -1,6 +1,6 @@
 [package]
 name = "hashavatar-formats"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.8"
 edition.workspace = true
 rust-version.workspace = true
 description = "Feature-gated established image format encoders for Hashavatar"
@@ -17,10 +17,12 @@ webp = ["dep:image", "image/webp"]
 png = ["dep:image", "image/png"]
 jpeg = ["dep:image", "image/jpeg"]
 gif = ["dep:image", "image/gif"]
-all-formats = ["webp", "png", "jpeg", "gif"]
+avif = ["dep:heifer"]
+all-formats = ["webp", "png", "jpeg", "gif", "avif"]
 
 [dependencies]
-hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.7" }
+hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.8" }
+heifer = { version = "=1.10.0", default-features = false, features = ["avif-encoder"], optional = true }
 image = { version = "0.25.10", default-features = false, optional = true }
 sanitization = { workspace = true, features = ["alloc"] }
 sanitization-crypto-interop.workspace = true

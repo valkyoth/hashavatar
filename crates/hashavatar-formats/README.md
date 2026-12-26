@@ -1,6 +1,6 @@
 <p align="center">
   <b>Feature-gated established image encoders for Hashavatar.</b><br>
-  Canonical core pixels in; typed WebP, PNG, JPEG, or GIF assets out.
+  Canonical core pixels in; typed WebP, PNG, JPEG, GIF, or AVIF assets out.
 </p>
 
 <div align="center">
@@ -60,8 +60,8 @@ assert!(!encoded.bytes().is_empty());
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The default feature enables lossless WebP. `png`, `jpeg`, and `gif` are
-explicit features; `all-formats` enables all four. JPEG deterministically
+The default feature enables lossless WebP. `png`, `jpeg`, `gif`, and `avif` are
+explicit features; `all-formats` enables all five. JPEG deterministically
 flattens alpha over white. GIF performs palette quantization. Codec-owned
 temporary buffers cannot be sanitized or completely bounded by this crate.
 
@@ -73,15 +73,39 @@ temporary buffers cannot be sanitized or completely bounded by this crate.
 | `png` | No | Lossless RGBA, best compression and adaptive filtering |
 | `jpeg` | No | Quality 92 after integer alpha flattening over white |
 | `gif` | No | One speed-1 quantized palette frame |
+| `avif` | No | Lossless 8-bit AV1, identity matrix with full alpha, one thread |
 | `all-formats` | No | Enables all established codecs |
 
 Format enum variants remain available in every build. Selecting a disabled
 variant returns `FormatError::FormatDisabled` before rendering or writing.
 
+## Lossless AVIF
+
+Enable `avif` explicitly. Disable default features to omit WebP. The AVIF
+encoder completes the entire file in memory before calling a writer, so a
+disconnected client cannot interrupt compression. Budget for the whole file
+and codec working memory in addition to the canonical raster.
+
+```rust
+use hashavatar_core::{AvatarBackground, AvatarKind, AvatarRequest, AvatarShape, AvatarStyle};
+use hashavatar_formats::{AvatarOutputFormat, FormatResourceBudget, encode};
+
+let style = AvatarStyle::new(AvatarKind::Robot, AvatarBackground::Transparent, AvatarShape::Circle);
+let prepared = AvatarRequest::new(128, 128, 7, b"example", style)?.prepare()?;
+let format = AvatarOutputFormat::Avif;
+if format.is_enabled() {
+    let budget = FormatResourceBudget::for_avatar(&prepared, format);
+    assert!(budget.buffers_encoded_file());
+    let file = encode(&prepared, format)?;
+    assert_eq!(file.metadata().media_type(), "image/avif");
+}
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
 ## Writer And Key Boundary
 
 `encode` returns owned bytes and immutable metadata. `encode_to_writer`
-streams to `std::io::Write`; failures may leave a partial prefix in the
+writes to `std::io::Write`; failures may leave a partial prefix in the
 caller-owned writer. `encode_to_writer_with_scratch` additionally reuses a
 `ReusableRgbaBuffer` supplied by the caller.
 
@@ -99,7 +123,7 @@ identity must survive dependency or toolchain changes.
   storage. Upstream codec scratch is not completely bounded.
 - Applications serving untrusted traffic must limit concurrent renders and
   include encoded output, codec scratch, and network buffers in admission.
-- WebP and PNG are lossless. JPEG and GIF are deterministic only within the
+- WebP, PNG and AVIF are lossless. JPEG and GIF are deterministic only within the
   admitted provider/settings build and have explicit lossy semantics.
 
 See the workspace [format contract](https://github.com/valkyoth/hashavatar/blob/main/docs/FORMAT_CONTRACT.md),

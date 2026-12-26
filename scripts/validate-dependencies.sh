@@ -23,7 +23,7 @@ expected = {
         "normal": ["hashavatar-core", "sanitization", "serde", "serde_json"],
     },
     "hashavatar-formats": {
-        "normal": ["hashavatar-core", "image", "sanitization", "sanitization-crypto-interop"],
+        "normal": ["hashavatar-core", "heifer", "image", "sanitization", "sanitization-crypto-interop"],
     },
 }
 packages = {p["name"]: p for p in json.load(sys.stdin)["packages"]}

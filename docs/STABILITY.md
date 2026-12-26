@@ -20,6 +20,7 @@ Alpha.4 adds typed layered composition. Alpha.5 adds the prepared-request,
 resource, reusable-raster, key, established-format, and facade boundaries.
 Alpha.6 adds optional caller storage and allocator-free execution.
 Alpha.7 adds a closed V1 rendering document with optional serialization.
+Alpha.8 adds optional lossless AVIF without changing the renderer.
 These are not the final 2.0 public surface. The
 following are intentional current contracts:
 
@@ -35,7 +36,7 @@ following are intentional current contracts:
 - owned identities that retain no raw identifier or namespace components;
 - explicit public identity, canonical asset, semantic encoded, and
   deployment-build key domains;
-- lossless WebP by default with explicit PNG, JPEG, GIF, and all-format
+- lossless WebP by default with explicit PNG, JPEG, GIF, AVIF, and all-format
   features isolated outside the portable core;
 - typed writer and allocation failures with documented partial-output rules;
 - no exposure of raw identity digests or scene internals.

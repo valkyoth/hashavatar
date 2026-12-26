@@ -9,11 +9,16 @@ use crate::{
 pub struct FormatResourceBudget {
     canonical_rgba_bytes: usize,
     hashavatar_scratch_bytes: usize,
-    codec_scratch_is_bounded: bool,
+    buffers_encoded_file: bool,
 }
 
 impl FormatResourceBudget {
-    pub(crate) const fn new(canonical_rgba_bytes: usize, format: AvatarOutputFormat) -> Self {
+    /// Estimates storage before encoding. This does not enable or validate a codec.
+    pub fn for_avatar(
+        prepared: &hashavatar_core::PreparedAvatar,
+        format: AvatarOutputFormat,
+    ) -> Self {
+        let canonical_rgba_bytes = prepared.resource_budget().canonical_rgba_bytes();
         Self {
             canonical_rgba_bytes,
             hashavatar_scratch_bytes: if matches!(format, AvatarOutputFormat::Jpeg) {
@@ -21,7 +26,7 @@ impl FormatResourceBudget {
             } else {
                 0
             },
-            codec_scratch_is_bounded: false,
+            buffers_encoded_file: matches!(format, AvatarOutputFormat::Avif),
         }
     }
 
@@ -37,7 +42,13 @@ impl FormatResourceBudget {
 
     /// Returns whether the upstream codec publishes a complete scratch bound.
     pub const fn codec_scratch_is_bounded(self) -> bool {
-        self.codec_scratch_is_bounded
+        false
+    }
+
+    /// Whether Hashavatar must hold a complete encoded file before writing the first byte.
+    /// Excludes buffering internal to the codec and destination.
+    pub const fn buffers_encoded_file(self) -> bool {
+        self.buffers_encoded_file
     }
 }
 

@@ -84,7 +84,7 @@ cargo test --release -p hashavatar-formats --all-features --test formats -- --ig
 - Separate fixtures test frame clipping, disconnected accessories, replaying
   automatically selected styles, and padded surfaces at the dimension limits.
   The format matrix encodes and decodes each of the 2,015 family/background/
-  frame combinations through all four codecs using automatic layers.
+  frame combinations through all five codecs using automatic layers.
 
 These are finite catalog checks, not exhaustive tests of all possible
 identities, seeds, or dimensions. Compare the raster and SVG sheets with

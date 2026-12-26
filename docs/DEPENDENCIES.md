@@ -1,6 +1,6 @@
 # Dependency Policy
 
-Alpha.7 keeps canonical rendering dependencies limited to identity derivation
+Alpha.8 keeps canonical rendering dependencies limited to identity derivation
 and cleanup, while codec dependencies live behind the formats boundary:
 
 - `sanitization` `2.2.2` supplies bounded secret containers and drop cleanup.
@@ -16,6 +16,8 @@ and cleanup, while codec dependencies live behind the formats boundary:
   heapless companion. It is not linked by library consumers.
 - `roxmltree` `0.21.3` is dev-only in `hashavatar-core` for parser-backed SVG
   tests and is also used by the separate fuzz package.
+- `heifer` `=1.10.0` is optional in `hashavatar-formats`, with defaults off
+  and only `avif-encoder` requested. See [AVIF admission](AVIF_ADMISSION.md).
 - `image` `0.25.10` is optional and direct only in `hashavatar-formats`.
   Default features are disabled; WebP, PNG, JPEG, and GIF activate only their
   corresponding image-rs feature and transitive codec.
@@ -40,7 +42,7 @@ The `hashavatar-core` default is `alloc`. The independent `heapless` feature
 exposes caller slots. `hashavatar-heapless` enables only that feature. The `kani` feature reserves
 verifier configuration and adds no runtime dependency. `hashavatar-formats`
 and the facade default to WebP only; every other established format is opt-in.
-AVIF and GPU support follow later admission gates.
+AVIF is included in `all-formats`, never the defaults. GPU support is planned.
 
 `scripts/check_schema.sh`, `scripts/check_heapless.sh`, `scripts/validate-dependencies.sh`, and `scripts/check_format_features.sh`
 enforce the current package and per-format graphs.

@@ -22,6 +22,12 @@ impl<'a, W> CountingWriter<'a, W> {
 impl<W: Write> Write for CountingWriter<'_, W> {
     fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
         let written = self.inner.write(bytes)?;
+        if written > bytes.len() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "writer reported more bytes than supplied",
+            ));
+        }
         self.written = self
             .written
             .checked_add(written)
@@ -39,6 +45,16 @@ pub(crate) struct SanitizingWriter {
 }
 
 impl SanitizingWriter {
+    #[cfg(feature = "avif")]
+    pub(crate) fn from_encoded(bytes: Vec<u8>) -> Self {
+        Self { bytes }
+    }
+
+    #[cfg(feature = "avif")]
+    pub(crate) fn bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+
     pub(crate) fn try_with_capacity(capacity: usize) -> Result<Self, FormatError> {
         let mut bytes = Vec::new();
         bytes

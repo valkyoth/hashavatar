@@ -1,38 +1,38 @@
 [release]
-version = "2.0.0-alpha.7"
+version = "2.0.0-alpha.8"
 publish_order = ["hashavatar-core", "hashavatar-formats", "hashavatar-heapless", "hashavatar-schema", "hashavatar"]
 
 [crates.hashavatar-core]
-previous_version = "0.1.0-alpha.6"
-version = "0.1.0-alpha.7"
-change = "code"
+previous_version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.8"
+change = "metadata"
 publish = false
-reason = "Expose automatic layer selection for lossless document conversion; clarify heapless sizing."
+reason = "Align the source checkpoint; no rendering changes."
 
 [crates.hashavatar-formats]
-previous_version = "0.1.0-alpha.6"
-version = "0.1.0-alpha.7"
-change = "dependency"
-publish = false
-reason = "Track the alpha.7 core without changing codec behavior."
-
-[crates.hashavatar-heapless]
-previous_version = "0.1.0-alpha.6"
-version = "0.1.0-alpha.7"
-change = "dependency"
-publish = false
-reason = "Track the alpha.7 core without changing storage behavior."
-
-[crates.hashavatar-schema]
-previous_version = "0.0.0"
-version = "0.1.0-alpha.7"
+previous_version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.8"
 change = "code"
 publish = false
-reason = "Introduce the optional V1 rendering document, Serde adapter and standalone JSON Schema."
+reason = "Add opt-in lossless AVIF, writer tests and preflight resource metadata."
 
-[crates.hashavatar]
-previous_version = "2.0.0-alpha.6"
-version = "2.0.0-alpha.7"
+[crates.hashavatar-heapless]
+previous_version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.8"
 change = "dependency"
 publish = false
-reason = "Track alpha.7 core and formats; schema stays an independent opt-in crate."
+reason = "Track the alpha.8 core without changing storage behavior."
+
+[crates.hashavatar-schema]
+previous_version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.8"
+change = "dependency"
+publish = false
+reason = "Track the alpha.8 core without changing the V1 document."
+
+[crates.hashavatar]
+previous_version = "2.0.0-alpha.7"
+version = "2.0.0-alpha.8"
+change = "code"
+publish = false
+reason = "Forward opt-in AVIF through the formats API."

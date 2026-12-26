@@ -9,12 +9,11 @@ changes belong to 2.0.
 
 ## Development Line
 
-`main` implements `2.0.0-alpha.7`. This source-only prerelease assembles the
+`main` implements `2.0.0-alpha.8`. This source-only prerelease assembles the
 portable core, caller storage, formats provider, schema and facade:
 
 - optional [V1 rendering documents](SCHEMA_CONTRACT.md), bounded JSON
   conversion and a standalone structural schema;
-
 - [allocator-free storage](HEAPLESS_CONTRACT.md) with exact command, path,
   and pixel sizing, streamed SVG, and isolated link and allocation checks;
 - stateless, label-separated SHA-512 trait derivation;
@@ -41,12 +40,12 @@ portable core, caller storage, formats provider, schema and facade:
 - typed identity/avatar asset keys plus catalog and render-contract IDs;
 - conservative `ResourceBudget` and sanitized reusable RGBA storage;
 - isolated `hashavatar-formats` writer and owned-output APIs;
-- default lossless WebP plus explicit PNG, JPEG, GIF, and all-format features;
+- default lossless WebP plus explicit PNG, JPEG, GIF, [AVIF](AVIF_ADMISSION.md), and all-format features;
 - typed format metadata, alpha capabilities, semantic encoded keys, and
   caller-bound build keys;
 - a [catalog test matrix](CATALOG_CONTRACT.md#verification) covering
   7,585,890 explicit styles, 1,830,488 ordered layer requests under each
-  policy, and 8,060 format round trips in the extended suite;
+  policy, and 10,075 format round trips in the extended suite;
 - ordered per-family and aggregate debug/release pixel KATs plus parser-backed
   SVG checks;
 - focused catalog, layout, surface, SVG-writer, and format/writer fuzz targets
@@ -65,13 +64,10 @@ single layers, and representative dense stacks.
 The [renderer review](../security/pentest/v2.0.0-alpha.5-renderer.md) covers
 `813aa0c..46be99e`, not all alpha.5 work since alpha.4. The local website
 trial for alpha.5 passed with all three crates unpacked from workspace archives.
-Closing alpha.5 still requires the full milestone record and green GitHub
-CI, CodeQL, and downstream checks on the final candidate.
-
 The [alpha.6 review](../security/pentest/v2.0.0-alpha.6.md) covers
-`9544fcd..47dcfc9`. The maintainer confirmed green GitHub checks.
-Alpha.7 has been exercised in a temporary website copy and a minimal
-consumer using local package archives. External checks remain pending.
+`9544fcd..47dcfc9`. The [alpha.7 review](../security/pentest/v2.0.0-alpha.7.md)
+covers the schema checkpoint. The maintainer confirmed green GitHub checks
+for both. Alpha.8 awaits external validation.
 
 ## Prerelease Policy
 
@@ -91,10 +87,10 @@ digest under
 | Workspace resolver | Cargo resolver `3` |
 | CodeQL | GitHub default setup |
 | Unsafe Rust | Forbidden in first-party library code |
-| Alpha.7 identity mode | Domain-separated SHA-512 with owned redacted identity |
-| Alpha.7 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
-| Alpha.7 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10 |
-| Alpha.7 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
+| Alpha.8 identity mode | Domain-separated SHA-512 with owned redacted identity |
+| Alpha.8 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
+| Alpha.8 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10; optional AVIF through Heifer 1.10.0 |
+| Alpha.8 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
 
 Version details live in [release notes](../release-notes/) and the
 [changelog](../CHANGELOG.md).

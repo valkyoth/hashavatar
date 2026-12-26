@@ -1,6 +1,6 @@
 //! Security-oriented facade for canonical Hashavatar rendering.
 //!
-//! `2.0.0-alpha.7` is a source-only development release. This facade
+//! `2.0.0-alpha.8` is a source-only development release. This facade
 //! uses allocation even without codecs. For caller storage without a
 //! global allocator, use the separate `hashavatar-heapless` crate.
 //! For versioned rendering documents, use `hashavatar-schema`.
@@ -44,7 +44,13 @@ pub use hashavatar_core::{
 };
 
 /// Feature-gated established image encoding APIs.
-#[cfg(any(feature = "webp", feature = "png", feature = "jpeg", feature = "gif"))]
+#[cfg(any(
+    feature = "webp",
+    feature = "png",
+    feature = "jpeg",
+    feature = "gif",
+    feature = "avif"
+))]
 pub mod formats {
     pub use hashavatar_formats::*;
 }
@@ -58,6 +64,12 @@ pub mod prelude {
         StyleResolutionPolicy, SvgOptions,
     };
 
-    #[cfg(any(feature = "webp", feature = "png", feature = "jpeg", feature = "gif"))]
+    #[cfg(any(
+        feature = "webp",
+        feature = "png",
+        feature = "jpeg",
+        feature = "gif",
+        feature = "avif"
+    ))]
     pub use crate::formats::{AvatarOutputFormat, EncodedAvatar, FormatError, encode};
 }

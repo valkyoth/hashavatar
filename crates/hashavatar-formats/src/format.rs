@@ -25,11 +25,13 @@ pub enum AvatarOutputFormat {
     Jpeg,
     /// Single-frame GIF with image-rs speed 1 quantization.
     Gif,
+    /// Lossless AVIF with full alpha. Buffers the complete file even for writer output.
+    Avif,
 }
 
 impl AvatarOutputFormat {
     /// Complete established-format catalog in stable order.
-    pub const ALL: [Self; 4] = [Self::WebP, Self::Png, Self::Jpeg, Self::Gif];
+    pub const ALL: [Self; 5] = [Self::WebP, Self::Png, Self::Jpeg, Self::Gif, Self::Avif];
 
     /// Returns the stable format identifier.
     pub const fn catalog_id(self) -> u8 {
@@ -43,6 +45,7 @@ impl AvatarOutputFormat {
             Self::Png => cfg!(feature = "png"),
             Self::Jpeg => cfg!(feature = "jpeg"),
             Self::Gif => cfg!(feature = "gif"),
+            Self::Avif => cfg!(feature = "avif"),
         }
     }
 
@@ -53,6 +56,7 @@ impl AvatarOutputFormat {
             Self::Png => "image/png",
             Self::Jpeg => "image/jpeg",
             Self::Gif => "image/gif",
+            Self::Avif => "image/avif",
         }
     }
 
@@ -63,6 +67,7 @@ impl AvatarOutputFormat {
             Self::Png => "png",
             Self::Jpeg => "jpg",
             Self::Gif => "gif",
+            Self::Avif => "avif",
         }
     }
 
@@ -73,23 +78,27 @@ impl AvatarOutputFormat {
             Self::Png => "hashavatar/png-best-adaptive/v1",
             Self::Jpeg => "hashavatar/jpeg-q92-white/v1",
             Self::Gif => "hashavatar/gif-single-speed1/v1",
+            Self::Avif => "hashavatar/avif-lossless-gbr8-fast/v1",
         }
     }
 
-    /// Returns the concrete encoder provider used by alpha.5.
+    /// Returns the concrete encoder provider for this contract.
     pub const fn encoder_provider(self) -> &'static str {
-        "image-rs/image/0.25.10"
+        match self {
+            Self::Avif => "heifer/1.10.0",
+            Self::WebP | Self::Png | Self::Jpeg | Self::Gif => "image-rs/image/0.25.10",
+        }
     }
 
     /// Returns whether decoded RGB and alpha are lossless under this contract.
     pub const fn is_lossless(self) -> bool {
-        matches!(self, Self::WebP | Self::Png)
+        matches!(self, Self::WebP | Self::Png | Self::Avif)
     }
 
     /// Returns the format's alpha-channel capability.
     pub const fn alpha_support(self) -> AlphaSupport {
         match self {
-            Self::WebP | Self::Png => AlphaSupport::Full,
+            Self::WebP | Self::Png | Self::Avif => AlphaSupport::Full,
             Self::Gif => AlphaSupport::Binary,
             Self::Jpeg => AlphaSupport::None,
         }
@@ -103,6 +112,7 @@ impl core::fmt::Display for AvatarOutputFormat {
             Self::Png => "png",
             Self::Jpeg => "jpeg",
             Self::Gif => "gif",
+            Self::Avif => "avif",
         })
     }
 }

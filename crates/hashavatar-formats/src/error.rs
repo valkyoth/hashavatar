@@ -15,6 +15,9 @@ pub enum FormatError {
     Allocation,
     /// The caller-provided writer failed and may contain a partial prefix.
     Write(std::io::Error),
+    /// The AVIF encoder rejected the canonical raster or failed internally.
+    #[cfg(feature = "avif")]
+    Avif(heifer::Error),
     /// The admitted image codec rejected canonical input or failed internally.
     #[cfg(any(feature = "webp", feature = "png", feature = "jpeg", feature = "gif"))]
     Codec(image::ImageError),
@@ -28,6 +31,8 @@ impl core::fmt::Display for FormatError {
                 write!(formatter, "the {format} encoder feature is not enabled")
             }
             Self::Allocation => formatter.write_str("bounded format allocation failed"),
+            #[cfg(feature = "avif")]
+            Self::Avif(error) => write!(formatter, "AVIF encoder failed: {error}"),
             Self::Write(error) => write!(formatter, "encoded output writer failed: {error}"),
             #[cfg(any(feature = "webp", feature = "png", feature = "jpeg", feature = "gif"))]
             Self::Codec(error) => write!(formatter, "image codec failed: {error}"),
@@ -40,6 +45,8 @@ impl std::error::Error for FormatError {
         match self {
             Self::Core(error) => Some(error),
             Self::Write(error) => Some(error),
+            #[cfg(feature = "avif")]
+            Self::Avif(error) => Some(error),
             #[cfg(any(feature = "webp", feature = "png", feature = "jpeg", feature = "gif"))]
             Self::Codec(error) => Some(error),
             Self::FormatDisabled { .. } | Self::Allocation => None,
