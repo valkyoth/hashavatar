@@ -65,6 +65,12 @@ owners against the facade owners. Run a Cargo publish dry run for each
 new upload after its dependencies are indexed. Compare the registry
 checksum with a fresh local archive before proceeding.
 
+After each first publication, the full set of users and teams must match
+the owners of `hashavatar`. A mismatch stops the sequence. The new crate
+is already published. Reconcile its owners on crates.io, confirm the match
+with `--status`, then rerun from the same signed checkout. The script
+verifies the existing archive instead of uploading it again.
+
 Allow at least 120 seconds between uploads and 660 seconds between new
 package registrations. Only explicit rate limits trigger bounded upload
 retries. On an interruption, inspect `--status` and rerun from the same

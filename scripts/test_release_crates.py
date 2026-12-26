@@ -157,6 +157,48 @@ def test_wrong_owner_and_yanked_versions_block_upload() -> None:
             raise AssertionError("untrusted or yanked entry accepted")
 
 
+def test_first_publication_requires_all_owners_before_continuing() -> None:
+    first, second = "hashavatar-core", "hashavatar-formats"
+    order = [first, second]
+    version = "2.0.0"
+    plan = {"crates": {name: {"change": "initial", "version": version} for name in order}}
+    trusted = {("user", 1), ("team", 2)}
+    owners = {"hashavatar": trusted, first: {("user", 1)}, second: trusted}
+    published = []
+
+    def lookup(path):
+        for name in published:
+            if path == f"{name}/{version}":
+                return {"version": {"crate": name, "num": version, "yanked": False,
+                                    "created_at": "2020-01-01T00:00:00Z"}}
+        return None
+
+    def upload(name):
+        published.append(name)
+        return name + "-checksum"
+
+    with patch.object(sequence.registry, "lookup", side_effect=lookup), \
+         patch.object(sequence.registry, "owners", side_effect=owners.__getitem__), \
+         patch.object(sequence, "package_checksum", return_value=first + "-checksum") as checksum, \
+         patch.object(transport, "wait_index") as wait, patch.object(transport.Pace, "wait"):
+        for steps in (order, [second]):
+            try:
+                sequence.sequence(plan, order, steps, upload)
+            except ValueError as exc:
+                assert first in str(exc) and "owner" in str(exc)
+            else:
+                raise AssertionError("continued with incomplete companion ownership")
+            assert published == [first]
+
+        owners[first] = trusted
+        sequence.sequence(plan, order, [second], upload)
+        assert published == order
+        checksum.assert_called_once_with(first, version)
+        assert wait.call_args_list == [
+            call(name, version, expected=name + "-checksum") for name in (first, first, second)
+        ]
+
+
 def test_resume_cannot_skip_a_missing_package() -> None:
     plan = release_crates.load_release_plan()
     order = plan["publish_order"]

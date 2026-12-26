@@ -84,7 +84,7 @@ def sequence(plan, all_steps, steps, publish, *, status=False):
         if uploaded:
             transport.wait_index(name, version, expected=checksum)
             if initial:
-                registry.indexed(name, version, trusted, just_uploaded=True)
+                registry.indexed(name, version, trusted)
 
 
 def timestamp(name, row):
