@@ -4,11 +4,12 @@ The machine-readable release decision is [`release-crates.toml`](../release-crat
 
 | Package | Current source version | crates.io state | Role |
 | --- | --- | --- | --- |
-| `hashavatar-core` | `0.1.0-alpha.8` | Source-only; never published for this alpha | Portable canonical renderer, preparation, keys, and reusable RGBA core |
-| `hashavatar-formats` | `0.1.0-alpha.8` | Source-only; never published for this alpha | Feature-gated WebP, PNG, JPEG, GIF, and AVIF provider |
-| `hashavatar-heapless` | `0.1.0-alpha.8` | Source-only; never published for this alpha | Caller-owned storage without an allocator |
-| `hashavatar-schema` | `0.1.0-alpha.8` | Source-only; never published for this alpha | V1 rendering documents, optional Serde and JSON Schema |
-| `hashavatar` | `2.0.0-alpha.8` | Source-only; crates.io release is `1.3.1` | Recommended facade and default WebP workflow |
+| `hashavatar-core` | `0.1.0-alpha.9` | Source-only; never published for this alpha | Portable canonical renderer, preparation, keys, and reusable RGBA core |
+| `hashavatar-formats` | `0.1.0-alpha.9` | Source-only; never published for this alpha | Feature-gated WebP, PNG, JPEG, GIF, and AVIF provider |
+| `hashavatar-heapless` | `0.1.0-alpha.9` | Source-only; never published for this alpha | Caller-owned storage without an allocator |
+| `hashavatar-schema` | `0.1.0-alpha.9` | Source-only; never published for this alpha | V1 rendering documents, optional Serde and JSON Schema |
+| `hashavatar-gpu` | `0.1.0-alpha.9` | Source-only; never published for this alpha | Read-only GPU planning and fallback decisions |
+| `hashavatar` | `2.0.0-alpha.9` | Source-only; crates.io release is `1.3.1` | Recommended facade and default WebP workflow |
 
 Dependencies precede dependants in `publish_order`. Every workspace package
 must have an explicit version, change classification, publication decision,

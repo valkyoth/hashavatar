@@ -7,7 +7,8 @@ supply-chain scope.
 
 ## Enforced Controls
 
-- `hashavatar-core`, `hashavatar-heapless`, `hashavatar-schema` and the
+- `hashavatar-core`, `hashavatar-heapless`, `hashavatar-schema`,
+  `hashavatar-gpu` and the
   facade are `no_std`; all workspace libraries
   forbid first-party `unsafe`. Only `hashavatar-formats` requires `std`.
 - Public dimensions are validated as `64..=2048` before preparation.
@@ -54,6 +55,10 @@ supply-chain scope.
 - Reusable Hashavatar-owned RGBA allocations, failed owned encoding buffers,
   and JPEG conversion scratch are sanitized on drop. Successful output belongs
   to the caller.
+- [GPU preflight](GPU_CONTRACT.md) is read-only and runs no device code.
+  Application-supplied device limits and capability claims are not trusted
+  execution tokens. A fallback decision never bypasses CPU admission.
+  Logical buffers exclude host copies, driver overhead and concurrent work.
 - Codec features and dependencies are isolated in `hashavatar-formats`.
   Disabled formats fail before rendering/writing; codec scratch remains
   application-budgeted and codec-owned buffers cannot be sanitized here.

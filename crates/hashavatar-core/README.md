@@ -78,8 +78,10 @@ assert_eq!(prepared.style(), style);
   prepared avatars; identity `Debug` output is redacted.
 - Trait values are independently derived with labeled SHA-512 calls rather
   than a mutable RNG stream.
-- Scene commands and fixed-point layouts are private and validated before
-  execution.
+- Scene storage and fixed-point types stay private. The optional
+  `backend-v1` feature exposes `PreparedAvatar::backend_scene_v1()` for
+  read-only inspection after validation. It adds no graphics dependency
+  or allocation. See the [protocol](https://github.com/valkyoth/hashavatar/blob/main/docs/GPU_CONTRACT.md).
 - CPU RGBA8 and SVG consume the same immutable scene.
 - Every built-in family, background, and frame compiles into that scene.
 - Fixed-capacity typed accessories, expressions, and integer palette roles

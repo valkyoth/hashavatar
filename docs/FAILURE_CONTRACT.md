@@ -24,6 +24,11 @@ pixels. Scene slots can be partially populated on failure; only successful
 preparation yields an executable borrow. `StoredAvatar::write_svg` follows
 the same streaming contract as owned preparation.
 
+GPU requirements propagate core errors, never a partial command stream or
+fallback. Device negotiation returns a typed `GpuError` unless the caller
+explicitly selects `Fallback::AllowCpu`, which retains the error in
+`Decision::UseCpu`. Neither result submits work or modifies output.
+
 AVIF encoder rejection returns `FormatError::Avif` before the first write.
 Writer failure returns `FormatError::Write`; a zero-length write before
 completion or an impossible count greater than the supplied length fails

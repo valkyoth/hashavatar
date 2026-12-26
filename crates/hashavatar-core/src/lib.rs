@@ -12,6 +12,11 @@ extern crate alloc;
 
 mod art;
 mod avatar;
+/// Opt-in, read-only rendering protocols for prepared avatars.
+#[cfg(feature = "backend-v1")]
+pub mod backend {
+    pub mod v1;
+}
 mod budget;
 mod cat;
 mod catalog;

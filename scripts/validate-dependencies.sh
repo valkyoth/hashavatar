@@ -19,6 +19,7 @@ expected = {
         "normal": ["hashavatar-core"],
         "dev": ["stats_alloc"],
     },
+    "hashavatar-gpu": {"normal": ["hashavatar-core"]},
     "hashavatar-schema": {
         "normal": ["hashavatar-core", "sanitization", "serde", "serde_json"],
     },

@@ -15,28 +15,33 @@ print(next(package["version"] for package in data["packages"] if package["name"]
 facade_version="$(package_version hashavatar)"
 core_version="$(package_version hashavatar-core)"
 heapless_version="$(package_version hashavatar-heapless)"
+gpu_version="$(package_version hashavatar-gpu)"
 schema_version="$(package_version hashavatar-schema)"
 formats_version="$(package_version hashavatar-formats)"
 toolchain_version="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml | sed -n '1p')"
 
-if [ "$facade_version" != "2.0.0-alpha.8" ]; then
-    echo "release metadata: facade must be 2.0.0-alpha.8, got $facade_version" >&2
+if [ "$facade_version" != "2.0.0-alpha.9" ]; then
+    echo "release metadata: facade must be 2.0.0-alpha.9, got $facade_version" >&2
     exit 1
 fi
-if [ "$core_version" != "0.1.0-alpha.8" ]; then
-    echo "release metadata: core must be 0.1.0-alpha.8, got $core_version" >&2
+if [ "$core_version" != "0.1.0-alpha.9" ]; then
+    echo "release metadata: core must be 0.1.0-alpha.9, got $core_version" >&2
     exit 1
 fi
-if [ "$formats_version" != "0.1.0-alpha.8" ]; then
-    echo "release metadata: formats must be 0.1.0-alpha.8, got $formats_version" >&2
+if [ "$formats_version" != "0.1.0-alpha.9" ]; then
+    echo "release metadata: formats must be 0.1.0-alpha.9, got $formats_version" >&2
     exit 1
 fi
-if [ "$heapless_version" != "0.1.0-alpha.8" ]; then
-    echo "release metadata: heapless must be 0.1.0-alpha.8, got $heapless_version" >&2
+if [ "$heapless_version" != "0.1.0-alpha.9" ]; then
+    echo "release metadata: heapless must be 0.1.0-alpha.9, got $heapless_version" >&2
     exit 1
 fi
-if [ "$schema_version" != "0.1.0-alpha.8" ]; then
-    echo "release metadata: schema must be 0.1.0-alpha.8, got $schema_version" >&2
+if [ "$gpu_version" != "0.1.0-alpha.9" ]; then
+    echo "release metadata: GPU must be 0.1.0-alpha.9, got $gpu_version" >&2
+    exit 1
+fi
+if [ "$schema_version" != "0.1.0-alpha.9" ]; then
+    echo "release metadata: schema must be 0.1.0-alpha.9, got $schema_version" >&2
     exit 1
 fi
 if [ "$toolchain_version" != "1.101.0" ]; then
@@ -99,9 +104,13 @@ for required_file in \
     docs/VERSIONING.md \
     release-crates.toml \
     docs/FORMAT_CONTRACT.md \
+    crates/hashavatar-gpu/Cargo.toml \
+    crates/hashavatar-gpu/README.md \
+    docs/GPU_CONTRACT.md \
+    release-notes/RELEASE_NOTES_2.0.0-alpha.8.md \
     docs/AVIF_ADMISSION.md \
     release-notes/RELEASE_NOTES_2.0.0-alpha.7.md \
-    release-notes/RELEASE_NOTES_2.0.0-alpha.8.md \
+    release-notes/RELEASE_NOTES_2.0.0-alpha.9.md \
     rust-toolchain.toml \
     security/pentest/README.md
 do
@@ -112,12 +121,12 @@ if [ -e PENTEST.md ]; then
     echo "release metadata: root PENTEST.md is temporary and must be removed" >&2
     exit 1
 fi
-if ! grep -q '^## 2.0.0-alpha.8$' CHANGELOG.md; then
-    echo "release metadata: changelog is missing alpha.8" >&2
+if ! grep -q '^## 2.0.0-alpha.9$' CHANGELOG.md; then
+    echo "release metadata: changelog is missing alpha.9" >&2
     exit 1
 fi
-if ! grep -q 'version = "2.0.0-alpha.8"' release-crates.toml; then
-    echo "release metadata: release plan is not alpha.8" >&2
+if ! grep -q 'version = "2.0.0-alpha.9"' release-crates.toml; then
+    echo "release metadata: release plan is not alpha.9" >&2
     exit 1
 fi
 if grep -q '^publish = true$' release-crates.toml; then
@@ -138,6 +147,7 @@ for script in \
     scripts/check_doc_links.sh \
     scripts/check_fuzz.sh \
     scripts/check_format_features.sh \
+    scripts/check_gpu.sh \
     scripts/check_heapless.sh \
     scripts/check_schema.sh \
     scripts/check_kani.sh \
@@ -175,6 +185,7 @@ fi
 facade_files="$(cargo package -p hashavatar --locked --allow-dirty --list)"
 core_files="$(cargo package -p hashavatar-core --locked --allow-dirty --list)"
 heapless_files="$(cargo package -p hashavatar-heapless --locked --allow-dirty --list)"
+gpu_files="$(cargo package -p hashavatar-gpu --locked --allow-dirty --list)"
 schema_files="$(cargo package -p hashavatar-schema --locked --allow-dirty --list)"
 formats_files="$(cargo package -p hashavatar-formats --locked --allow-dirty --list)"
 for file in Cargo.toml README.md src/lib.rs scripts/test-dependency-policy.sh scripts/validate-dependencies.sh; do
@@ -183,7 +194,7 @@ for file in Cargo.toml README.md src/lib.rs scripts/test-dependency-policy.sh sc
         exit 1
     fi
 done
-for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/cat.rs src/heapless.rs src/scene/storage.rs src/raster.rs src/scene.rs src/svg.rs; do
+for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/cat.rs src/backend/v1.rs src/heapless.rs src/scene/storage.rs src/raster.rs src/scene.rs src/svg.rs; do
     if ! printf '%s\n' "$core_files" | grep -qx "$file"; then
         echo "release metadata: core archive is missing $file" >&2
         exit 1
@@ -207,7 +218,13 @@ for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/wire.
         exit 1
     fi
 done
-if printf '%s\n' "$schema_files" "$heapless_files" "$facade_files" "$core_files" "$formats_files" | grep -q '^fuzz/'; then
+for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/requirements.rs; do
+    if ! printf '%s\n' "$gpu_files" | grep -Fqx "$file"; then
+        echo "release metadata: GPU archive is missing $file" >&2
+        exit 1
+    fi
+done
+if printf '%s\n' "$gpu_files" "$schema_files" "$heapless_files" "$facade_files" "$core_files" "$formats_files" | grep -q '^fuzz/'; then
     echo "release metadata: fuzz files must not ship in crate archives" >&2
     exit 1
 fi

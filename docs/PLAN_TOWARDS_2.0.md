@@ -888,8 +888,8 @@ policy remain application-owned.
 ### v2.0.0-alpha.8 - AVIF Format Admission
 
 **Status:** Implemented for testing. See [AVIF admission](AVIF_ADMISSION.md)
-for the provider decision, lossless contract and measured costs. External
-validation remains pending.
+for the provider decision, lossless contract and measured costs. GitHub
+checks passed; see the [review](../security/pentest/v2.0.0-alpha.8.md).
 
 **Goal:** Ship AVIF as a securely admitted, explicit output feature.
 
@@ -912,7 +912,9 @@ waits rather than weakening policy or shipping a misleading feature.
 
 ### v2.0.0-alpha.9 - GPU Backend Boundary
 
-**Status:** Planned.
+**Status:** Implemented for testing. See the [V1 protocol and preflight](GPU_CONTRACT.md).
+No graphics driver is included. Provider admission and rendering remain
+alpha.10 work. External validation is pending.
 
 **Goal:** Establish an optional GPU crate without exposing mutable scene
 authoring or contaminating default/core dependency graphs.

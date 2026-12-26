@@ -9,8 +9,11 @@ changes belong to 2.0.
 
 ## Development Line
 
-`main` implements `2.0.0-alpha.8`. This source-only prerelease assembles the
-portable core, caller storage, formats provider, schema and facade:
+`main` implements `2.0.0-alpha.9`. This source-only prerelease assembles the
+portable core, caller storage, formats provider, schema, GPU planner and facade:
+
+- optional [GPU preflight](GPU_CONTRACT.md) for a selected device, with
+  typed fallback decisions but no GPU execution;
 
 - optional [V1 rendering documents](SCHEMA_CONTRACT.md), bounded JSON
   conversion and a standalone structural schema;
@@ -67,7 +70,9 @@ trial for alpha.5 passed with all three crates unpacked from workspace archives.
 The [alpha.6 review](../security/pentest/v2.0.0-alpha.6.md) covers
 `9544fcd..47dcfc9`. The [alpha.7 review](../security/pentest/v2.0.0-alpha.7.md)
 covers the schema checkpoint. The maintainer confirmed green GitHub checks
-for both. Alpha.8 awaits external validation.
+for both. The [alpha.8 review](../security/pentest/v2.0.0-alpha.8.md)
+covered `f914bb0..100c8fc` and the maintainer confirmed green GitHub checks.
+Alpha.9 awaits external validation.
 
 ## Prerelease Policy
 
@@ -87,10 +92,10 @@ digest under
 | Workspace resolver | Cargo resolver `3` |
 | CodeQL | GitHub default setup |
 | Unsafe Rust | Forbidden in first-party library code |
-| Alpha.8 identity mode | Domain-separated SHA-512 with owned redacted identity |
-| Alpha.8 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
-| Alpha.8 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10; optional AVIF through Heifer 1.10.0 |
-| Alpha.8 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
+| Alpha.9 identity mode | Domain-separated SHA-512 with owned redacted identity |
+| Alpha.9 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
+| Alpha.9 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10; optional AVIF through Heifer 1.10.0 |
+| Alpha.9 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
 
 Version details live in [release notes](../release-notes/) and the
 [changelog](../CHANGELOG.md).

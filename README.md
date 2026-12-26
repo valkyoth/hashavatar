@@ -28,7 +28,7 @@
 # hashavatar
 
 `hashavatar` is the recommended facade for deterministic avatar generation.
-The `2.0.0-alpha.8` source tree combines the portable canonical renderer with
+The `2.0.0-alpha.9` source tree combines the portable canonical renderer with
 an isolated established-format provider. All 31 families, 13 backgrounds, five
 frames, typed palettes, expressions, and multi-accessory stacks compile to one
 private validated Q16.16 scene used by CPU RGBA8 and SVG.
@@ -54,7 +54,7 @@ The latest crates.io release is `1.3.1`, maintained on
 are tested through GitHub and `hashavatar-website`; prereleases are neither
 tagged nor uploaded to crates.io.
 
-To test alpha.8 from a local checkout:
+To test alpha.9 from a local checkout:
 
 ```toml
 [dependencies]
@@ -356,17 +356,23 @@ and [example document](https://github.com/valkyoth/hashavatar/blob/main/crates/h
 
 ## Crates
 
-| Package | Alpha.8 role |
+| Package | Alpha.9 role |
 | --- | --- |
 | `hashavatar` | Recommended facade, default WebP workflow, and common import path |
 | `hashavatar-core` | `no_std` identity, catalog, keys, scene, CPU RGBA8, and SVG |
 | `hashavatar-heapless` | Caller-owned scene slots, raster scratch, RGBA8 and streamed SVG without allocation |
 | `hashavatar-schema` | Bounded V1 rendering requests with optional Serde and JSON Schema |
 | `hashavatar-formats` | `std` writer/owned WebP, PNG, JPEG, GIF, and AVIF encoding boundary |
+| `hashavatar-gpu` | Optional GPU preflight; no renderer or driver dependency |
 
-The private scene representation is not a general graphics API. Future GPU
-support will use a narrow reviewed boundary
-without making internal scene layout a compatibility promise.
+### GPU Preflight
+
+Add [hashavatar-gpu](crates/hashavatar-gpu/README.md) directly for
+`Requirements::for_avatar(&prepared)`. This inspects a read-only V1 scene,
+calculates buffer sizes and dispatch counts, and checks a caller-supplied
+device profile. CPU fallback requires explicit permission and returns its
+reason. No facade feature enables GPU support. Alpha.9 does not dispatch
+shaders; CPU pixels remain canonical. See the [GPU contract](docs/GPU_CONTRACT.md).
 
 ## Security Boundaries
 

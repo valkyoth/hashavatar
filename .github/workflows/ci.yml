@@ -65,6 +65,7 @@ jobs:
 
       - name: Check portable core and adapters
         run: |
+          cargo check --locked -p hashavatar-gpu --target ${{ matrix.target }}
           cargo check --locked -p hashavatar-schema --target ${{ matrix.target }} --all-features
           cargo check --locked -p hashavatar-core --target ${{ matrix.target }}
           cargo check --locked -p hashavatar-heapless --target ${{ matrix.target }} --no-default-features

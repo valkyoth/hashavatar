@@ -5,7 +5,7 @@ root="$(pwd)"
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"
-for package in . crates/hashavatar-core crates/hashavatar-formats crates/hashavatar-heapless crates/hashavatar-schema; do
+for package in . crates/hashavatar-core crates/hashavatar-formats crates/hashavatar-heapless crates/hashavatar-schema crates/hashavatar-gpu; do
     mkdir -p "$package/src"
     cp "$root/$package/Cargo.toml" "$package/Cargo.toml"
     touch "$package/src/lib.rs"

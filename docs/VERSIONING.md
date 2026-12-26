@@ -50,6 +50,13 @@ order, family anchor profiles, and complete decision reporting. Layer-free
 alpha.3 KATs remain unchanged; layered pixels remain prerelease evidence rather
 than a stable compatibility promise.
 
+## Alpha.9 Backend V1
+
+The opt-in [backend protocol](GPU_CONTRACT.md) versions drawing semantics
+separately from private storage and the CPU render contract. Incompatible
+changes, including new command variants, require a new protocol. GPU
+preflight introduces no new pixel digest or asset key.
+
 ## Alpha.8 AVIF
 
 AVIF appends catalog ID 4 without renumbering formats. The contract

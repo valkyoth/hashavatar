@@ -1,0 +1,18 @@
+[package]
+name = "hashavatar-gpu"
+version = "0.1.0-alpha.9"
+edition.workspace = true
+rust-version.workspace = true
+description = "Device-independent GPU capability and resource checks for validated Hashavatar scenes"
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/hashavatar-gpu/latest/hashavatar_gpu/"
+readme = "README.md"
+keywords = ["avatar", "gpu", "graphics", "no-std"]
+categories = ["graphics", "no-std"]
+
+[dependencies]
+hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.9", default-features = false, features = ["backend-v1"] }
+
+[lints]
+workspace = true

@@ -1,6 +1,8 @@
 # GPU Companion Roadmap
 
-Status: required for `v2.0.0-alpha.9`, `alpha.10`, and Hashavatar 2.0
+Status: [V1 inspection and preflight](../GPU_CONTRACT.md) implemented for
+`v2.0.0-alpha.9` testing. A provider and actual execution are still required
+for alpha.10. The isolated wgpu trial did not pass dependency policy.
 
 GPU acceleration belongs in an independently versioned `hashavatar-gpu` crate.
 It must consume only stable, validated core output or an intentionally narrow

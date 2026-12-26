@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/hashavatar-core", "crates/hashavatar-formats", "crates/hashavatar-heapless", "crates/hashavatar-schema"]
+members = [".", "crates/hashavatar-core", "crates/hashavatar-formats", "crates/hashavatar-heapless", "crates/hashavatar-schema", "crates/hashavatar-gpu"]
 default-members = ["."]
 exclude = ["fuzz"]
 resolver = "3"
@@ -37,7 +37,7 @@ panic = "abort"
 
 [package]
 name = "hashavatar"
-version = "2.0.0-alpha.8"
+version = "2.0.0-alpha.9"
 edition.workspace = true
 rust-version.workspace = true
 description = "Security-oriented deterministic procedural avatar rendering facade"
@@ -56,8 +56,8 @@ exclude = [
 ]
 
 [dependencies]
-hashavatar-core = { path = "crates/hashavatar-core", version = "0.1.0-alpha.8" }
-hashavatar-formats = { path = "crates/hashavatar-formats", version = "0.1.0-alpha.8", default-features = false, optional = true }
+hashavatar-core = { path = "crates/hashavatar-core", version = "0.1.0-alpha.9" }
+hashavatar-formats = { path = "crates/hashavatar-formats", version = "0.1.0-alpha.9", default-features = false, optional = true }
 
 [features]
 default = ["webp"]
@@ -69,7 +69,7 @@ avif = ["dep:hashavatar-formats", "hashavatar-formats/avif"]
 all-formats = ["webp", "png", "jpeg", "gif", "avif"]
 
 [dev-dependencies]
-hashavatar-heapless = { path = "crates/hashavatar-heapless", version = "0.1.0-alpha.8" }
+hashavatar-heapless = { path = "crates/hashavatar-heapless", version = "0.1.0-alpha.9" }
 roxmltree.workspace = true
 sanitization-crypto-interop.workspace = true
 

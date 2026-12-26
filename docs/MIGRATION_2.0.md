@@ -10,6 +10,13 @@ format boundaries. Pixels intentionally differ from 1.x, while family-aware
 colors and defining silhouettes preserve the recognizable subject and visual
 intent of each 1.3 family.
 
+## Alpha.9 Trial
+
+Update exact local pins to `=2.0.0-alpha.9` and `=0.1.0-alpha.9` for direct
+companions. No website, codec, schema, artwork or cache migration is needed.
+Add `hashavatar-gpu` separately to [inspect GPU requirements](GPU_CONTRACT.md).
+There is no GPU rendering feature on the facade.
+
 ## Alpha.8 Trial
 
 Update exact local pins to `=2.0.0-alpha.8` and `=0.1.0-alpha.8` for direct

@@ -330,6 +330,12 @@ impl PreparedAvatar {
         RenderContractId::CURRENT
     }
 
+    /// Borrows the validated scene in deterministic drawing order.
+    #[cfg(feature = "backend-v1")]
+    pub fn backend_scene_v1(&self) -> crate::backend::v1::Scene<'_> {
+        crate::backend::v1::Scene::new(self.scene.view(), self.report)
+    }
+
     /// Executes the canonical safe-Rust CPU rasterizer.
     #[cfg(feature = "alloc")]
     pub fn render_rgba(&self) -> Result<CanonicalRgbaImage, AvatarError> {

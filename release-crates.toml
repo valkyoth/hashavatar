@@ -1,38 +1,45 @@
 [release]
-version = "2.0.0-alpha.8"
-publish_order = ["hashavatar-core", "hashavatar-formats", "hashavatar-heapless", "hashavatar-schema", "hashavatar"]
+version = "2.0.0-alpha.9"
+publish_order = ["hashavatar-core", "hashavatar-formats", "hashavatar-heapless", "hashavatar-schema", "hashavatar-gpu", "hashavatar"]
 
 [crates.hashavatar-core]
-previous_version = "0.1.0-alpha.7"
-version = "0.1.0-alpha.8"
-change = "metadata"
+previous_version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
+change = "code"
 publish = false
-reason = "Align the source checkpoint; no rendering changes."
+reason = "Introduce the opt-in read-only V1 backend protocol."
 
 [crates.hashavatar-formats]
-previous_version = "0.1.0-alpha.7"
-version = "0.1.0-alpha.8"
-change = "code"
+previous_version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
+change = "dependency"
 publish = false
-reason = "Add opt-in lossless AVIF, writer tests and preflight resource metadata."
+reason = "Track the alpha.9 core without changing codec behavior."
 
 [crates.hashavatar-heapless]
-previous_version = "0.1.0-alpha.7"
-version = "0.1.0-alpha.8"
+previous_version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 change = "dependency"
 publish = false
-reason = "Track the alpha.8 core without changing storage behavior."
+reason = "Track the alpha.9 core without changing storage behavior."
 
 [crates.hashavatar-schema]
-previous_version = "0.1.0-alpha.7"
-version = "0.1.0-alpha.8"
+previous_version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 change = "dependency"
 publish = false
-reason = "Track the alpha.8 core without changing the V1 document."
+reason = "Track the alpha.9 core without changing the V1 document."
 
-[crates.hashavatar]
-previous_version = "2.0.0-alpha.7"
-version = "2.0.0-alpha.8"
+[crates.hashavatar-gpu]
+previous_version = "0.0.0"
+version = "0.1.0-alpha.9"
 change = "code"
 publish = false
-reason = "Forward opt-in AVIF through the formats API."
+reason = "Introduce independent GPU planning and explicit fallback decisions."
+
+[crates.hashavatar]
+previous_version = "2.0.0-alpha.8"
+version = "2.0.0-alpha.9"
+change = "dependency"
+publish = false
+reason = "Track the alpha.9 core and formats; GPU support remains separate."

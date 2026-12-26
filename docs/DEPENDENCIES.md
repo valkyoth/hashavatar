@@ -1,6 +1,6 @@
 # Dependency Policy
 
-Alpha.8 keeps canonical rendering dependencies limited to identity derivation
+Alpha.9 keeps canonical rendering dependencies limited to identity derivation
 and cleanup, while codec dependencies live behind the formats boundary:
 
 - `sanitization` `2.2.2` supplies bounded secret containers and drop cleanup.
@@ -42,9 +42,11 @@ The `hashavatar-core` default is `alloc`. The independent `heapless` feature
 exposes caller slots. `hashavatar-heapless` enables only that feature. The `kani` feature reserves
 verifier configuration and adds no runtime dependency. `hashavatar-formats`
 and the facade default to WebP only; every other established format is opt-in.
-AVIF is included in `all-formats`, never the defaults. GPU support is planned.
+AVIF is included in `all-formats`, never the defaults. The optional
+`hashavatar-gpu` planner depends only on core with `backend-v1`. No
+driver library has been admitted. See the [provider trial](GPU_CONTRACT.md#provider-trial).
 
-`scripts/check_schema.sh`, `scripts/check_heapless.sh`, `scripts/validate-dependencies.sh`, and `scripts/check_format_features.sh`
+`scripts/check_gpu.sh`, `scripts/check_schema.sh`, `scripts/check_heapless.sh`, `scripts/validate-dependencies.sh`, and `scripts/check_format_features.sh`
 enforce the current package and per-format graphs.
 
 CI audits the default and all-feature workspace graphs. The PNG graph needs

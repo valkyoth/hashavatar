@@ -159,7 +159,7 @@ dependencies = [
 
 [[package]]
 name = "hashavatar"
-version = "2.0.0-alpha.8"
+version = "2.0.0-alpha.9"
 dependencies = [
  "hashavatar-core",
  "hashavatar-formats",
@@ -167,7 +167,7 @@ dependencies = [
 
 [[package]]
 name = "hashavatar-core"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "sanitization",
  "sanitization-crypto-interop",
@@ -176,7 +176,7 @@ dependencies = [
 
 [[package]]
 name = "hashavatar-formats"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "hashavatar-core",
  "heifer",
@@ -197,7 +197,7 @@ dependencies = [
 
 [[package]]
 name = "hashavatar-heapless"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "hashavatar-core",
 ]

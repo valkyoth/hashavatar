@@ -1,6 +1,6 @@
 [package]
 name = "hashavatar-heapless"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 edition.workspace = true
 rust-version.workspace = true
 description = "Caller-owned, allocator-free storage for canonical Hashavatar rendering"
@@ -12,7 +12,7 @@ keywords = ["avatar", "no-std", "embedded", "identicon"]
 categories = ["multimedia::images", "no-std", "embedded"]
 
 [dependencies]
-hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.8", default-features = false, features = ["heapless"] }
+hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.9", default-features = false, features = ["heapless"] }
 
 [dev-dependencies]
 stats_alloc = "0.1.10"

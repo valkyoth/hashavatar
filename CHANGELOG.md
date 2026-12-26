@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-alpha.9
+
+- Introduce the opt-in read-only V1 backend protocol over validated avatars.
+- Add the independent `hashavatar-gpu` preflight crate for capability,
+  resource and device checks with explicit fallback decisions.
+- Check feature isolation, cross-target builds and catalog-wide command
+  traversal. No GPU execution, new registry dependency or artwork change.
+
 ## 2.0.0-alpha.8
 
 - Add lossless AVIF with full alpha to the formats package and facade via
