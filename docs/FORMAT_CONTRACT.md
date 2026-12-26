@@ -75,6 +75,11 @@ full, it is transferred without copying. Allow temporary space for both
 allocations during compaction. When caching, account for actual capacity
 and allocator overhead, not just `encoded_len()`.
 
+After successful compaction, the append-only writer wipes the written prefix
+without touching unused capacity. Codec-supplied vectors have no such
+append-only guarantee. Discarded codec vectors, replaced buffers and
+failed encodes retain full-capacity cleanup.
+
 For AVIF, `buffers_encoded_file()` is true. Writer encoding holds the file until copying
 finishes or fails, then sanitizes it on drop. A writer cannot cancel
 compression. A false value makes no claim about internal codec buffering.

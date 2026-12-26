@@ -4,6 +4,10 @@ set -eu
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
+echo "checks: minimal dependency graph"
+scripts/validate-dependencies.sh
+scripts/test-dependency-policy.sh
+
 echo "checks: formatting"
 cargo fmt --all --check
 
@@ -16,10 +20,6 @@ scripts/check_doc_links.sh
 echo "checks: workspace release policy"
 scripts/release_crates.py --check
 python3 scripts/test_release_crates.py
-
-echo "checks: minimal dependency graph"
-scripts/validate-dependencies.sh
-scripts/test-dependency-policy.sh
 
 echo "checks: format feature isolation"
 scripts/check_format_features.sh

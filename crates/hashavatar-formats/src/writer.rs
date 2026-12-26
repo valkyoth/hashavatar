@@ -57,12 +57,16 @@ impl<W: Write> Write for CountingWriter<'_, W> {
 
 pub(crate) struct SanitizingWriter {
     bytes: Vec<u8>,
+    append_only: bool,
 }
 
 impl SanitizingWriter {
     #[cfg(feature = "avif")]
     pub(crate) fn from_encoded(bytes: Vec<u8>) -> Self {
-        Self { bytes }
+        Self {
+            bytes,
+            append_only: false,
+        }
     }
 
     #[cfg(feature = "avif")]
@@ -75,19 +79,27 @@ impl SanitizingWriter {
         bytes
             .try_reserve_exact(capacity)
             .map_err(|_| FormatError::Allocation)?;
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes,
+            append_only: true,
+        })
     }
 
     pub(crate) fn into_inner(mut self) -> Result<Vec<u8>, FormatError> {
         if self.bytes.capacity() == self.bytes.len() {
             return Ok(core::mem::take(&mut self.bytes));
         }
-        // Drop wipes the staging allocation on both success and failure.
         let mut compact = Vec::new();
         compact
             .try_reserve_exact(self.bytes.len())
             .map_err(|_| FormatError::Allocation)?;
         compact.extend_from_slice(&self.bytes);
+        // Only our append-only writer has never touched the spare pages.
+        // Leave codec-provided buffers and all error paths to the full Drop wipe.
+        if self.append_only {
+            wipe::bytes(&mut self.bytes);
+            self.bytes = Vec::new();
+        }
         Ok(compact)
     }
 }
@@ -127,6 +139,31 @@ impl Drop for SanitizingWriter {
 mod tests {
     use super::*;
     use std::io::{ErrorKind, Result};
+
+    #[test]
+    fn append_only_success_compacts_only_the_written_prefix()
+    -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let mut writer = SanitizingWriter::try_with_capacity(2048 * 2048 * 4)?;
+        writer.write_all(b"first")?;
+        writer.write_all(b"second")?;
+        let bytes = writer.into_inner()?;
+        assert_eq!(bytes, b"firstsecond");
+        assert_eq!(bytes.capacity(), bytes.len());
+        Ok(())
+    }
+
+    #[cfg(feature = "avif")]
+    #[test]
+    fn codec_buffers_are_not_assumed_append_only() -> std::result::Result<(), FormatError> {
+        let mut bytes = vec![1; 1024];
+        bytes.truncate(3);
+        let writer = SanitizingWriter::from_encoded(bytes);
+        assert!(!writer.append_only);
+        let compact = writer.into_inner()?;
+        assert_eq!(compact, [1; 3]);
+        assert_eq!(compact.capacity(), compact.len());
+        Ok(())
+    }
 
     #[test]
     fn ordinary_interruption_does_not_disable_writer() -> Result<()> {

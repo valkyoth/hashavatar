@@ -37,6 +37,13 @@ execution are first-party safe Rust.
   external dependencies must use crates.io. Both the main and fuzz policies
   reject unknown registries, Git sources and yanked versions. Unmaintained
   and unsound advisory checks include transitive dependencies.
+- `scripts/validate-dependencies.sh` rejects patches and replacements in
+  the two workspace manifests. It also rejects source tables, path overrides,
+  patches, replacements and includes in their `.cargo/config` and
+  `.cargo/config.toml` files. It checks both locked, all-feature dependency
+  graphs against the expected local manifests and crates.io. Use a trusted
+  build environment: parent directories, Cargo home and environment settings
+  are outside this repository policy.
 - Do not add web or service infrastructure to reusable crates.
 - Run `cargo update`, `cargo audit`, `cargo deny check`, and `cargo outdated`
   when available before stable releases.
