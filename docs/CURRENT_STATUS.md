@@ -73,7 +73,7 @@ digest under
 | Item | Version or policy |
 | --- | --- |
 | MSRV | Rust `1.90.0` |
-| Development toolchain | Rust `1.100.1` |
+| Development toolchain | Rust `1.101.0` |
 | Workspace resolver | Cargo resolver `3` |
 | CodeQL | GitHub default setup |
 | Unsafe Rust | Forbidden in first-party library code |

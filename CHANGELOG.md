@@ -3,7 +3,7 @@
 ## 2.0.0-alpha.5
 
 - Refresh workspace and fuzz dependencies, GitHub Actions, and Kani. Use Rust
-  1.100.1 for development and retain 1.90.0 as the workspace MSRV.
+  1.101.0 for development and retain 1.90.0 as the workspace MSRV.
 
 - Added owned redacted identities, the recommended request builder, public
   canonical asset keys, contract IDs, resource budgets, and reusable RGBA

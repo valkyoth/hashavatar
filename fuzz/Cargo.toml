@@ -11,7 +11,7 @@ cargo-fuzz = true
 [dependencies]
 hashavatar = { path = "..", version = "2.0.0-alpha.5", features = ["all-formats"] }
 libfuzzer-sys = "0.4.13"
-roxmltree = "0.21.2"
+roxmltree = "0.21.3"
 
 [[bin]]
 name = "avatar_inputs"

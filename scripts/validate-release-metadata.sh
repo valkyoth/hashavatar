@@ -29,8 +29,8 @@ if [ "$formats_version" != "0.1.0-alpha.5" ]; then
     echo "release metadata: formats must be 0.1.0-alpha.5, got $formats_version" >&2
     exit 1
 fi
-if [ "$toolchain_version" != "1.100.1" ]; then
-    echo "release metadata: development toolchain must be 1.100.1" >&2
+if [ "$toolchain_version" != "1.101.0" ]; then
+    echo "release metadata: development toolchain must be 1.101.0" >&2
     exit 1
 fi
 if ! grep -q '^rust-version = "1.90"$' Cargo.toml; then
@@ -145,7 +145,7 @@ for script in scripts/release_crates.py scripts/test_release_crates.py; do
     fi
 done
 
-if ! grep -q 'expected_kani="Kani Rust Verifier 0.68.0 (cargo plugin)"' scripts/check_kani.sh \
+if ! grep -Fq 'expected_kani="Kani Rust Verifier 0.69.0 (cargo plugin)"' scripts/check_kani.sh \
     || ! grep -q 'expected_sbom="cargo-sbom 0.10.0"' scripts/generate-sbom.sh
 then
     echo "release metadata: assurance tool pins changed" >&2

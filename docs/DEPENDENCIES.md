@@ -3,10 +3,10 @@
 Alpha.5 keeps canonical rendering dependencies limited to identity derivation
 and cleanup, while codec dependencies live behind the formats boundary:
 
-- `sanitization` `2.2.1` supplies bounded secret containers and drop cleanup.
-- `sanitization-crypto-interop` `2.2.1` supplies SHA-512 with reviewed hasher
+- `sanitization` `2.2.2` supplies bounded secret containers and drop cleanup.
+- `sanitization-crypto-interop` `2.2.2` supplies SHA-512 with reviewed hasher
   cleanup through upstream `sha2` hooks.
-- `roxmltree` `0.21.2` is dev-only in `hashavatar-core` for parser-backed SVG
+- `roxmltree` `0.21.3` is dev-only in `hashavatar-core` for parser-backed SVG
   tests and is also used by the separate fuzz package.
 - `image` `0.25.10` is optional and direct only in `hashavatar-formats`.
   Default features are disabled; WebP, PNG, JPEG, and GIF activate only their

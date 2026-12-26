@@ -43,8 +43,8 @@ user-supplied SVG, or HTTP policy.
 | Rust | Workspace coverage |
 | --- | --- |
 | `1.90.0` | MSRV. CI checks all targets with all features and with default features disabled. |
-| `1.91.0` - `1.100.0` | Local compatibility builds with all workspace features. |
-| `1.100.1` | Pinned development and release toolchain. |
+| `1.91.0` - `1.100.1` | Local compatibility builds with all workspace features. |
+| `1.101.0` | Pinned development and release toolchain. |
 
 ## Release Status
 

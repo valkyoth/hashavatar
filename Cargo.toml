@@ -11,9 +11,9 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/valkyoth/hashavatar"
 
 [workspace.dependencies]
-roxmltree = "0.21.2"
-sanitization = { version = "2.2.1", default-features = false, features = ["alloc"] }
-sanitization-crypto-interop = { version = "2.2.1", default-features = false, features = ["sha2"] }
+roxmltree = "0.21.3"
+sanitization = { version = "2.2.2", default-features = false, features = ["alloc"] }
+sanitization-crypto-interop = { version = "2.2.2", default-features = false, features = ["sha2"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
