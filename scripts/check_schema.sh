@@ -32,4 +32,8 @@ for features in "" json-schema serde serde,json-schema; do
     esac
     cargo test --locked -p hashavatar-schema --no-default-features --features "$features"
 done
-cargo run --locked -p hashavatar-schema --features serde --example service
+output="$(cargo run --quiet --locked -p hashavatar-schema --features serde --example service 2>&1)"
+if [ -n "$output" ]; then
+    echo "schema: the service example must not log request data or asset keys" >&2
+    exit 1
+fi
