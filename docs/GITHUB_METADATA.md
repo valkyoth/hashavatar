@@ -31,7 +31,7 @@ Repository security settings:
 - Use GitHub CodeQL default setup. Do not add a competing advanced CodeQL
   workflow while default setup remains enabled.
 - Enable private vulnerability reporting or GitHub security advisories.
-- Protect `main` and `release/1.3` according to the repository's chosen review
+- Protect `main` and the maintenance branch according to the repository's chosen review
   and status-check policy.
 
 Release titles use `hashavatar vX.Y.Z`. Release bodies should summarize the
@@ -39,7 +39,7 @@ version's root `release-notes/RELEASE_NOTES_X.Y.Z.md`, link the permanent
 `security/pentest/vX.Y.Z.md` report, identify compatibility changes, and state
 whether crates were published.
 
-Hashavatar 2.0 alpha, beta, and release-candidate milestones use clearly named
+Development milestones use clearly named
 implementation-stop commits instead of Git tags or GitHub releases. Only
 approved stable releases require signed tags and release bodies.
 

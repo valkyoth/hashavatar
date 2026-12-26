@@ -25,11 +25,11 @@
 
 Share a bounded rendering request between applications without sharing routes,
 query syntax, or server policy. For rendering alone use the `hashavatar` facade.
-The companion is available from a local checkout during development.
+Use `hashavatar` directly when a wire document is not needed.
 
 ```toml
 [dependencies]
-hashavatar-schema = { path = "../hashavatar/crates/hashavatar-schema", features = ["serde", "json-schema"] }
+hashavatar-schema = { version = "2.0.0", features = ["serde", "json-schema"] }
 ```
 
 ## Round Trip
@@ -37,12 +37,14 @@ hashavatar-schema = { path = "../hashavatar/crates/hashavatar-schema", features 
 ```rust
 use hashavatar_schema::{AvatarRequestDocumentV1, AvatarStyle};
 
-let doc = AvatarRequestDocumentV1::new(96, 96, 7, "public-user", AvatarStyle::default())?;
-let json = doc.to_json()?;
-let request = AvatarRequestDocumentV1::from_json(json.as_bytes())?;
-let prepared = request.prepare()?;
-assert_eq!(prepared.scene_report().rgba_bytes(), 96 * 96 * 4);
-# Ok::<(), Box<dyn std::error::Error>>(())
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let doc = AvatarRequestDocumentV1::new(96, 96, 7, "public-user", AvatarStyle::default())?;
+    let json = doc.to_json()?;
+    let request = AvatarRequestDocumentV1::from_json(json.as_bytes())?;
+    let prepared = request.prepare()?;
+    assert_eq!(prepared.scene_report().rgba_bytes(), 96 * 96 * 4);
+    Ok(())
+}
 ```
 
 ## Features

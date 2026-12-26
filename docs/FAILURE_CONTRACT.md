@@ -4,7 +4,7 @@ Public request, namespace, dimensions, scene structure, SVG options, surface
 stride, buffer length, and request/surface dimension equality are validated
 before rendering begins. These failures do not modify caller output.
 
-Alpha.4 style preparation returns typed errors for accessory-stack capacity,
+Style preparation returns typed errors for accessory-stack capacity,
 unsupported family layers, duplicate accessory slots, exclusion collisions,
 unsupported expressions, and expression/face-layer collisions. These failures
 occur before canonical scene execution. `AutomaticFallback` converts only the
@@ -16,10 +16,12 @@ writer modification when its feature is absent. Canonical render/allocation
 failure also occurs before codec output. Once an encoder writes, a writer or
 codec error may leave an arbitrary partial image prefix; retry with a fresh
 destination. `encode_to_writer_with_scratch` may leave caller-owned RGBA
-scratch containing complete or partially modified public pixels. Codec-owned
+scratch containing complete or partially modified public pixels. If a writer
+panics, the panic propagates; the counting adapter will not re-enter that writer
+from codec cleanup during unwinding. This cannot recover an abort. Codec-owned
 temporary state is outside Hashavatar's cleanup control.
 
-Alpha.6 [caller storage](HEAPLESS_CONTRACT.md) failures never change output
+[Caller storage](HEAPLESS_CONTRACT.md) failures never change output
 pixels. Scene slots can be partially populated on failure; only successful
 preparation yields an executable borrow. `StoredAvatar::write_svg` follows
 the same streaming contract as owned preparation.
@@ -41,7 +43,7 @@ Writer failure returns `FormatError::Write`; a zero-length write before
 completion or an impossible count greater than the supplied length fails
 without publishing success metadata. An error cannot cancel compression.
 
-Alpha.7 `AvatarRequestDocumentV1::from_json` returns `JsonError::TooLarge`
+`AvatarRequestDocumentV1::from_json` returns `JsonError::TooLarge`
 before parsing oversized bytes and `JsonError::InvalidDocument` for rejected
 JSON or fields. Serialization failure returns `JsonError::Serialization`.
 Successful decoding does not resolve layers; `prepare()` returns the same
@@ -52,7 +54,7 @@ error may leave visible bytes partially modified. Row padding is never part of
 the renderer's write range. Retry with a fresh or intentionally reset surface.
 The owned-image path discards its private allocation on failure.
 
-`PreparedAvatar::write_svg` and the transitional `PreparedCat::write_svg`
+`PreparedAvatar::write_svg` and the specialized `PreparedCat::write_svg`
 validate scene and options before the first write. A
 destination `fmt::Write` failure returns `AvatarError::SvgWrite` and may leave an
 arbitrary valid prefix in the destination. Retry with a fresh destination.

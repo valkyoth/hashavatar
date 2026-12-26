@@ -5,13 +5,28 @@ use sanitization::wipe;
 use crate::FormatError;
 
 pub(crate) struct CountingWriter<'a, W> {
-    inner: &'a mut W,
+    inner: Option<&'a mut W>,
     written: usize,
 }
 
 impl<'a, W> CountingWriter<'a, W> {
     pub(crate) const fn new(inner: &'a mut W) -> Self {
-        Self { inner, written: 0 }
+        Self {
+            inner: Some(inner),
+            written: 0,
+        }
+    }
+
+    // Some encoders write trailers in Drop. Do not call a panicking writer
+    // again during unwinding. Ordinary I/O errors still allow retries.
+    fn with_writer<T>(
+        &mut self,
+        f: impl FnOnce(&mut W) -> std::io::Result<T>,
+    ) -> std::io::Result<T> {
+        let writer = self.inner.take().ok_or(std::io::ErrorKind::BrokenPipe)?;
+        let result = f(writer);
+        self.inner = Some(writer);
+        result
     }
 
     pub(crate) const fn written(&self) -> usize {
@@ -21,7 +36,7 @@ impl<'a, W> CountingWriter<'a, W> {
 
 impl<W: Write> Write for CountingWriter<'_, W> {
     fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-        let written = self.inner.write(bytes)?;
+        let written = self.with_writer(|inner| inner.write(bytes))?;
         if written > bytes.len() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
@@ -36,7 +51,7 @@ impl<W: Write> Write for CountingWriter<'_, W> {
     }
 
     fn flush(&mut self) -> std::io::Result<()> {
-        self.inner.flush()
+        self.with_writer(Write::flush)
     }
 }
 
@@ -96,5 +111,36 @@ impl Write for SanitizingWriter {
 impl Drop for SanitizingWriter {
     fn drop(&mut self) {
         wipe::vec(&mut self.bytes);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{ErrorKind, Result};
+
+    #[test]
+    fn ordinary_interruption_does_not_disable_writer() -> Result<()> {
+        #[derive(Default)]
+        struct Retry(bool, Vec<u8>);
+        impl Write for Retry {
+            fn write(&mut self, data: &[u8]) -> Result<usize> {
+                if !std::mem::replace(&mut self.0, true) {
+                    return Err(ErrorKind::Interrupted.into());
+                }
+                self.1.write(data)
+            }
+
+            fn flush(&mut self) -> Result<()> {
+                self.1.flush()
+            }
+        }
+        let mut output = Retry::default();
+        let mut counted = CountingWriter::new(&mut output);
+        counted.write_all(b"image")?;
+        counted.flush()?;
+        assert_eq!(counted.written(), 5);
+        assert_eq!(output.1, b"image");
+        Ok(())
     }
 }

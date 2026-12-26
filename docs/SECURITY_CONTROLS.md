@@ -126,8 +126,6 @@ container after use.
   erasure.
 - Allocation failure is returned where fallible Rust allocation APIs permit.
   A global allocator may still abort the process under its configured policy.
-- Alpha implementation-stop commits are development evidence, not a stable API
-  or pixel compatibility promise.
 
 Do not report an accepted limitation as a vulnerability unless code contradicts
 this document, a cleanup API fails its stated contract, or a new concrete
@@ -139,7 +137,7 @@ The gate includes strict Clippy, debug/release KATs, parser-backed SVG tests,
 MSRV checks, cross-target core compilation, per-format feature isolation,
 codec round trips, fuzz-harness compilation, eleven bounded Kani proofs, RustSec,
 cargo-deny, package inspection, unsafe/panic policy checks, and reproducible
-core archive comparison plus companion file-list checks. Independent pentest
+archive comparisons for every crate. Independent pentest
 digests are retained under
 [`security/pentest`](../security/pentest/README.md).
 

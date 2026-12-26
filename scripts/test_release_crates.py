@@ -4,6 +4,12 @@
 from __future__ import annotations
 
 import importlib.util
+from unittest.mock import patch, call
+import subprocess
+import io
+from contextlib import redirect_stdout, redirect_stderr
+import registry_sequence as sequence
+import registry_transport as transport
 from pathlib import Path
 
 
@@ -132,36 +138,117 @@ def test_current_release_plan_matches_workspace() -> None:
     release_crates.verify_workspace(packages, plan)
 
 
-def test_source_only_facade_defers_archive_until_core_exists() -> None:
-    packages = {
-        "hashavatar-core": package("hashavatar-core", "0.1.0-alpha.1"),
-        "hashavatar": package(
-            "hashavatar", "2.0.0-alpha.1", ("hashavatar-core",)
-        ),
-    }
-    plan = {
-        "crates": {
-            "hashavatar-core": entry(
-                previous="0.0.0",
-                version="0.1.0-alpha.1",
-                change="code",
-                publish=False,
-            ),
-            "hashavatar": entry(
-                previous="1.3.0",
-                version="2.0.0-alpha.1",
-                change="code",
-                publish=False,
-            ),
-        }
-    }
-    order = ("hashavatar-core", "hashavatar")
-    assert not release_crates.needs_unpublished_workspace_dependency(
-        "hashavatar-core", order, packages, plan
-    )
-    assert release_crates.needs_unpublished_workspace_dependency(
-        "hashavatar", order, packages, plan
-    )
+def test_lockstep() -> None:
+    plan = release_crates.load_release_plan()
+    plan["crates"]["hashavatar-core"]["version"] = "2.0.9"
+    packages = release_crates.workspace_packages(release_crates.cargo_metadata())
+    assert_fails("share the release version", release_crates.verify_workspace, packages, plan)
+
+
+def test_wrong_owner_and_yanked_versions_block_upload() -> None:
+    row = {"crate": "hashavatar", "num": "2.0.0", "yanked": False}
+    for yanked, owner in ((False, 99), (True, 1)):
+        row["yanked"] = yanked
+        with patch.object(sequence.registry, "owners", return_value={("user", owner)}):
+            try:
+                sequence.registry.confirmed("hashavatar", "2.0.0", {("user", 1)}, {"version": row})
+            except ValueError:
+                continue
+            raise AssertionError("untrusted or yanked entry accepted")
+
+
+def test_resume_cannot_skip_a_missing_package() -> None:
+    plan = release_crates.load_release_plan()
+    order = plan["publish_order"]
+    with patch.object(sequence.registry, "owners", return_value={("user", 1)}), \
+         patch.object(sequence.registry, "inspect", return_value=None):
+        try:
+            sequence.reconcile(plan, order, order[1:])
+        except ValueError as exc:
+            assert "skip missing" in str(exc)
+            return
+        raise AssertionError("skipped unpublished dependency")
+
+
+def test_resume_verifies_existing_and_new_checksums() -> None:
+    plan = release_crates.load_release_plan()
+    order = plan["publish_order"]
+    existing = {n: {"created_at": "2020-01-01T00:00:00Z"} for n in order[:-1]}
+    with patch.object(sequence, "reconcile", return_value=(set(), existing)), \
+         patch.object(sequence.registry, "inspect", return_value=None), \
+         patch.object(sequence, "package_checksum", return_value="previous"), \
+         patch.object(transport, "wait_index") as wait:
+        published = []
+        def upload(name):
+            published.append(name)
+            return "new"
+        sequence.sequence(plan, order, order[-1:], upload)
+        assert published == ["hashavatar"]
+        assert wait.call_args_list == [
+            call(n, plan["version"], expected="previous" if n in existing else "new")
+            for n in order
+        ]
+
+
+def test_index_rejects_mismatch_and_yank() -> None:
+    for row in ('"cksum":"wrong","yanked":false', '"cksum":"ok","yanked":true'):
+        data = '{"name":"hashavatar","vers":"2.0.0",' + row + '}'
+        with patch.object(transport, "read", side_effect=lambda url, parse: parse([data])):
+            try:
+                transport.wait_index("hashavatar", "2.0.0", expected="ok")
+            except ValueError:
+                continue
+            raise AssertionError("unexpected registry archive accepted")
+
+
+def test_ambiguous_upload_is_not_retried() -> None:
+    result = subprocess.CompletedProcess(["cargo"], 1, stderr="timeout after upload")
+    with patch.object(transport.subprocess, "run", return_value=result) as invoke:
+        try:
+            transport.upload(["cargo"], ROOT)
+        except subprocess.CalledProcessError:
+            invoke.assert_called_once()
+            return
+        raise AssertionError("ambiguous response accepted")
+
+
+def test_stable_upload_checks_tag_and_archive() -> None:
+    plan = {"version": "2.0.0", "crates": {"hashavatar": {"version": "2.0.0"}}}
+    command = ["cargo", "publish", "--locked", "--registry", "crates-io", "-p", "hashavatar"]
+    events = []
+    with patch.object(release_crates, "require_clean_tree", side_effect=lambda: events.append("clean")), \
+         patch.object(release_crates, "verify_tag_at_head", side_effect=events.append), \
+         patch.object(release_crates, "run", side_effect=lambda args, dry_run: events.append((args, dry_run))), \
+         patch.object(sequence, "package_checksum", return_value="new") as checksum, \
+         patch.object(transport, "upload", side_effect=lambda args, cwd: events.append((args, cwd))):
+        assert release_crates.publish_checked("hashavatar", plan) == "new"
+        checksum.assert_called_once_with("hashavatar", "2.0.0")
+    assert events == ["clean", "2.0.0", (command + ["--dry-run"], False),
+                      "clean", "2.0.0", (command, ROOT)]
+
+
+def test_rate_limit_rechecks_registry_before_retry() -> None:
+    plan = release_crates.load_release_plan()
+    name = "hashavatar"
+    row = {"created_at": "2020-01-01T00:00:00Z"}
+    with patch.object(sequence, "reconcile", return_value=(set(), {})), \
+         patch.object(sequence.registry, "inspect", side_effect=[None, row]), \
+         patch.object(transport, "delay") as delay, \
+         patch.object(sequence, "verify_existing") as verify, \
+         patch.object(release_crates, "publish_checked", side_effect=transport.UploadLimited("300")) as publish:
+        sequence.sequence(plan, [name], [name], publish)
+        delay.assert_called_with(300, "hashavatar: crates.io rejected upload (429)")
+        publish.assert_called_once_with(name)
+        verify.assert_called_once_with(name, plan["version"])
+
+
+def test_candidate_never_publishes() -> None:
+    if not release_crates.is_prerelease(release_crates.load_release_plan()["version"]):
+        return
+    with patch("sys.argv", ["release_crates.py", "--yes", "--require-tag"]), \
+         patch.object(transport, "upload") as upload:
+        assert_fails("publication disabled", release_crates.main)
+        upload.assert_not_called()
 
 
 def main() -> int:
@@ -174,7 +261,8 @@ def main() -> int:
         key=lambda item: item[0],
     )
     for _, test in tests:
-        test()
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            test()
     print(f"release script tests: {len(tests)} passed")
     return 0
 

@@ -1,8 +1,6 @@
 # Catalog Contract
 
-`CATALOG_CONTRACT_ID` is `hashavatar/catalog/v2-alpha4`.
-
-Alpha.5 retains the Hashavatar 1.3 catalog of 31 families, 13 backgrounds, five
+`CATALOG_CONTRACT_ID` identifies the frozen catalog of 31 families, 13 backgrounds, five
 frame shapes, nine non-empty accessories, six palettes, and eight expressions.
 It changes composition semantics by replacing the single optional accessory
 with a bounded typed stack. No new family IDs were added.
@@ -17,11 +15,8 @@ The complete ordered arrays are exposed as `ALL`. `from_byte` selects through
 that order without hard-coded modulo counts.
 
 The IDs identify semantic choices, not 1.x pixels. The canonical fixed-point
-renderer therefore requires a new style-version and cache namespace. Alpha.5
-corrected the prerelease port's palettes and recognizable family geometry after
-its first comparison with the deployed 1.3 website; this intentionally changed
-2.0 prerelease pixels without changing semantic IDs. The revised render
-contract is `hashavatar/render/v2-alpha5`; it is separate from the catalog
+renderer therefore requires a new style-version and cache namespace.
+`RENDER_CONTRACT_ID` is separate from the catalog
 contract and the identity namespace.
 
 Existing IDs must never be reordered or reused. Adding a future entry appends
@@ -88,5 +83,5 @@ cargo test --release -p hashavatar-formats --all-features --test formats -- --ig
 
 These are finite catalog checks, not exhaustive tests of all possible
 identities, seeds, or dimensions. Compare the raster and SVG sheets with
-the 1.3 reference during visual review. Checksums detect subsequent drift,
+the previous major version during visual review. Checksums detect subsequent drift,
 not whether a face or expression is recognizable.

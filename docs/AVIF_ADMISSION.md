@@ -1,4 +1,4 @@
-# AVIF admission: alpha.8
+# AVIF Admission
 
 This is a source-only checkpoint, not a stable bitstream guarantee. See the
 [format contract](FORMAT_CONTRACT.md) for keys and the shared output API.
@@ -66,7 +66,7 @@ unless the consuming application specifically needs AVIF. The same small
 consumer built offline in fresh target directories took 3.95 s for default
 WebP and 8.54 s with AVIF added. Executables were 927,456 and 4,787,080
 bytes respectively. The compressed formats package grew from about 17 KiB
-at alpha.7 to 19.6 KiB, excluding downloaded dependencies.
+before AVIF to 19.6 KiB, excluding downloaded dependencies.
 
 ## Verification
 

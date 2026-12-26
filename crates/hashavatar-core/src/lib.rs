@@ -1,4 +1,4 @@
-//! Canonical rendering core for the Hashavatar 2.0 development line.
+//! Canonical rendering core for Hashavatar 2.0.
 //!
 //! Owned output uses the default `alloc` feature. With defaults disabled,
 //! callers can render into existing surfaces and stream SVG without an
@@ -86,13 +86,13 @@ pub const MAX_SVG_OUTPUT_BYTES: usize = 64 * 1024;
 /// Versioned contract identifier included in canonical pixel digests.
 pub const PIXEL_CONTRACT_ID: &str = "hashavatar/rgba8-straight-srgb/v1";
 
-/// Canonical CPU/SVG render contract used by alpha.5.
+/// Canonical CPU/SVG render contract for canonical artwork.
 pub const RENDER_CONTRACT_ID: &str = "hashavatar/render/v2-alpha5";
 
-/// Source-only catalog contract identifier retained from alpha.4.
+/// Catalog identifier shared by asset keys and request documents.
 pub const CATALOG_CONTRACT_ID: &str = "hashavatar/catalog/v2-alpha4";
 /// Default public tenant namespace.
 pub const DEFAULT_TENANT: &[u8] = b"public";
-/// Default style namespace retained to preserve alpha.3 identity samples.
+/// Default namespace for deterministic style derivation.
 pub const DEFAULT_STYLE_VERSION: &[u8] = b"v2-alpha3";
 pub use self::avatar::{AvatarRequest, AvatarRequestBuilder, AvatarTraitVector, PreparedAvatar};

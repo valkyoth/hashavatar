@@ -51,6 +51,31 @@ jobs:
       - name: Compare Vulkan and CPU catalog output
         run: cargo test --locked -p hashavatar-gpu --features vulkan --release --test native -- --ignored --nocapture
 
+      - name: Verify packaged consumers and README parity
+        run: |
+          cargo fetch --locked
+          python3 scripts/check_consumers.py
+
+  contracts:
+    name: Public API and bounded proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pinned verification tools
+        run: |
+          rustup show
+          rustup toolchain install 1.90.0 nightly-2026-12-25 --profile minimal
+          rustup target add aarch64-apple-darwin
+          cargo install --locked --root target/tools kani-verifier --version 0.69.0
+          target/tools/bin/cargo-kani kani setup
+          cargo install --locked cargo-public-api --version 0.53.0
+      - name: Verify API snapshots and feature combinations
+        run: python3 scripts/check_api.py --profiles
+      - name: Run all required proofs
+        run: scripts/check_kani.sh --required
+
   portable-core:
     name: Core / ${{ matrix.target }}
     runs-on: ubuntu-latest

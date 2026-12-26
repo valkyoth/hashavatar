@@ -2,7 +2,7 @@
 
 The [hashavatar-gpu](../crates/hashavatar-gpu/README.md) crate depends
 on core with defaults off and `backend-v1` enabled. Its default planner
-is allocation-free and never loads a driver. Alpha.10 adds native execution
+is allocation-free and never loads a driver. The companion provides native execution
 only through the companion's `metal` feature on macOS or `vulkan` on Linux
 and Windows. Both can be enabled in a portable application. No
 facade or codec feature selects it. Only CPU pixels are canonical.
@@ -138,8 +138,7 @@ The pinned provider adds three version-specific exceptions in `deny.toml`:
 - Derive and Windows dependencies need `syn 2.0.119` alongside syn 3.
 
 No global license or duplicate allowance changes. Revisit these exceptions
-on updates. The alpha.10 GPU archive is about 32 KiB compressed, versus
-13.4 KiB for the alpha.9 planner. The planner still has no native dependency.
+on updates. The planner still has no native dependency.
 Review the resolved target graph, SBOM, notices and native environment for
 each deployment. Independent provider review remains a stable-release gate.
 

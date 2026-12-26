@@ -1,0 +1,116 @@
+{
+  "all-formats": [
+    "webp",
+    "png",
+    "jpeg",
+    "gif",
+    "avif"
+  ],
+  "avif": [
+    "dep:hashavatar-formats",
+    "hashavatar-formats/avif"
+  ],
+  "default": [
+    "webp"
+  ],
+  "gif": [
+    "dep:hashavatar-formats",
+    "hashavatar-formats/gif"
+  ],
+  "jpeg": [
+    "dep:hashavatar-formats",
+    "hashavatar-formats/jpeg"
+  ],
+  "png": [
+    "dep:hashavatar-formats",
+    "hashavatar-formats/png"
+  ],
+  "webp": [
+    "dep:hashavatar-formats",
+    "hashavatar-formats/webp"
+  ]
+}
+
+pub mod hashavatar
+pub use hashavatar::AVATAR_FAMILY_CAPABILITIES
+pub use hashavatar::AccessoryLayoutDecision
+pub use hashavatar::AccessoryStack
+pub use hashavatar::AvatarAccessory
+pub use hashavatar::AvatarAccessorySlot
+pub use hashavatar::AvatarAnchorPoint
+pub use hashavatar::AvatarAnchorSet
+pub use hashavatar::AvatarAssetKey
+pub use hashavatar::AvatarBackground
+pub use hashavatar::AvatarColorRoles
+pub use hashavatar::AvatarError
+pub use hashavatar::AvatarExpression
+pub use hashavatar::AvatarFamilyCapabilities
+pub use hashavatar::AvatarFamilyCapabilityEntry
+pub use hashavatar::AvatarIdentity
+pub use hashavatar::AvatarKind
+pub use hashavatar::AvatarPalette
+pub use hashavatar::AvatarRequest
+pub use hashavatar::AvatarRequestBuilder
+pub use hashavatar::AvatarRgb
+pub use hashavatar::AvatarShape
+pub use hashavatar::AvatarStyle
+pub use hashavatar::AvatarTraitVector
+pub use hashavatar::AvatarZBand
+pub use hashavatar::CATALOG_CONTRACT_ID
+pub use hashavatar::CanonicalRgbaImage
+pub use hashavatar::CatError
+pub use hashavatar::CatRequest
+pub use hashavatar::CatTraitVector
+pub use hashavatar::CatalogVersion
+pub use hashavatar::DEFAULT_STYLE_VERSION
+pub use hashavatar::DEFAULT_TENANT
+pub use hashavatar::ExpressionLayoutDecision
+pub use hashavatar::IdentityCacheKey
+pub use hashavatar::IdentityComponent
+pub use hashavatar::LayoutDisposition
+pub use hashavatar::LayoutReport
+pub use hashavatar::MAX_ACCESSORY_LAYERS
+pub use hashavatar::MAX_DIMENSION
+pub use hashavatar::MAX_IDENTITY_BYTES
+pub use hashavatar::MAX_NAMESPACE_COMPONENT_BYTES
+pub use hashavatar::MAX_SVG_OUTPUT_BYTES
+pub use hashavatar::MIN_DIMENSION
+pub use hashavatar::PIXEL_CONTRACT_ID
+pub use hashavatar::PixelDigest
+pub use hashavatar::PreparedAvatar
+pub use hashavatar::PreparedCat
+pub use hashavatar::RENDER_CONTRACT_ID
+pub use hashavatar::RGBA8_BYTES_PER_PIXEL
+pub use hashavatar::RenderContractId
+pub use hashavatar::ResolvedStyle
+pub use hashavatar::ResourceBudget
+pub use hashavatar::ReusableRgbaBuffer
+pub use hashavatar::RgbaSurfaceMut
+pub use hashavatar::SceneReport
+pub use hashavatar::StyleResolutionPolicy
+pub use hashavatar::SvgMode
+pub use hashavatar::SvgOptions
+pub mod hashavatar::formats
+pub use hashavatar::formats::<<hashavatar_formats::*>>
+pub mod hashavatar::prelude
+pub use hashavatar::prelude::AccessoryStack
+pub use hashavatar::prelude::AvatarAccessory
+pub use hashavatar::prelude::AvatarBackground
+pub use hashavatar::prelude::AvatarError
+pub use hashavatar::prelude::AvatarExpression
+pub use hashavatar::prelude::AvatarIdentity
+pub use hashavatar::prelude::AvatarKind
+pub use hashavatar::prelude::AvatarOutputFormat
+pub use hashavatar::prelude::AvatarPalette
+pub use hashavatar::prelude::AvatarRequest
+pub use hashavatar::prelude::AvatarShape
+pub use hashavatar::prelude::AvatarStyle
+pub use hashavatar::prelude::CanonicalRgbaImage
+pub use hashavatar::prelude::EncodedAvatar
+pub use hashavatar::prelude::FormatError
+pub use hashavatar::prelude::PreparedAvatar
+pub use hashavatar::prelude::ReusableRgbaBuffer
+pub use hashavatar::prelude::RgbaSurfaceMut
+pub use hashavatar::prelude::StyleResolutionPolicy
+pub use hashavatar::prelude::SvgOptions
+pub use hashavatar::prelude::encode

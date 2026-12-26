@@ -8,8 +8,10 @@ import json
 import re
 import subprocess
 import sys
-import time
 from pathlib import Path
+
+import registry_sequence
+import registry_transport
 
 try:
     import tomllib
@@ -20,7 +22,7 @@ except ModuleNotFoundError:  # pragma: no cover - release host guard.
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PLAN = ROOT / "release-crates.toml"
-CHANGE_KINDS = ("code", "bugfix", "dependency", "metadata", "unchanged")
+CHANGE_KINDS = ("initial", "code", "bugfix", "dependency", "metadata", "unchanged")
 SEMVER = re.compile(
     r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
@@ -52,7 +54,7 @@ def is_prerelease(version: str) -> bool:
 
 
 def cargo_metadata() -> dict:
-    return json.loads(capture(["cargo", "metadata", "--format-version", "1", "--no-deps"]))
+    return json.loads(capture(["cargo", "metadata", "--locked", "--format-version", "1", "--no-deps"]))
 
 
 def workspace_packages(metadata: dict) -> dict[str, dict]:
@@ -99,6 +101,12 @@ def validate_plan_entry(package_name: str, entry: object, *, prerelease: bool) -
     if not isinstance(reason, str) or not reason.strip():
         raise RuntimeError(f"{package_name}.reason must explain the release decision")
 
+    if change == "initial" and previous != "0.0.0":
+        raise RuntimeError(f"{package_name}: first publication must start at 0.0.0")
+    if change != "unchanged" and tuple(map(int, SEMVER.fullmatch(version).groups()[:3])) < tuple(
+        map(int, SEMVER.fullmatch(previous).groups()[:3])
+    ):
+        raise RuntimeError(f"{package_name}: cannot decrease a version")
     if change == "unchanged":
         if version != previous:
             raise RuntimeError(f"{package_name} is unchanged but its version changed")
@@ -124,6 +132,10 @@ def verify_workspace(packages: dict[str, dict], plan: dict) -> None:
             f"workspace={tuple(sorted(packages))}, plan={tuple(sorted(order))}"
         )
 
+    if "version" in plan and any(
+        entry["version"] != plan["version"] for entry in plan["crates"].values()
+    ):
+        raise RuntimeError("all Hashavatar crates must share the release version")
     positions = {name: index for index, name in enumerate(order)}
     for name in order:
         package = packages[name]
@@ -135,9 +147,11 @@ def verify_workspace(packages: dict[str, dict], plan: dict) -> None:
 
         for dependency in package["dependencies"]:
             dependency_name = dependency["name"]
-            if dependency.get("kind") == "dev" or dependency_name not in positions:
+            if dependency_name not in positions:
                 continue
-            if positions[dependency_name] >= positions[name]:
+            if "req" in dependency and dependency["req"].lstrip("^=") != plan["crates"][dependency_name]["version"]:
+                raise RuntimeError(f"{name}: inconsistent version of {dependency_name}")
+            if dependency.get("kind") != "dev" and positions[dependency_name] >= positions[name]:
                 raise RuntimeError(
                     f"publish order places dependency {dependency_name} after {name}"
                 )
@@ -155,6 +169,7 @@ def verify_no_scratch_pentest() -> None:
 
 
 def verify_pentest_report(version: str) -> None:
+    validate_version(version, field="report version")
     report = ROOT / "security" / "pentest" / f"v{version}.md"
     if not report.is_file():
         raise RuntimeError(f"missing permanent pentest report: {report.relative_to(ROOT)}")
@@ -167,8 +182,19 @@ def verify_pentest_report(version: str) -> None:
         "Scope: ",
         "Date: ",
     ):
-        if field not in content:
+        if not any(line.startswith(field) for line in content.splitlines()):
             raise RuntimeError(f"{report.relative_to(ROOT)} is missing {field.strip()}")
+
+    headers = dict(line.split(": ", 1) for line in content.split("\n\n", 1)[0].splitlines() if ": " in line)
+    reviewed = headers.get("Reviewed-Commit", "")
+    if headers.get("Status") != "PASS" or not re.fullmatch("[0-9a-f]{40}", reviewed):
+        raise RuntimeError("expected PASS and a complete reviewed commit")
+    if not headers.get("Reviewed-Range", "").endswith(".." + reviewed):
+        raise RuntimeError("review range does not end at the reviewed commit")
+    if reviewed != capture(["git", "rev-parse", "HEAD"]):
+        changes = capture(["git", "diff", "--name-only", reviewed, "HEAD"]).splitlines()
+        if reviewed != capture(["git", "rev-parse", "HEAD^"]) or changes != [report.relative_to(ROOT).as_posix()]:
+            raise RuntimeError("only a report-only commit may follow the reviewed commit")
 
 
 def verify_tag_at_head(version: str) -> None:
@@ -188,6 +214,8 @@ def verify_tag_at_head(version: str) -> None:
     if tagged != head:
         raise RuntimeError(f"HEAD {head} is not the commit tagged by {tag} ({tagged})")
 
+    run(["git", "verify-tag", f"refs/tags/{tag}"], dry_run=False)
+
 
 def publish_plan(plan: dict) -> tuple[str, ...]:
     return tuple(
@@ -200,66 +228,17 @@ def run_preflight(*, stable: bool, dry_run: bool) -> None:
     run(["scripts/stable_release_gate.sh", mode], dry_run=dry_run)
 
 
-def needs_unpublished_workspace_dependency(
-    package: str, order: tuple[str, ...], packages: dict[str, dict], plan: dict
-) -> bool:
-    workspace_names = set(order)
-    workspace_dependencies = {
-        dependency["name"]
-        for dependency in packages[package]["dependencies"]
-        if dependency.get("kind") != "dev" and dependency["name"] in workspace_names
-    }
-    return any(
-        plan["crates"][dependency]["change"] != "unchanged"
-        or is_prerelease(plan["crates"][dependency]["version"])
-        for dependency in workspace_dependencies
-    )
-
-
-def verify_packages(
-    order: tuple[str, ...], packages: dict[str, dict], plan: dict, *, dry_run: bool
-) -> None:
-    for package in order:
-        if needs_unpublished_workspace_dependency(package, order, packages, plan):
-            run(
-                [
-                    "cargo",
-                    "package",
-                    "-p",
-                    package,
-                    "--locked",
-                    "--allow-dirty",
-                    "--list",
-                ],
-                dry_run=dry_run,
-            )
-            continue
-        run(
-            [
-                "cargo",
-                "package",
-                "-p",
-                package,
-                "--locked",
-                "--allow-dirty",
-                "--no-verify",
-            ],
-            dry_run=dry_run,
-        )
-
-
-def wait_for_index(package: str, version: str, *, dry_run: bool) -> None:
-    print(f"Published {package} {version}.")
-    print(f"Wait for https://crates.io/crates/{package}/{version}, then press Enter.")
-    if dry_run:
-        print("[dry-run] skipping wait")
-        return
-    input()
-    time.sleep(5)
-
-
-def publish(package: str, *, dry_run: bool) -> None:
-    run(["cargo", "publish", "-p", package, "--locked"], dry_run=dry_run)
+def publish_checked(package: str, plan: dict) -> str:
+    # As in base64-ng, dry-run each dependent after its predecessors are indexed.
+    require_clean_tree()
+    verify_tag_at_head(plan["version"])
+    command = ["cargo", "publish", "--locked", "--registry", "crates-io", "-p", package]
+    run(command + ["--dry-run"], dry_run=False)
+    checksum = registry_sequence.package_checksum(package, plan["crates"][package]["version"])
+    require_clean_tree()
+    verify_tag_at_head(plan["version"])
+    registry_transport.upload(command, ROOT)
+    return checksum
 
 
 def main() -> int:
@@ -268,19 +247,20 @@ def main() -> int:
     )
     parser.add_argument("--version", default=None)
     parser.add_argument("--start-at", default=None)
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--prepare-only", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="validate workspace and release plan offline")
+    mode.add_argument("--status", action="store_true", help="check registry owners and versions without uploading")
+    mode.add_argument("--prepare-only", action="store_true", help="test and package all crates locally")
+    mode.add_argument("--dry-run", action="store_true", help="print the ordered release without uploading")
     parser.add_argument("--skip-checks", action="store_true")
     parser.add_argument("--require-tag", action="store_true")
     parser.add_argument("--yes", action="store_true")
     args = parser.parse_args()
 
-    if args.check and args.prepare_only:
-        parser.error("--check and --prepare-only are mutually exclusive")
-    if args.prepare_only and args.require_tag:
-        parser.error("--prepare-only cannot require a tag")
-
+    if args.skip_checks and not (args.prepare_only or args.dry_run):
+        parser.error("--skip-checks is only allowed in non-publishing mode")
+    if args.start_at and (args.prepare_only or args.check):
+        parser.error("--start-at applies only to the release sequence")
     plan = load_release_plan()
     if args.version is not None and args.version != plan["version"]:
         raise RuntimeError(
@@ -295,48 +275,43 @@ def main() -> int:
         print(f"release plan {args.version}: workspace versions and order are valid")
         return 0
 
-    require_clean_tree()
-    prerelease = is_prerelease(args.version)
-    if not args.skip_checks:
-        run_preflight(stable=not prerelease, dry_run=args.dry_run)
-    verify_packages(plan["publish_order"], packages, plan, dry_run=args.dry_run)
-
-    if args.prepare_only:
-        print(f"release preparation completed for {args.version}; nothing was uploaded")
+    order = plan["publish_order"]
+    selected = publish_plan(plan)
+    steps = selected or order
+    if args.start_at:
+        if args.start_at not in steps:
+            raise RuntimeError(f"unknown package for --start-at: {args.start_at}")
+        steps = steps[steps.index(args.start_at):]
+    if args.status:
+        registry_sequence.sequence(plan, selected or order, steps, None, status=True)
+        return 0
+    if args.dry_run:
+        for name in order:
+            action = "verify existing" if name not in steps else "publish" if name in selected else "prepare only"
+            print(f"[dry-run] {action}: {name} {args.version}")
         return 0
 
-    if prerelease:
-        raise RuntimeError(
-            "crates.io publication is disabled for alpha, beta, and RC versions; "
-            "test and record the exact implementation-stop commit instead"
-        )
-    if not args.require_tag:
-        raise RuntimeError("stable publication requires explicit --require-tag")
-    verify_pentest_report(args.version)
-    verify_tag_at_head(args.version)
+    prerelease = is_prerelease(args.version)
+    if not args.prepare_only:
+        if prerelease or not selected:
+            raise RuntimeError("publication disabled for this release plan")
+        if not args.require_tag:
+            raise RuntimeError("stable publication requires explicit --require-tag")
+        verify_pentest_report(args.version)
+        verify_tag_at_head(args.version)
+    require_clean_tree()
+    if not args.skip_checks:
+        run_preflight(stable=not prerelease, dry_run=False)
+    run(["cargo", "package", "--workspace", "--offline", "--locked"], dry_run=False)
+    if args.prepare_only:
+        print("Release preparation completed; nothing was uploaded.")
+        return 0
 
-    selected = publish_plan(plan)
-    if not selected:
-        raise RuntimeError("release plan selects no crates for publication")
-    if args.start_at is not None:
-        if args.start_at not in selected:
-            raise RuntimeError(f"--start-at package is not selected: {args.start_at}")
-        selected = selected[selected.index(args.start_at) :]
-
-    print(f"Stable release: {args.version}")
-    print("Publish sequence:")
-    for package in selected:
-        print(f"  - {package} {plan['crates'][package]['version']}")
-    if not args.yes:
-        answer = input("Type the stable release version to publish: ").strip()
-        if answer != args.version:
-            raise RuntimeError("version confirmation did not match")
-
-    for index, package in enumerate(selected):
-        publish(package, dry_run=args.dry_run)
-        if index + 1 < len(selected):
-            wait_for_index(package, plan["crates"][package]["version"], dry_run=args.dry_run)
-
+    require_clean_tree()
+    print("Publish sequence:", ", ".join(steps))
+    if not args.yes and input("Type the stable release version to publish: ") != args.version:
+        raise RuntimeError("version confirmation did not match")
+    registry_sequence.sequence(plan, selected, steps, lambda name: publish_checked(name, plan))
     print("Stable crates.io publish sequence completed.")
     return 0
 
@@ -344,6 +319,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except RuntimeError as error:
+    except (RuntimeError, ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f"release error: {error}", file=sys.stderr)
         raise SystemExit(1) from error

@@ -13,37 +13,14 @@ print(next(package["version"] for package in data["packages"] if package["name"]
 }
 
 facade_version="$(package_version hashavatar)"
-core_version="$(package_version hashavatar-core)"
-heapless_version="$(package_version hashavatar-heapless)"
-gpu_version="$(package_version hashavatar-gpu)"
-schema_version="$(package_version hashavatar-schema)"
-formats_version="$(package_version hashavatar-formats)"
 toolchain_version="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml | sed -n '1p')"
 
-if [ "$facade_version" != "2.0.0-alpha.10" ]; then
-    echo "release metadata: facade must be 2.0.0-alpha.10, got $facade_version" >&2
+release_version="${facade_version%%-*}"
+if [ "$release_version" != "2.0.0" ]; then
+    echo "release metadata: expected the 2.0.0 release line" >&2
     exit 1
 fi
-if [ "$core_version" != "0.1.0-alpha.10" ]; then
-    echo "release metadata: core must be 0.1.0-alpha.10, got $core_version" >&2
-    exit 1
-fi
-if [ "$formats_version" != "0.1.0-alpha.10" ]; then
-    echo "release metadata: formats must be 0.1.0-alpha.10, got $formats_version" >&2
-    exit 1
-fi
-if [ "$heapless_version" != "0.1.0-alpha.10" ]; then
-    echo "release metadata: heapless must be 0.1.0-alpha.10, got $heapless_version" >&2
-    exit 1
-fi
-if [ "$gpu_version" != "0.1.0-alpha.10" ]; then
-    echo "release metadata: GPU must be 0.1.0-alpha.10, got $gpu_version" >&2
-    exit 1
-fi
-if [ "$schema_version" != "0.1.0-alpha.10" ]; then
-    echo "release metadata: schema must be 0.1.0-alpha.10, got $schema_version" >&2
-    exit 1
-fi
+scripts/release_crates.py --check
 if [ "$toolchain_version" != "1.101.0" ]; then
     echo "release metadata: development toolchain must be 1.101.0" >&2
     exit 1
@@ -107,11 +84,9 @@ for required_file in \
     crates/hashavatar-gpu/Cargo.toml \
     crates/hashavatar-gpu/README.md \
     docs/GPU_CONTRACT.md \
-    release-notes/RELEASE_NOTES_2.0.0-alpha.8.md \
     docs/AVIF_ADMISSION.md \
-    release-notes/RELEASE_NOTES_2.0.0-alpha.7.md \
-    release-notes/RELEASE_NOTES_2.0.0-alpha.9.md \
-    release-notes/RELEASE_NOTES_2.0.0-alpha.10.md \
+    docs/VERIFICATION.md \
+    release-notes/RELEASE_NOTES_2.0.0.md \
     rust-toolchain.toml \
     security/pentest/README.md
 do
@@ -122,18 +97,16 @@ if [ -e PENTEST.md ]; then
     echo "release metadata: root PENTEST.md is temporary and must be removed" >&2
     exit 1
 fi
-if ! grep -q '^## 2.0.0-alpha.10$' CHANGELOG.md; then
-    echo "release metadata: changelog is missing alpha.10" >&2
+if ! grep -Fxq "## $release_version" CHANGELOG.md; then
+    echo "release metadata: missing changelog for $release_version" >&2
     exit 1
 fi
-if ! grep -q 'version = "2.0.0-alpha.10"' release-crates.toml; then
-    echo "release metadata: release plan is not alpha.10" >&2
-    exit 1
-fi
-if grep -q '^publish = true$' release-crates.toml; then
-    echo "release metadata: prerelease crates must not be published" >&2
-    exit 1
-fi
+for readme in README.md crates/*/README.md; do
+    if grep -Ei '((alpha|beta)[.0-9]|1\.3\.|path = "|source-only|prerelease)' "$readme"; then
+        echo "release metadata: non-registry instructions in $readme" >&2
+        exit 1
+    fi
+done
 
 kani_source_count="$(grep -c '^#\[kani::proof\]$' crates/hashavatar-core/src/kani_proofs.rs)"
 kani_documented_count="$(
@@ -189,7 +162,11 @@ heapless_files="$(cargo package -p hashavatar-heapless --locked --allow-dirty --
 gpu_files="$(cargo package -p hashavatar-gpu --locked --allow-dirty --list)"
 schema_files="$(cargo package -p hashavatar-schema --locked --allow-dirty --list)"
 formats_files="$(cargo package -p hashavatar-formats --locked --allow-dirty --list)"
-for file in Cargo.toml README.md src/lib.rs scripts/test-dependency-policy.sh scripts/validate-dependencies.sh; do
+if printf '%s\n' "$facade_files" | grep -Eq '^(scripts|security|docs|release-notes|\.github)/'; then
+    echo "release metadata: repository files in facade package" >&2
+    exit 1
+fi
+for file in Cargo.toml README.md src/lib.rs LICENSE-MIT LICENSE-APACHE; do
     if ! printf '%s\n' "$facade_files" | grep -Fqx "$file"; then
         echo "release metadata: facade archive is missing $file" >&2
         exit 1

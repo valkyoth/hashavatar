@@ -1,10 +1,8 @@
-//! Security-oriented facade for canonical Hashavatar rendering.
+//! Generate deterministic avatars as RGBA pixels, SVG or encoded images.
 //!
-//! `2.0.0-alpha.10` is a source-only development release. This facade
-//! uses allocation even without codecs. For caller storage without a
+//! This facade uses allocation even without codecs. For caller storage without a
 //! global allocator, use the separate `hashavatar-heapless` crate.
 //! For versioned rendering documents, use `hashavatar-schema`.
-//! The maintained crates.io line remains `1.3.x`.
 //!
 //! # Example
 //!

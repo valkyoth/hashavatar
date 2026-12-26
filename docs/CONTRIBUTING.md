@@ -22,5 +22,5 @@ bugs, document accepted limitations, delete the scratch report, and retain a
 sanitized milestone digest under
 [`security/pentest`](../security/pentest/README.md).
 
-The 1.3 maintenance branch accepts serious security and correctness fixes.
-Technical feature work targets the current 2.0 prerelease on `main`.
+The previous major version's maintenance branch accepts serious security and correctness fixes.
+Technical feature work targets the 2.0 line on `main`.

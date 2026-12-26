@@ -1,0 +1,70 @@
+{
+  "default": [],
+  "json-schema": [],
+  "serde": [
+    "dep:serde",
+    "dep:serde_json"
+  ]
+}
+
+pub mod hashavatar_schema
+pub use hashavatar_schema::AccessoryStack
+pub use hashavatar_schema::AvatarAccessory
+pub use hashavatar_schema::AvatarBackground
+pub use hashavatar_schema::AvatarError
+pub use hashavatar_schema::AvatarExpression
+pub use hashavatar_schema::AvatarKind
+pub use hashavatar_schema::AvatarPalette
+pub use hashavatar_schema::AvatarRequest
+pub use hashavatar_schema::AvatarShape
+pub use hashavatar_schema::AvatarStyle
+pub use hashavatar_schema::MAX_ACCESSORY_LAYERS
+pub use hashavatar_schema::MAX_DIMENSION
+pub use hashavatar_schema::MAX_IDENTITY_BYTES
+pub use hashavatar_schema::MAX_NAMESPACE_COMPONENT_BYTES
+pub use hashavatar_schema::MIN_DIMENSION
+pub use hashavatar_schema::PreparedAvatar
+pub use hashavatar_schema::StyleResolutionPolicy
+#[non_exhaustive] pub enum hashavatar_schema::JsonError
+pub hashavatar_schema::JsonError::InvalidDocument
+pub hashavatar_schema::JsonError::Serialization
+pub hashavatar_schema::JsonError::TooLarge
+impl core::clone::Clone for hashavatar_schema::JsonError
+pub fn hashavatar_schema::JsonError::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_schema::JsonError
+impl core::cmp::PartialEq for hashavatar_schema::JsonError
+pub fn hashavatar_schema::JsonError::eq(&self, &Self) -> bool
+impl core::error::Error for hashavatar_schema::JsonError
+impl core::fmt::Debug for hashavatar_schema::JsonError
+pub fn hashavatar_schema::JsonError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_schema::JsonError
+pub fn hashavatar_schema::JsonError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_schema::JsonError
+impl core::marker::StructuralPartialEq for hashavatar_schema::JsonError
+pub struct hashavatar_schema::AvatarRequestDocumentV1
+impl hashavatar_schema::AvatarRequestDocumentV1
+pub const fn hashavatar_schema::AvatarRequestDocumentV1::dimensions(&self) -> (u32, u32)
+pub fn hashavatar_schema::AvatarRequestDocumentV1::into_request(self) -> core::result::Result<hashavatar_core::avatar::AvatarRequest, hashavatar_core::error::AvatarError>
+pub fn hashavatar_schema::AvatarRequestDocumentV1::matches_namespace(&self, &str, &str) -> bool
+pub fn hashavatar_schema::AvatarRequestDocumentV1::new(u32, u32, u64, &str, hashavatar_core::style::AvatarStyle) -> core::result::Result<Self, hashavatar_core::error::AvatarError>
+pub fn hashavatar_schema::AvatarRequestDocumentV1::prepare(self) -> core::result::Result<hashavatar_core::avatar::PreparedAvatar, hashavatar_core::error::AvatarError>
+pub const fn hashavatar_schema::AvatarRequestDocumentV1::style(&self) -> hashavatar_core::style::AvatarStyle
+pub const fn hashavatar_schema::AvatarRequestDocumentV1::style_seed(&self) -> u64
+pub fn hashavatar_schema::AvatarRequestDocumentV1::with_namespace(u32, u32, u64, &str, &str, &str, hashavatar_core::style::AvatarStyle) -> core::result::Result<Self, hashavatar_core::error::AvatarError>
+impl hashavatar_schema::AvatarRequestDocumentV1
+pub fn hashavatar_schema::AvatarRequestDocumentV1::from_json(&[u8]) -> core::result::Result<Self, hashavatar_schema::JsonError>
+pub fn hashavatar_schema::AvatarRequestDocumentV1::to_json(&self) -> core::result::Result<alloc::string::String, hashavatar_schema::JsonError>
+impl core::convert::TryFrom<hashavatar_schema::AvatarRequestDocumentV1> for hashavatar_core::avatar::AvatarRequest
+pub type hashavatar_core::avatar::AvatarRequest::Error = hashavatar_core::error::AvatarError
+pub fn hashavatar_core::avatar::AvatarRequest::try_from(hashavatar_schema::AvatarRequestDocumentV1) -> core::result::Result<Self, Self::Error>
+impl core::fmt::Debug for hashavatar_schema::AvatarRequestDocumentV1
+pub fn hashavatar_schema::AvatarRequestDocumentV1::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for hashavatar_schema::AvatarRequestDocumentV1
+pub fn hashavatar_schema::AvatarRequestDocumentV1::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
+impl<'de> serde_core::de::Deserialize<'de> for hashavatar_schema::AvatarRequestDocumentV1
+pub fn hashavatar_schema::AvatarRequestDocumentV1::deserialize<D: serde_core::de::Deserializer<'de>>(D) -> core::result::Result<Self, <D as serde_core::de::Deserializer>::Error>
+pub const hashavatar_schema::CATALOG_ID: &str
+pub const hashavatar_schema::JSON_SCHEMA_V1: &str
+pub const hashavatar_schema::MAX_JSON_BYTES: usize
+pub const hashavatar_schema::RENDER_ID: &str
+pub const hashavatar_schema::VERSION: u8

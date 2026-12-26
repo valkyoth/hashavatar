@@ -1,6 +1,6 @@
 # Established Format Contract
 
-Alpha.5 introduces `hashavatar-formats` as the standard-library codec boundary.
+`hashavatar-formats` is the standard-library codec boundary.
 It consumes only a validated `PreparedAvatar` and canonical straight-alpha
 RGBA8 output from `hashavatar-core`. Codecs cannot author or mutate scenes.
 

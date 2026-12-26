@@ -1,6 +1,6 @@
 # Dependency Policy
 
-Alpha.10 keeps canonical rendering dependencies limited to identity derivation
+Hashavatar 2.0.0 keeps canonical rendering dependencies limited to identity derivation
 and cleanup, while codec dependencies live behind the formats boundary:
 
 - `sanitization` `2.2.2` supplies bounded secret containers and drop cleanup.

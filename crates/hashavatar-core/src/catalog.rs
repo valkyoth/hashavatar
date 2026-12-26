@@ -154,7 +154,7 @@ impl AvatarKind {
         }
     }
 
-    /// Returns this family's alpha.4 capability declaration.
+    /// Returns this family's capability declaration.
     pub const fn capabilities(self) -> AvatarFamilyCapabilities {
         AvatarFamilyCapabilities {
             face_anchors: crate::layout::anchors_for(self).is_some(),
@@ -300,7 +300,7 @@ impl AvatarShape {
     }
 }
 
-/// Declared alpha.4 capabilities for one family.
+/// Declared capabilities for one family.
 #[must_use = "inspect family capabilities before requesting later style layers"]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct AvatarFamilyCapabilities {
@@ -308,7 +308,7 @@ pub struct AvatarFamilyCapabilities {
 }
 
 impl AvatarFamilyCapabilities {
-    /// Returns whether the family exposes face anchors for alpha.4 layers.
+    /// Returns whether the family exposes face anchors for layers.
     pub const fn has_face_anchors(self) -> bool {
         self.face_anchors
     }
@@ -375,7 +375,7 @@ impl AvatarFamilyCapabilityEntry {
     }
 }
 
-/// Complete immutable alpha.4 family capability manifest.
+/// Complete immutable family capability manifest.
 pub const AVATAR_FAMILY_CAPABILITIES: [AvatarFamilyCapabilityEntry; 31] = [
     AvatarFamilyCapabilityEntry::new(AvatarKind::Cat),
     AvatarFamilyCapabilityEntry::new(AvatarKind::Dog),

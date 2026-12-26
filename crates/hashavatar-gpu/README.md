@@ -29,8 +29,8 @@ Neither feature is enabled through the Hashavatar facade.
 
 ```toml
 [dependencies]
-hashavatar-core = { path = "../hashavatar/crates/hashavatar-core", default-features = false }
-hashavatar-gpu = { path = "../hashavatar/crates/hashavatar-gpu" }
+hashavatar-core = { version = "2.0.0", default-features = false }
+hashavatar-gpu = "2.0.0"
 ```
 
 ## Handle a headless host
@@ -39,19 +39,21 @@ hashavatar-gpu = { path = "../hashavatar/crates/hashavatar-gpu" }
 use hashavatar_core::{AvatarRequest, AvatarStyle, AvatarKind, AvatarBackground, AvatarShape};
 use hashavatar_gpu::{Requirements, DeviceStatus, Policy, Fallback, Decision, GpuError};
 
-let style = AvatarStyle::new(AvatarKind::Robot, AvatarBackground::Ocean, AvatarShape::Circle);
-let avatar = AvatarRequest::new(256, 256, 7, b"example", style)?.prepare()?;
-let requirements = Requirements::for_avatar(&avatar)?;
-assert_eq!(requirements.workgroups(), [32, 32]);
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let style = AvatarStyle::new(AvatarKind::Robot, AvatarBackground::Ocean, AvatarShape::Circle);
+    let avatar = AvatarRequest::new(256, 256, 7, b"example", style)?.prepare()?;
+    let requirements = Requirements::for_avatar(&avatar)?;
+    assert_eq!(requirements.workgroups(), [32, 32]);
 
-let policy = Policy {
-    max_total_bytes: 32 * 1024 * 1024,
-    allow_software: false,
-    fallback: Fallback::AllowCpu,
-};
-let decision = requirements.negotiate(DeviceStatus::NoAdapter, policy)?;
-assert_eq!(decision, Decision::UseCpu(GpuError::NoAdapter));
-# Ok::<(), Box<dyn std::error::Error>>(())
+    let policy = Policy {
+        max_total_bytes: 32 * 1024 * 1024,
+        allow_software: false,
+        fallback: Fallback::AllowCpu,
+    };
+    let decision = requirements.negotiate(DeviceStatus::NoAdapter, policy)?;
+    assert_eq!(decision, Decision::UseCpu(GpuError::NoAdapter));
+    Ok(())
+}
 ```
 
 Use `Fallback::Deny` to return the error instead. Neither policy executes
@@ -73,25 +75,27 @@ use hashavatar_core::{AvatarRequest, AvatarStyle, AvatarKind, AvatarBackground, 
 use hashavatar_gpu::{AdapterKind, Fallback, GpuError, Policy, native::{Adapter, Outcome}};
 use std::time::Duration;
 
-let adapter = Adapter::enumerate().into_iter()
-    .find(|a| a.kind() == AdapterKind::Hardware && a.supports_shader_int64())
-    .ok_or(GpuError::NoAdapter)?;
-let mut renderer = adapter.open()?;
-let style = AvatarStyle::new(AvatarKind::Robot, AvatarBackground::Ocean, AvatarShape::Circle);
-let avatar = AvatarRequest::new(256, 256, 7, b"example", style)?.prepare()?;
-let policy = Policy {
-    max_total_bytes: 4 * 1024 * 1024,
-    allow_software: false,
-    fallback: Fallback::AllowCpu,
-};
-match renderer.render(&avatar, policy, Duration::from_secs(5))? {
-    Outcome::Rendered(image) => assert_eq!(image.pixels().len(), 256 * 256 * 4),
-    Outcome::UseCpu(reason) => {
-        // Queue separately budgeted CPU work here, or propagate the reason.
-        return Err(reason.into());
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let adapter = Adapter::enumerate().into_iter()
+        .find(|a| a.kind() == AdapterKind::Hardware && a.supports_shader_int64())
+        .ok_or(GpuError::NoAdapter)?;
+    let mut renderer = adapter.open()?;
+    let style = AvatarStyle::new(AvatarKind::Robot, AvatarBackground::Ocean, AvatarShape::Circle);
+    let avatar = AvatarRequest::new(256, 256, 7, b"example", style)?.prepare()?;
+    let policy = Policy {
+        max_total_bytes: 4 * 1024 * 1024,
+        allow_software: false,
+        fallback: Fallback::AllowCpu,
+    };
+    match renderer.render(&avatar, policy, Duration::from_secs(5))? {
+        Outcome::Rendered(image) => assert_eq!(image.pixels().len(), 256 * 256 * 4),
+        Outcome::UseCpu(reason) => {
+            // Queue separately budgeted CPU work here, or propagate the reason.
+            return Err(reason.into());
+        }
     }
+    Ok(())
 }
-# Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
 The timeout limits the completion wait, not driver calls or cancellation.
@@ -125,4 +129,4 @@ and [security controls](https://github.com/valkyoth/hashavatar/blob/main/docs/SE
 ## License
 
 Licensed under either Apache-2.0 or MIT, at your option.
-See [third-party notices](THIRD_PARTY_NOTICES.md) for the optional provider.
+See [third-party notices](https://github.com/valkyoth/hashavatar/blob/main/crates/hashavatar-gpu/THIRD_PARTY_NOTICES.md) for the optional provider.

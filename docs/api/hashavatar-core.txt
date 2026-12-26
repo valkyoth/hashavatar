@@ -1,0 +1,952 @@
+{
+  "alloc": [
+    "sanitization/alloc",
+    "dep:sanitization-crypto-interop"
+  ],
+  "backend-v1": [],
+  "default": [
+    "alloc"
+  ],
+  "heapless": [],
+  "kani": []
+}
+
+pub mod hashavatar_core
+pub mod hashavatar_core::backend
+pub mod hashavatar_core::backend::v1
+pub enum hashavatar_core::backend::v1::Clip<'a>
+pub hashavatar_core::backend::v1::Clip::Ellipse(hashavatar_core::backend::v1::Point, hashavatar_core::backend::v1::Point)
+pub hashavatar_core::backend::v1::Clip::Path(hashavatar_core::backend::v1::Path<'a>)
+pub hashavatar_core::backend::v1::Clip::Rect([i32; 4])
+impl<'a> core::clone::Clone for hashavatar_core::backend::v1::Clip<'a>
+pub fn hashavatar_core::backend::v1::Clip<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for hashavatar_core::backend::v1::Clip<'a>
+impl<'a> core::cmp::PartialEq for hashavatar_core::backend::v1::Clip<'a>
+pub fn hashavatar_core::backend::v1::Clip<'a>::eq(&self, &Self) -> bool
+impl<'a> core::marker::Copy for hashavatar_core::backend::v1::Clip<'a>
+impl<'a> core::marker::StructuralPartialEq for hashavatar_core::backend::v1::Clip<'a>
+pub enum hashavatar_core::backend::v1::Command<'a>
+pub hashavatar_core::backend::v1::Command::Ellipse(hashavatar_core::backend::v1::Point, hashavatar_core::backend::v1::Point, hashavatar_core::backend::v1::Paint)
+pub hashavatar_core::backend::v1::Command::Fill(hashavatar_core::backend::v1::Paint)
+pub hashavatar_core::backend::v1::Command::Line(hashavatar_core::backend::v1::Point, hashavatar_core::backend::v1::Point, hashavatar_core::backend::v1::Stroke)
+pub hashavatar_core::backend::v1::Command::Path(hashavatar_core::backend::v1::Path<'a>, core::option::Option<hashavatar_core::backend::v1::Paint>, core::option::Option<hashavatar_core::backend::v1::Stroke>)
+pub hashavatar_core::backend::v1::Command::PopClip
+pub hashavatar_core::backend::v1::Command::PopOpacity
+pub hashavatar_core::backend::v1::Command::PushClip(hashavatar_core::backend::v1::Clip<'a>)
+pub hashavatar_core::backend::v1::Command::PushOpacity(u8)
+pub hashavatar_core::backend::v1::Command::Rect([i32; 4], hashavatar_core::backend::v1::Paint)
+pub hashavatar_core::backend::v1::Command::Triangle([hashavatar_core::backend::v1::Point; 3], hashavatar_core::backend::v1::Paint)
+impl<'a> core::clone::Clone for hashavatar_core::backend::v1::Command<'a>
+pub fn hashavatar_core::backend::v1::Command<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for hashavatar_core::backend::v1::Command<'a>
+impl<'a> core::cmp::PartialEq for hashavatar_core::backend::v1::Command<'a>
+pub fn hashavatar_core::backend::v1::Command<'a>::eq(&self, &Self) -> bool
+impl<'a> core::marker::Copy for hashavatar_core::backend::v1::Command<'a>
+impl<'a> core::marker::StructuralPartialEq for hashavatar_core::backend::v1::Command<'a>
+pub enum hashavatar_core::backend::v1::FillRule
+pub hashavatar_core::backend::v1::FillRule::EvenOdd
+pub hashavatar_core::backend::v1::FillRule::NonZero
+impl core::clone::Clone for hashavatar_core::backend::v1::FillRule
+pub fn hashavatar_core::backend::v1::FillRule::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::backend::v1::FillRule
+impl core::cmp::PartialEq for hashavatar_core::backend::v1::FillRule
+pub fn hashavatar_core::backend::v1::FillRule::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::backend::v1::FillRule
+pub fn hashavatar_core::backend::v1::FillRule::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::backend::v1::FillRule
+impl core::marker::StructuralPartialEq for hashavatar_core::backend::v1::FillRule
+pub enum hashavatar_core::backend::v1::Paint
+pub hashavatar_core::backend::v1::Paint::LinearGradient(hashavatar_core::backend::v1::Point, [u8; 4], hashavatar_core::backend::v1::Point, [u8; 4])
+pub hashavatar_core::backend::v1::Paint::Solid([u8; 4])
+impl core::clone::Clone for hashavatar_core::backend::v1::Paint
+pub fn hashavatar_core::backend::v1::Paint::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::backend::v1::Paint
+impl core::cmp::PartialEq for hashavatar_core::backend::v1::Paint
+pub fn hashavatar_core::backend::v1::Paint::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::backend::v1::Paint
+pub fn hashavatar_core::backend::v1::Paint::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::backend::v1::Paint
+impl core::marker::StructuralPartialEq for hashavatar_core::backend::v1::Paint
+pub struct hashavatar_core::backend::v1::Path<'a>
+impl hashavatar_core::backend::v1::Path<'_>
+pub const fn hashavatar_core::backend::v1::Path<'_>::fill_rule(self) -> hashavatar_core::backend::v1::FillRule
+pub const fn hashavatar_core::backend::v1::Path<'_>::is_closed(self) -> bool
+pub fn hashavatar_core::backend::v1::Path<'_>::points(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = hashavatar_core::backend::v1::Point>
+impl<'a> core::clone::Clone for hashavatar_core::backend::v1::Path<'a>
+pub fn hashavatar_core::backend::v1::Path<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for hashavatar_core::backend::v1::Path<'a>
+impl<'a> core::cmp::PartialEq for hashavatar_core::backend::v1::Path<'a>
+pub fn hashavatar_core::backend::v1::Path<'a>::eq(&self, &Self) -> bool
+impl<'a> core::marker::Copy for hashavatar_core::backend::v1::Path<'a>
+impl<'a> core::marker::StructuralPartialEq for hashavatar_core::backend::v1::Path<'a>
+pub struct hashavatar_core::backend::v1::Scene<'a>
+impl<'a> hashavatar_core::backend::v1::Scene<'a>
+pub fn hashavatar_core::backend::v1::Scene<'a>::commands(&self) -> core::result::Result<impl core::iter::traits::iterator::Iterator<Item = core::result::Result<hashavatar_core::backend::v1::Command<'_>, hashavatar_core::AvatarError>>, hashavatar_core::AvatarError>
+pub fn hashavatar_core::backend::v1::Scene<'a>::dimensions(&self) -> (u32, u32)
+pub const fn hashavatar_core::backend::v1::Scene<'a>::report(&self) -> hashavatar_core::SceneReport
+pub struct hashavatar_core::backend::v1::Stroke
+pub hashavatar_core::backend::v1::Stroke::paint: hashavatar_core::backend::v1::Paint
+pub hashavatar_core::backend::v1::Stroke::width: i32
+impl core::clone::Clone for hashavatar_core::backend::v1::Stroke
+pub fn hashavatar_core::backend::v1::Stroke::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::backend::v1::Stroke
+impl core::cmp::PartialEq for hashavatar_core::backend::v1::Stroke
+pub fn hashavatar_core::backend::v1::Stroke::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::backend::v1::Stroke
+pub fn hashavatar_core::backend::v1::Stroke::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::backend::v1::Stroke
+impl core::marker::StructuralPartialEq for hashavatar_core::backend::v1::Stroke
+pub const hashavatar_core::backend::v1::VERSION: u32
+pub type hashavatar_core::backend::v1::Point = [i32; 2]
+pub mod hashavatar_core::heapless
+pub struct hashavatar_core::heapless::CommandSlot(_)
+impl hashavatar_core::heapless::CommandSlot
+pub const hashavatar_core::heapless::CommandSlot::EMPTY: Self
+impl core::clone::Clone for hashavatar_core::heapless::CommandSlot
+pub fn hashavatar_core::heapless::CommandSlot::clone(&self) -> Self
+impl core::marker::Copy for hashavatar_core::heapless::CommandSlot
+pub struct hashavatar_core::heapless::PathSlot(_)
+impl hashavatar_core::heapless::PathSlot
+pub const hashavatar_core::heapless::PathSlot::EMPTY: Self
+impl core::clone::Clone for hashavatar_core::heapless::PathSlot
+pub fn hashavatar_core::heapless::PathSlot::clone(&self) -> Self
+impl core::marker::Copy for hashavatar_core::heapless::PathSlot
+pub struct hashavatar_core::heapless::RasterScratch
+impl hashavatar_core::heapless::RasterScratch
+pub const fn hashavatar_core::heapless::RasterScratch::new() -> Self
+impl core::default::Default for hashavatar_core::heapless::RasterScratch
+pub fn hashavatar_core::heapless::RasterScratch::default() -> Self
+pub struct hashavatar_core::heapless::Requirements
+pub hashavatar_core::heapless::Requirements::commands: usize
+pub hashavatar_core::heapless::Requirements::paths: usize
+pub hashavatar_core::heapless::Requirements::rgba_bytes: usize
+impl core::clone::Clone for hashavatar_core::heapless::Requirements
+pub fn hashavatar_core::heapless::Requirements::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::heapless::Requirements
+impl core::cmp::PartialEq for hashavatar_core::heapless::Requirements
+pub fn hashavatar_core::heapless::Requirements::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::heapless::Requirements
+pub fn hashavatar_core::heapless::Requirements::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::heapless::Requirements
+impl core::marker::StructuralPartialEq for hashavatar_core::heapless::Requirements
+pub struct hashavatar_core::heapless::StoredAvatar<'a>
+impl hashavatar_core::heapless::StoredAvatar<'_>
+pub const fn hashavatar_core::heapless::StoredAvatar<'_>::asset_key(&self) -> hashavatar_core::AvatarAssetKey
+pub const fn hashavatar_core::heapless::StoredAvatar<'_>::height(&self) -> u32
+pub const fn hashavatar_core::heapless::StoredAvatar<'_>::identity_cache_key(&self) -> hashavatar_core::IdentityCacheKey
+pub const fn hashavatar_core::heapless::StoredAvatar<'_>::layout_report(&self) -> hashavatar_core::LayoutReport
+pub fn hashavatar_core::heapless::StoredAvatar<'_>::render_into(&mut self, &mut hashavatar_core::RgbaSurfaceMut<'_>) -> core::result::Result<(), hashavatar_core::AvatarError>
+pub fn hashavatar_core::heapless::StoredAvatar<'_>::render_rgba_into<'p>(&mut self, &'p mut [u8]) -> core::result::Result<&'p [u8], hashavatar_core::AvatarError>
+pub const fn hashavatar_core::heapless::StoredAvatar<'_>::resolved_style(&self) -> hashavatar_core::ResolvedStyle
+pub const fn hashavatar_core::heapless::StoredAvatar<'_>::scene_report(&self) -> hashavatar_core::SceneReport
+pub const fn hashavatar_core::heapless::StoredAvatar<'_>::width(&self) -> u32
+pub fn hashavatar_core::heapless::StoredAvatar<'_>::write_svg(&self, &mut impl core::fmt::Write, hashavatar_core::SvgOptions<'_>) -> core::result::Result<(), hashavatar_core::AvatarError>
+pub const hashavatar_core::heapless::MAX_COMMANDS: usize
+pub const hashavatar_core::heapless::MAX_PATHS: usize
+#[repr(u16)] pub enum hashavatar_core::AvatarAccessory
+pub hashavatar_core::AvatarAccessory::Bowtie = 5
+pub hashavatar_core::AvatarAccessory::Crown = 4
+pub hashavatar_core::AvatarAccessory::Eyepatch = 6
+pub hashavatar_core::AvatarAccessory::Glasses = 1
+pub hashavatar_core::AvatarAccessory::Halo = 8
+pub hashavatar_core::AvatarAccessory::Hat = 2
+pub hashavatar_core::AvatarAccessory::Headphones = 3
+pub hashavatar_core::AvatarAccessory::Horns = 9
+pub hashavatar_core::AvatarAccessory::Scarf = 7
+impl hashavatar_core::AvatarAccessory
+pub const hashavatar_core::AvatarAccessory::ALL: [Self; 9]
+pub const fn hashavatar_core::AvatarAccessory::as_str(self) -> &'static str
+pub const fn hashavatar_core::AvatarAccessory::catalog_id(self) -> u16
+pub fn hashavatar_core::AvatarAccessory::from_sample(u16) -> Self
+pub const fn hashavatar_core::AvatarAccessory::slot(self) -> hashavatar_core::AvatarAccessorySlot
+impl core::clone::Clone for hashavatar_core::AvatarAccessory
+pub fn hashavatar_core::AvatarAccessory::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarAccessory
+impl core::cmp::Ord for hashavatar_core::AvatarAccessory
+pub fn hashavatar_core::AvatarAccessory::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for hashavatar_core::AvatarAccessory
+pub fn hashavatar_core::AvatarAccessory::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for hashavatar_core::AvatarAccessory
+pub fn hashavatar_core::AvatarAccessory::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for hashavatar_core::AvatarAccessory
+pub fn hashavatar_core::AvatarAccessory::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarAccessory
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarAccessory
+#[repr(u8)] pub enum hashavatar_core::AvatarAccessorySlot
+pub hashavatar_core::AvatarAccessorySlot::Aura
+pub hashavatar_core::AvatarAccessorySlot::Back
+pub hashavatar_core::AvatarAccessorySlot::Earwear
+pub hashavatar_core::AvatarAccessorySlot::Eyewear
+pub hashavatar_core::AvatarAccessorySlot::Facewear
+pub hashavatar_core::AvatarAccessorySlot::Foreground
+pub hashavatar_core::AvatarAccessorySlot::HandheldLeft
+pub hashavatar_core::AvatarAccessorySlot::HandheldRight
+pub hashavatar_core::AvatarAccessorySlot::Headwear
+pub hashavatar_core::AvatarAccessorySlot::Neckwear
+impl hashavatar_core::AvatarAccessorySlot
+pub const fn hashavatar_core::AvatarAccessorySlot::as_str(self) -> &'static str
+pub const fn hashavatar_core::AvatarAccessorySlot::catalog_id(self) -> u8
+impl core::clone::Clone for hashavatar_core::AvatarAccessorySlot
+pub fn hashavatar_core::AvatarAccessorySlot::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarAccessorySlot
+impl core::cmp::Ord for hashavatar_core::AvatarAccessorySlot
+pub fn hashavatar_core::AvatarAccessorySlot::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for hashavatar_core::AvatarAccessorySlot
+pub fn hashavatar_core::AvatarAccessorySlot::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for hashavatar_core::AvatarAccessorySlot
+pub fn hashavatar_core::AvatarAccessorySlot::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for hashavatar_core::AvatarAccessorySlot
+pub fn hashavatar_core::AvatarAccessorySlot::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarAccessorySlot
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarAccessorySlot
+#[repr(u16)] pub enum hashavatar_core::AvatarBackground
+pub hashavatar_core::AvatarBackground::Black
+pub hashavatar_core::AvatarBackground::Checkerboard
+pub hashavatar_core::AvatarBackground::Dark
+pub hashavatar_core::AvatarBackground::Grid
+pub hashavatar_core::AvatarBackground::Light
+pub hashavatar_core::AvatarBackground::Ocean
+pub hashavatar_core::AvatarBackground::PolkaDot
+pub hashavatar_core::AvatarBackground::Starry
+pub hashavatar_core::AvatarBackground::Striped
+pub hashavatar_core::AvatarBackground::Sunrise
+pub hashavatar_core::AvatarBackground::Themed
+pub hashavatar_core::AvatarBackground::Transparent
+pub hashavatar_core::AvatarBackground::White
+impl hashavatar_core::AvatarBackground
+pub const hashavatar_core::AvatarBackground::ALL: [Self; 13]
+pub const fn hashavatar_core::AvatarBackground::as_str(self) -> &'static str
+pub const fn hashavatar_core::AvatarBackground::catalog_id(self) -> u16
+pub fn hashavatar_core::AvatarBackground::from_byte(u8) -> Self
+impl core::clone::Clone for hashavatar_core::AvatarBackground
+pub fn hashavatar_core::AvatarBackground::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarBackground
+impl core::cmp::PartialEq for hashavatar_core::AvatarBackground
+pub fn hashavatar_core::AvatarBackground::eq(&self, &Self) -> bool
+impl core::default::Default for hashavatar_core::AvatarBackground
+pub fn hashavatar_core::AvatarBackground::default() -> Self
+impl core::fmt::Debug for hashavatar_core::AvatarBackground
+pub fn hashavatar_core::AvatarBackground::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarBackground
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarBackground
+#[non_exhaustive] pub enum hashavatar_core::AvatarError
+pub hashavatar_core::AvatarError::AccessoryCapacity
+pub hashavatar_core::AvatarError::AccessoryCapacity::maximum: usize
+pub hashavatar_core::AvatarError::AccessoryCollision
+pub hashavatar_core::AvatarError::AccessoryCollision::slot: hashavatar_core::AvatarAccessorySlot
+pub hashavatar_core::AvatarError::AccessorySlotConflict
+pub hashavatar_core::AvatarError::AccessorySlotConflict::slot: hashavatar_core::AvatarAccessorySlot
+pub hashavatar_core::AvatarError::Allocation
+pub hashavatar_core::AvatarError::ExpressionCollision
+pub hashavatar_core::AvatarError::ExpressionCollision::expression: hashavatar_core::AvatarExpression
+pub hashavatar_core::AvatarError::IdentityComponentTooLong
+pub hashavatar_core::AvatarError::IdentityComponentTooLong::component: hashavatar_core::IdentityComponent
+pub hashavatar_core::AvatarError::IdentityComponentTooLong::maximum: usize
+pub hashavatar_core::AvatarError::InvalidScene
+pub hashavatar_core::AvatarError::InvalidSurface
+pub hashavatar_core::AvatarError::InvalidSvgOptions
+pub hashavatar_core::AvatarError::NumericRange
+pub hashavatar_core::AvatarError::PixelCapacityExceeded
+pub hashavatar_core::AvatarError::PixelCapacityExceeded::available: usize
+pub hashavatar_core::AvatarError::PixelCapacityExceeded::required: usize
+pub hashavatar_core::AvatarError::SceneCapacityExceeded
+pub hashavatar_core::AvatarError::SceneCapacityExceeded::available_commands: usize
+pub hashavatar_core::AvatarError::SceneCapacityExceeded::available_paths: usize
+pub hashavatar_core::AvatarError::SceneCapacityExceeded::required_commands: usize
+pub hashavatar_core::AvatarError::SceneCapacityExceeded::required_paths: usize
+pub hashavatar_core::AvatarError::SvgWrite
+pub hashavatar_core::AvatarError::UnsupportedAccessory
+pub hashavatar_core::AvatarError::UnsupportedAccessory::accessory: hashavatar_core::AvatarAccessory
+pub hashavatar_core::AvatarError::UnsupportedDimensions
+pub hashavatar_core::AvatarError::UnsupportedDimensions::height: u32
+pub hashavatar_core::AvatarError::UnsupportedDimensions::width: u32
+pub hashavatar_core::AvatarError::UnsupportedExpression
+pub hashavatar_core::AvatarError::UnsupportedExpression::expression: hashavatar_core::AvatarExpression
+impl core::clone::Clone for hashavatar_core::AvatarError
+pub fn hashavatar_core::AvatarError::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarError
+impl core::cmp::PartialEq for hashavatar_core::AvatarError
+pub fn hashavatar_core::AvatarError::eq(&self, &Self) -> bool
+impl core::error::Error for hashavatar_core::AvatarError
+impl core::fmt::Debug for hashavatar_core::AvatarError
+pub fn hashavatar_core::AvatarError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_core::AvatarError
+pub fn hashavatar_core::AvatarError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarError
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarError
+#[repr(u8)] pub enum hashavatar_core::AvatarExpression
+pub hashavatar_core::AvatarExpression::Cool
+pub hashavatar_core::AvatarExpression::Crying
+pub hashavatar_core::AvatarExpression::Default
+pub hashavatar_core::AvatarExpression::Grumpy
+pub hashavatar_core::AvatarExpression::Happy
+pub hashavatar_core::AvatarExpression::Sleepy
+pub hashavatar_core::AvatarExpression::Surprised
+pub hashavatar_core::AvatarExpression::Winking
+impl hashavatar_core::AvatarExpression
+pub const hashavatar_core::AvatarExpression::ALL: [Self; 8]
+pub const fn hashavatar_core::AvatarExpression::as_str(self) -> &'static str
+pub const fn hashavatar_core::AvatarExpression::catalog_id(self) -> u8
+pub fn hashavatar_core::AvatarExpression::from_sample(u16) -> Self
+impl core::clone::Clone for hashavatar_core::AvatarExpression
+pub fn hashavatar_core::AvatarExpression::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarExpression
+impl core::cmp::Ord for hashavatar_core::AvatarExpression
+pub fn hashavatar_core::AvatarExpression::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for hashavatar_core::AvatarExpression
+pub fn hashavatar_core::AvatarExpression::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for hashavatar_core::AvatarExpression
+pub fn hashavatar_core::AvatarExpression::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::default::Default for hashavatar_core::AvatarExpression
+pub fn hashavatar_core::AvatarExpression::default() -> Self
+impl core::fmt::Debug for hashavatar_core::AvatarExpression
+pub fn hashavatar_core::AvatarExpression::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarExpression
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarExpression
+#[repr(u16)] pub enum hashavatar_core::AvatarKind
+pub hashavatar_core::AvatarKind::Alien
+pub hashavatar_core::AvatarKind::Astronaut
+pub hashavatar_core::AvatarKind::Bear
+pub hashavatar_core::AvatarKind::Bird
+pub hashavatar_core::AvatarKind::Cactus
+pub hashavatar_core::AvatarKind::Cat
+pub hashavatar_core::AvatarKind::CoffeeCup
+pub hashavatar_core::AvatarKind::Cupcake
+pub hashavatar_core::AvatarKind::Diamond
+pub hashavatar_core::AvatarKind::Dog
+pub hashavatar_core::AvatarKind::Dragon
+pub hashavatar_core::AvatarKind::Fox
+pub hashavatar_core::AvatarKind::Frog
+pub hashavatar_core::AvatarKind::Ghost
+pub hashavatar_core::AvatarKind::Icecream
+pub hashavatar_core::AvatarKind::Knight
+pub hashavatar_core::AvatarKind::Monster
+pub hashavatar_core::AvatarKind::Mushroom
+pub hashavatar_core::AvatarKind::Ninja
+pub hashavatar_core::AvatarKind::Octopus
+pub hashavatar_core::AvatarKind::Panda
+pub hashavatar_core::AvatarKind::Paws
+pub hashavatar_core::AvatarKind::Penguin
+pub hashavatar_core::AvatarKind::Pizza
+pub hashavatar_core::AvatarKind::Planet
+pub hashavatar_core::AvatarKind::Robot
+pub hashavatar_core::AvatarKind::Rocket
+pub hashavatar_core::AvatarKind::Shield
+pub hashavatar_core::AvatarKind::Skull
+pub hashavatar_core::AvatarKind::Slime
+pub hashavatar_core::AvatarKind::Wizard
+impl hashavatar_core::AvatarKind
+pub const hashavatar_core::AvatarKind::ALL: [Self; 31]
+pub const fn hashavatar_core::AvatarKind::as_str(self) -> &'static str
+pub const fn hashavatar_core::AvatarKind::capabilities(self) -> hashavatar_core::AvatarFamilyCapabilities
+pub const fn hashavatar_core::AvatarKind::catalog_id(self) -> u16
+pub fn hashavatar_core::AvatarKind::from_byte(u8) -> Self
+impl core::clone::Clone for hashavatar_core::AvatarKind
+pub fn hashavatar_core::AvatarKind::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarKind
+impl core::cmp::PartialEq for hashavatar_core::AvatarKind
+pub fn hashavatar_core::AvatarKind::eq(&self, &Self) -> bool
+impl core::default::Default for hashavatar_core::AvatarKind
+pub fn hashavatar_core::AvatarKind::default() -> Self
+impl core::fmt::Debug for hashavatar_core::AvatarKind
+pub fn hashavatar_core::AvatarKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarKind
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarKind
+#[repr(u8)] pub enum hashavatar_core::AvatarPalette
+pub hashavatar_core::AvatarPalette::Crimson
+pub hashavatar_core::AvatarPalette::DeepSeaBlue
+pub hashavatar_core::AvatarPalette::Default
+pub hashavatar_core::AvatarPalette::Gold
+pub hashavatar_core::AvatarPalette::NeonMint
+pub hashavatar_core::AvatarPalette::PastelPink
+impl hashavatar_core::AvatarPalette
+pub const hashavatar_core::AvatarPalette::ALL: [Self; 6]
+pub const fn hashavatar_core::AvatarPalette::as_str(self) -> &'static str
+pub const fn hashavatar_core::AvatarPalette::catalog_id(self) -> u8
+pub fn hashavatar_core::AvatarPalette::from_sample(u16) -> Self
+impl core::clone::Clone for hashavatar_core::AvatarPalette
+pub fn hashavatar_core::AvatarPalette::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarPalette
+impl core::cmp::Ord for hashavatar_core::AvatarPalette
+pub fn hashavatar_core::AvatarPalette::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for hashavatar_core::AvatarPalette
+pub fn hashavatar_core::AvatarPalette::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for hashavatar_core::AvatarPalette
+pub fn hashavatar_core::AvatarPalette::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::default::Default for hashavatar_core::AvatarPalette
+pub fn hashavatar_core::AvatarPalette::default() -> Self
+impl core::fmt::Debug for hashavatar_core::AvatarPalette
+pub fn hashavatar_core::AvatarPalette::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarPalette
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarPalette
+#[repr(u16)] pub enum hashavatar_core::AvatarShape
+pub hashavatar_core::AvatarShape::Circle
+pub hashavatar_core::AvatarShape::Hexagon
+pub hashavatar_core::AvatarShape::Octagon
+pub hashavatar_core::AvatarShape::Square
+pub hashavatar_core::AvatarShape::Squircle
+impl hashavatar_core::AvatarShape
+pub const hashavatar_core::AvatarShape::ALL: [Self; 5]
+pub const fn hashavatar_core::AvatarShape::as_str(self) -> &'static str
+pub const fn hashavatar_core::AvatarShape::catalog_id(self) -> u16
+pub fn hashavatar_core::AvatarShape::from_byte(u8) -> Self
+impl core::clone::Clone for hashavatar_core::AvatarShape
+pub fn hashavatar_core::AvatarShape::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarShape
+impl core::cmp::PartialEq for hashavatar_core::AvatarShape
+pub fn hashavatar_core::AvatarShape::eq(&self, &Self) -> bool
+impl core::default::Default for hashavatar_core::AvatarShape
+pub fn hashavatar_core::AvatarShape::default() -> Self
+impl core::fmt::Debug for hashavatar_core::AvatarShape
+pub fn hashavatar_core::AvatarShape::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarShape
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarShape
+#[repr(u8)] pub enum hashavatar_core::AvatarZBand
+pub hashavatar_core::AvatarZBand::BehindSubject
+pub hashavatar_core::AvatarZBand::Expression
+pub hashavatar_core::AvatarZBand::Foreground
+impl core::clone::Clone for hashavatar_core::AvatarZBand
+pub fn hashavatar_core::AvatarZBand::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarZBand
+impl core::cmp::Ord for hashavatar_core::AvatarZBand
+pub fn hashavatar_core::AvatarZBand::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for hashavatar_core::AvatarZBand
+pub fn hashavatar_core::AvatarZBand::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for hashavatar_core::AvatarZBand
+pub fn hashavatar_core::AvatarZBand::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for hashavatar_core::AvatarZBand
+pub fn hashavatar_core::AvatarZBand::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarZBand
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarZBand
+pub enum hashavatar_core::IdentityComponent
+pub hashavatar_core::IdentityComponent::Input
+pub hashavatar_core::IdentityComponent::StyleVersion
+pub hashavatar_core::IdentityComponent::Tenant
+impl core::clone::Clone for hashavatar_core::IdentityComponent
+pub fn hashavatar_core::IdentityComponent::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::IdentityComponent
+impl core::cmp::PartialEq for hashavatar_core::IdentityComponent
+pub fn hashavatar_core::IdentityComponent::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::IdentityComponent
+pub fn hashavatar_core::IdentityComponent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::IdentityComponent
+impl core::marker::StructuralPartialEq for hashavatar_core::IdentityComponent
+pub enum hashavatar_core::LayoutDisposition
+pub hashavatar_core::LayoutDisposition::Accepted
+pub hashavatar_core::LayoutDisposition::Adjusted
+pub hashavatar_core::LayoutDisposition::Rejected
+pub hashavatar_core::LayoutDisposition::Substituted
+impl core::clone::Clone for hashavatar_core::LayoutDisposition
+pub fn hashavatar_core::LayoutDisposition::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::LayoutDisposition
+impl core::cmp::PartialEq for hashavatar_core::LayoutDisposition
+pub fn hashavatar_core::LayoutDisposition::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::LayoutDisposition
+pub fn hashavatar_core::LayoutDisposition::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::LayoutDisposition
+impl core::marker::StructuralPartialEq for hashavatar_core::LayoutDisposition
+pub enum hashavatar_core::StyleResolutionPolicy
+pub hashavatar_core::StyleResolutionPolicy::AutomaticFallback
+pub hashavatar_core::StyleResolutionPolicy::Strict
+impl core::clone::Clone for hashavatar_core::StyleResolutionPolicy
+pub fn hashavatar_core::StyleResolutionPolicy::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::StyleResolutionPolicy
+impl core::cmp::PartialEq for hashavatar_core::StyleResolutionPolicy
+pub fn hashavatar_core::StyleResolutionPolicy::eq(&self, &Self) -> bool
+impl core::default::Default for hashavatar_core::StyleResolutionPolicy
+pub fn hashavatar_core::StyleResolutionPolicy::default() -> Self
+impl core::fmt::Debug for hashavatar_core::StyleResolutionPolicy
+pub fn hashavatar_core::StyleResolutionPolicy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::StyleResolutionPolicy
+impl core::marker::StructuralPartialEq for hashavatar_core::StyleResolutionPolicy
+pub enum hashavatar_core::SvgMode
+pub hashavatar_core::SvgMode::Document
+pub hashavatar_core::SvgMode::Fragment
+impl core::clone::Clone for hashavatar_core::SvgMode
+pub fn hashavatar_core::SvgMode::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::SvgMode
+impl core::cmp::PartialEq for hashavatar_core::SvgMode
+pub fn hashavatar_core::SvgMode::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::SvgMode
+pub fn hashavatar_core::SvgMode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::SvgMode
+impl core::marker::StructuralPartialEq for hashavatar_core::SvgMode
+pub struct hashavatar_core::AccessoryLayoutDecision
+impl hashavatar_core::AccessoryLayoutDecision
+pub const fn hashavatar_core::AccessoryLayoutDecision::disposition(self) -> hashavatar_core::LayoutDisposition
+pub const fn hashavatar_core::AccessoryLayoutDecision::effective(self) -> core::option::Option<hashavatar_core::AvatarAccessory>
+pub const fn hashavatar_core::AccessoryLayoutDecision::requested(self) -> hashavatar_core::AvatarAccessory
+pub const fn hashavatar_core::AccessoryLayoutDecision::vertical_adjustment_basis_points(self) -> i16
+pub const fn hashavatar_core::AccessoryLayoutDecision::z_band(self) -> hashavatar_core::AvatarZBand
+impl core::clone::Clone for hashavatar_core::AccessoryLayoutDecision
+pub fn hashavatar_core::AccessoryLayoutDecision::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AccessoryLayoutDecision
+impl core::cmp::PartialEq for hashavatar_core::AccessoryLayoutDecision
+pub fn hashavatar_core::AccessoryLayoutDecision::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AccessoryLayoutDecision
+pub fn hashavatar_core::AccessoryLayoutDecision::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AccessoryLayoutDecision
+impl core::marker::StructuralPartialEq for hashavatar_core::AccessoryLayoutDecision
+pub struct hashavatar_core::AccessoryStack
+impl hashavatar_core::AccessoryStack
+pub fn hashavatar_core::AccessoryStack::from_slice(&[hashavatar_core::AvatarAccessory]) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub const fn hashavatar_core::AccessoryStack::is_empty(self) -> bool
+pub fn hashavatar_core::AccessoryStack::iter(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = hashavatar_core::AvatarAccessory> + '_
+pub const fn hashavatar_core::AccessoryStack::len(self) -> usize
+pub const fn hashavatar_core::AccessoryStack::new() -> Self
+pub fn hashavatar_core::AccessoryStack::try_push(&mut self, hashavatar_core::AvatarAccessory) -> core::result::Result<(), hashavatar_core::AvatarError>
+impl core::clone::Clone for hashavatar_core::AccessoryStack
+pub fn hashavatar_core::AccessoryStack::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AccessoryStack
+impl core::cmp::PartialEq for hashavatar_core::AccessoryStack
+pub fn hashavatar_core::AccessoryStack::eq(&self, &Self) -> bool
+impl core::default::Default for hashavatar_core::AccessoryStack
+pub fn hashavatar_core::AccessoryStack::default() -> Self
+impl core::fmt::Debug for hashavatar_core::AccessoryStack
+pub fn hashavatar_core::AccessoryStack::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AccessoryStack
+impl core::marker::StructuralPartialEq for hashavatar_core::AccessoryStack
+pub struct hashavatar_core::AvatarAnchorPoint
+impl hashavatar_core::AvatarAnchorPoint
+pub const fn hashavatar_core::AvatarAnchorPoint::x_basis_points(self) -> u16
+pub const fn hashavatar_core::AvatarAnchorPoint::y_basis_points(self) -> u16
+impl core::clone::Clone for hashavatar_core::AvatarAnchorPoint
+pub fn hashavatar_core::AvatarAnchorPoint::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarAnchorPoint
+impl core::cmp::PartialEq for hashavatar_core::AvatarAnchorPoint
+pub fn hashavatar_core::AvatarAnchorPoint::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarAnchorPoint
+pub fn hashavatar_core::AvatarAnchorPoint::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarAnchorPoint
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarAnchorPoint
+pub struct hashavatar_core::AvatarAnchorSet
+impl hashavatar_core::AvatarAnchorSet
+pub const fn hashavatar_core::AvatarAnchorSet::crown(self) -> hashavatar_core::AvatarAnchorPoint
+pub const fn hashavatar_core::AvatarAnchorSet::eye_radius_basis_points(self) -> u16
+pub const fn hashavatar_core::AvatarAnchorSet::face_width_basis_points(self) -> u16
+pub const fn hashavatar_core::AvatarAnchorSet::left_eye(self) -> hashavatar_core::AvatarAnchorPoint
+pub const fn hashavatar_core::AvatarAnchorSet::mouth(self) -> hashavatar_core::AvatarAnchorPoint
+pub const fn hashavatar_core::AvatarAnchorSet::neck(self) -> hashavatar_core::AvatarAnchorPoint
+pub const fn hashavatar_core::AvatarAnchorSet::right_eye(self) -> hashavatar_core::AvatarAnchorPoint
+impl core::clone::Clone for hashavatar_core::AvatarAnchorSet
+pub fn hashavatar_core::AvatarAnchorSet::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarAnchorSet
+impl core::cmp::PartialEq for hashavatar_core::AvatarAnchorSet
+pub fn hashavatar_core::AvatarAnchorSet::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarAnchorSet
+pub fn hashavatar_core::AvatarAnchorSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarAnchorSet
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarAnchorSet
+pub struct hashavatar_core::AvatarAssetKey(_)
+impl hashavatar_core::AvatarAssetKey
+pub const fn hashavatar_core::AvatarAssetKey::as_bytes(&self) -> &[u8; 32]
+pub fn hashavatar_core::AvatarAssetKey::to_hex(self) -> alloc::string::String
+impl core::clone::Clone for hashavatar_core::AvatarAssetKey
+pub fn hashavatar_core::AvatarAssetKey::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarAssetKey
+impl core::cmp::PartialEq for hashavatar_core::AvatarAssetKey
+pub fn hashavatar_core::AvatarAssetKey::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarAssetKey
+pub fn hashavatar_core::AvatarAssetKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_core::AvatarAssetKey
+pub fn hashavatar_core::AvatarAssetKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_core::AvatarAssetKey
+pub fn hashavatar_core::AvatarAssetKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_core::AvatarAssetKey
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarAssetKey
+pub struct hashavatar_core::AvatarColorRoles
+impl hashavatar_core::AvatarColorRoles
+pub const fn hashavatar_core::AvatarColorRoles::accent(self) -> hashavatar_core::AvatarRgb
+pub const fn hashavatar_core::AvatarColorRoles::ink(self) -> hashavatar_core::AvatarRgb
+pub const fn hashavatar_core::AvatarColorRoles::light(self) -> hashavatar_core::AvatarRgb
+pub const fn hashavatar_core::AvatarColorRoles::primary(self) -> hashavatar_core::AvatarRgb
+pub const fn hashavatar_core::AvatarColorRoles::secondary(self) -> hashavatar_core::AvatarRgb
+impl core::clone::Clone for hashavatar_core::AvatarColorRoles
+pub fn hashavatar_core::AvatarColorRoles::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarColorRoles
+impl core::cmp::PartialEq for hashavatar_core::AvatarColorRoles
+pub fn hashavatar_core::AvatarColorRoles::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarColorRoles
+pub fn hashavatar_core::AvatarColorRoles::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarColorRoles
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarColorRoles
+pub struct hashavatar_core::AvatarFamilyCapabilities
+impl hashavatar_core::AvatarFamilyCapabilities
+pub const fn hashavatar_core::AvatarFamilyCapabilities::has_face_anchors(self) -> bool
+pub const fn hashavatar_core::AvatarFamilyCapabilities::supports_accessory_slot(self, hashavatar_core::AvatarAccessorySlot) -> bool
+pub const fn hashavatar_core::AvatarFamilyCapabilities::supports_backgrounds(self) -> bool
+pub const fn hashavatar_core::AvatarFamilyCapabilities::supports_expressions(self) -> bool
+pub const fn hashavatar_core::AvatarFamilyCapabilities::supports_palettes(self) -> bool
+pub const fn hashavatar_core::AvatarFamilyCapabilities::supports_shapes(self) -> bool
+impl core::clone::Clone for hashavatar_core::AvatarFamilyCapabilities
+pub fn hashavatar_core::AvatarFamilyCapabilities::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarFamilyCapabilities
+impl core::cmp::PartialEq for hashavatar_core::AvatarFamilyCapabilities
+pub fn hashavatar_core::AvatarFamilyCapabilities::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarFamilyCapabilities
+pub fn hashavatar_core::AvatarFamilyCapabilities::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarFamilyCapabilities
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarFamilyCapabilities
+pub struct hashavatar_core::AvatarFamilyCapabilityEntry
+impl hashavatar_core::AvatarFamilyCapabilityEntry
+pub const fn hashavatar_core::AvatarFamilyCapabilityEntry::capabilities(self) -> hashavatar_core::AvatarFamilyCapabilities
+pub const fn hashavatar_core::AvatarFamilyCapabilityEntry::kind(self) -> hashavatar_core::AvatarKind
+impl core::clone::Clone for hashavatar_core::AvatarFamilyCapabilityEntry
+pub fn hashavatar_core::AvatarFamilyCapabilityEntry::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarFamilyCapabilityEntry
+impl core::cmp::PartialEq for hashavatar_core::AvatarFamilyCapabilityEntry
+pub fn hashavatar_core::AvatarFamilyCapabilityEntry::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarFamilyCapabilityEntry
+pub fn hashavatar_core::AvatarFamilyCapabilityEntry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarFamilyCapabilityEntry
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarFamilyCapabilityEntry
+pub struct hashavatar_core::AvatarIdentity
+impl hashavatar_core::AvatarIdentity
+pub fn hashavatar_core::AvatarIdentity::cache_key(&self) -> core::result::Result<hashavatar_core::IdentityCacheKey, hashavatar_core::AvatarError>
+pub fn hashavatar_core::AvatarIdentity::new(impl core::convert::AsRef<[u8]>) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub fn hashavatar_core::AvatarIdentity::with_namespace(impl core::convert::AsRef<[u8]>, impl core::convert::AsRef<[u8]>, impl core::convert::AsRef<[u8]>) -> core::result::Result<Self, hashavatar_core::AvatarError>
+impl core::fmt::Debug for hashavatar_core::AvatarIdentity
+pub fn hashavatar_core::AvatarIdentity::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct hashavatar_core::AvatarRequest
+impl hashavatar_core::AvatarRequest
+pub fn hashavatar_core::AvatarRequest::builder(hashavatar_core::AvatarIdentity) -> hashavatar_core::AvatarRequestBuilder
+pub fn hashavatar_core::AvatarRequest::from_identity(u32, u32, u64, hashavatar_core::AvatarIdentity, hashavatar_core::AvatarStyle) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub fn hashavatar_core::AvatarRequest::new(u32, u32, u64, impl core::convert::AsRef<[u8]>, hashavatar_core::AvatarStyle) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub fn hashavatar_core::AvatarRequest::prepare(self) -> core::result::Result<hashavatar_core::PreparedAvatar, hashavatar_core::AvatarError>
+pub fn hashavatar_core::AvatarRequest::with_namespace(u32, u32, u64, impl core::convert::AsRef<[u8]>, impl core::convert::AsRef<[u8]>, impl core::convert::AsRef<[u8]>, hashavatar_core::AvatarStyle) -> core::result::Result<Self, hashavatar_core::AvatarError>
+impl hashavatar_core::AvatarRequest
+pub fn hashavatar_core::AvatarRequest::prepare_in<'a>(&self, &'a mut [hashavatar_core::heapless::CommandSlot], &'a mut [hashavatar_core::heapless::PathSlot], &'a mut hashavatar_core::heapless::RasterScratch) -> core::result::Result<hashavatar_core::heapless::StoredAvatar<'a>, hashavatar_core::AvatarError>
+pub fn hashavatar_core::AvatarRequest::storage_requirements(&self) -> core::result::Result<hashavatar_core::heapless::Requirements, hashavatar_core::AvatarError>
+impl core::fmt::Debug for hashavatar_core::AvatarRequest
+pub fn hashavatar_core::AvatarRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct hashavatar_core::AvatarRequestBuilder
+impl hashavatar_core::AvatarRequestBuilder
+pub fn hashavatar_core::AvatarRequestBuilder::build(self) -> core::result::Result<hashavatar_core::AvatarRequest, hashavatar_core::AvatarError>
+pub fn hashavatar_core::AvatarRequestBuilder::new(hashavatar_core::AvatarIdentity) -> Self
+pub fn hashavatar_core::AvatarRequestBuilder::prepare(self) -> core::result::Result<hashavatar_core::PreparedAvatar, hashavatar_core::AvatarError>
+pub const fn hashavatar_core::AvatarRequestBuilder::size(self, u32, u32) -> Self
+pub const fn hashavatar_core::AvatarRequestBuilder::style(self, hashavatar_core::AvatarStyle) -> Self
+pub const fn hashavatar_core::AvatarRequestBuilder::style_variant(self, u64) -> Self
+pub struct hashavatar_core::AvatarRgb
+impl hashavatar_core::AvatarRgb
+pub const fn hashavatar_core::AvatarRgb::channels(self) -> [u8; 3]
+pub const fn hashavatar_core::AvatarRgb::new(u8, u8, u8) -> Self
+impl core::clone::Clone for hashavatar_core::AvatarRgb
+pub fn hashavatar_core::AvatarRgb::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarRgb
+impl core::cmp::PartialEq for hashavatar_core::AvatarRgb
+pub fn hashavatar_core::AvatarRgb::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarRgb
+pub fn hashavatar_core::AvatarRgb::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarRgb
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarRgb
+pub struct hashavatar_core::AvatarStyle
+impl hashavatar_core::AvatarStyle
+pub const fn hashavatar_core::AvatarStyle::accessories(self) -> hashavatar_core::AccessoryStack
+pub const fn hashavatar_core::AvatarStyle::automatic(hashavatar_core::AvatarKind, hashavatar_core::AvatarBackground, hashavatar_core::AvatarShape) -> Self
+pub const fn hashavatar_core::AvatarStyle::background(self) -> hashavatar_core::AvatarBackground
+pub const fn hashavatar_core::AvatarStyle::expression(self) -> hashavatar_core::AvatarExpression
+pub const fn hashavatar_core::AvatarStyle::is_automatic(self) -> bool
+pub const fn hashavatar_core::AvatarStyle::kind(self) -> hashavatar_core::AvatarKind
+pub const fn hashavatar_core::AvatarStyle::new(hashavatar_core::AvatarKind, hashavatar_core::AvatarBackground, hashavatar_core::AvatarShape) -> Self
+pub const fn hashavatar_core::AvatarStyle::palette(self) -> hashavatar_core::AvatarPalette
+pub const fn hashavatar_core::AvatarStyle::resolution_policy(self) -> hashavatar_core::StyleResolutionPolicy
+pub const fn hashavatar_core::AvatarStyle::shape(self) -> hashavatar_core::AvatarShape
+pub const fn hashavatar_core::AvatarStyle::with_accessories(self, hashavatar_core::AccessoryStack) -> Self
+pub fn hashavatar_core::AvatarStyle::with_accessory(self, hashavatar_core::AvatarAccessory) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub const fn hashavatar_core::AvatarStyle::with_expression(self, hashavatar_core::AvatarExpression) -> Self
+pub const fn hashavatar_core::AvatarStyle::with_palette(self, hashavatar_core::AvatarPalette) -> Self
+pub const fn hashavatar_core::AvatarStyle::with_resolution_policy(self, hashavatar_core::StyleResolutionPolicy) -> Self
+impl core::clone::Clone for hashavatar_core::AvatarStyle
+pub fn hashavatar_core::AvatarStyle::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarStyle
+impl core::cmp::PartialEq for hashavatar_core::AvatarStyle
+pub fn hashavatar_core::AvatarStyle::eq(&self, &Self) -> bool
+impl core::default::Default for hashavatar_core::AvatarStyle
+pub fn hashavatar_core::AvatarStyle::default() -> Self
+impl core::fmt::Debug for hashavatar_core::AvatarStyle
+pub fn hashavatar_core::AvatarStyle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarStyle
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarStyle
+pub struct hashavatar_core::AvatarTraitVector
+impl hashavatar_core::AvatarTraitVector
+pub const fn hashavatar_core::AvatarTraitVector::accent_hue(self) -> u16
+pub const fn hashavatar_core::AvatarTraitVector::detail_a(self) -> u16
+pub const fn hashavatar_core::AvatarTraitVector::detail_b(self) -> u16
+pub const fn hashavatar_core::AvatarTraitVector::pattern_seed(self) -> u16
+pub const fn hashavatar_core::AvatarTraitVector::primary_hue(self) -> u16
+pub const fn hashavatar_core::AvatarTraitVector::proportion_a(self) -> u16
+pub const fn hashavatar_core::AvatarTraitVector::proportion_b(self) -> u16
+pub const fn hashavatar_core::AvatarTraitVector::secondary_hue(self) -> u16
+impl core::clone::Clone for hashavatar_core::AvatarTraitVector
+pub fn hashavatar_core::AvatarTraitVector::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::AvatarTraitVector
+impl core::cmp::PartialEq for hashavatar_core::AvatarTraitVector
+pub fn hashavatar_core::AvatarTraitVector::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::AvatarTraitVector
+pub fn hashavatar_core::AvatarTraitVector::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::AvatarTraitVector
+impl core::marker::StructuralPartialEq for hashavatar_core::AvatarTraitVector
+pub struct hashavatar_core::CanonicalRgbaImage
+impl hashavatar_core::CanonicalRgbaImage
+pub const fn hashavatar_core::CanonicalRgbaImage::dimensions(&self) -> (u32, u32)
+pub const fn hashavatar_core::CanonicalRgbaImage::height(&self) -> u32
+pub fn hashavatar_core::CanonicalRgbaImage::into_pixels(self) -> alloc::vec::Vec<u8>
+pub fn hashavatar_core::CanonicalRgbaImage::pixel_digest(&self) -> core::result::Result<hashavatar_core::PixelDigest, hashavatar_core::AvatarError>
+pub fn hashavatar_core::CanonicalRgbaImage::pixels(&self) -> &[u8]
+pub const fn hashavatar_core::CanonicalRgbaImage::width(&self) -> u32
+pub struct hashavatar_core::CatRequest<'a>
+impl<'a> hashavatar_core::CatRequest<'a>
+pub fn hashavatar_core::CatRequest<'a>::new(u32, u32, u64, &'a [u8]) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub fn hashavatar_core::CatRequest<'a>::prepare(self) -> core::result::Result<hashavatar_core::PreparedCat, hashavatar_core::AvatarError>
+pub fn hashavatar_core::CatRequest<'a>::with_namespace(u32, u32, u64, &'a [u8], &'a [u8], &'a [u8]) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub struct hashavatar_core::CatTraitVector
+impl hashavatar_core::CatTraitVector
+pub const fn hashavatar_core::CatTraitVector::accent_hue(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::background_hue(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::ear_height(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::ear_width(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::eye_hue(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::eye_size(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::eye_spacing(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::fur_hue(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::head_drop(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::head_height(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::head_width(self) -> u16
+pub const fn hashavatar_core::CatTraitVector::muzzle_hue(self) -> u16
+impl core::clone::Clone for hashavatar_core::CatTraitVector
+pub fn hashavatar_core::CatTraitVector::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::CatTraitVector
+impl core::cmp::PartialEq for hashavatar_core::CatTraitVector
+pub fn hashavatar_core::CatTraitVector::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::CatTraitVector
+pub fn hashavatar_core::CatTraitVector::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::CatTraitVector
+impl core::marker::StructuralPartialEq for hashavatar_core::CatTraitVector
+pub struct hashavatar_core::CatalogVersion
+impl hashavatar_core::CatalogVersion
+pub const hashavatar_core::CatalogVersion::CURRENT: Self
+pub const fn hashavatar_core::CatalogVersion::as_str(self) -> &'static str
+impl core::clone::Clone for hashavatar_core::CatalogVersion
+pub fn hashavatar_core::CatalogVersion::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::CatalogVersion
+impl core::cmp::PartialEq for hashavatar_core::CatalogVersion
+pub fn hashavatar_core::CatalogVersion::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::CatalogVersion
+pub fn hashavatar_core::CatalogVersion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_core::CatalogVersion
+pub fn hashavatar_core::CatalogVersion::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_core::CatalogVersion
+impl core::marker::StructuralPartialEq for hashavatar_core::CatalogVersion
+pub struct hashavatar_core::ExpressionLayoutDecision
+impl hashavatar_core::ExpressionLayoutDecision
+pub const fn hashavatar_core::ExpressionLayoutDecision::disposition(self) -> hashavatar_core::LayoutDisposition
+pub const fn hashavatar_core::ExpressionLayoutDecision::effective(self) -> hashavatar_core::AvatarExpression
+pub const fn hashavatar_core::ExpressionLayoutDecision::requested(self) -> hashavatar_core::AvatarExpression
+impl core::clone::Clone for hashavatar_core::ExpressionLayoutDecision
+pub fn hashavatar_core::ExpressionLayoutDecision::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::ExpressionLayoutDecision
+impl core::cmp::PartialEq for hashavatar_core::ExpressionLayoutDecision
+pub fn hashavatar_core::ExpressionLayoutDecision::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::ExpressionLayoutDecision
+pub fn hashavatar_core::ExpressionLayoutDecision::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::ExpressionLayoutDecision
+impl core::marker::StructuralPartialEq for hashavatar_core::ExpressionLayoutDecision
+pub struct hashavatar_core::IdentityCacheKey(_)
+impl hashavatar_core::IdentityCacheKey
+pub const fn hashavatar_core::IdentityCacheKey::as_bytes(&self) -> &[u8; 32]
+pub fn hashavatar_core::IdentityCacheKey::to_hex(self) -> alloc::string::String
+impl core::clone::Clone for hashavatar_core::IdentityCacheKey
+pub fn hashavatar_core::IdentityCacheKey::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::IdentityCacheKey
+impl core::cmp::PartialEq for hashavatar_core::IdentityCacheKey
+pub fn hashavatar_core::IdentityCacheKey::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::IdentityCacheKey
+pub fn hashavatar_core::IdentityCacheKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_core::IdentityCacheKey
+pub fn hashavatar_core::IdentityCacheKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_core::IdentityCacheKey
+pub fn hashavatar_core::IdentityCacheKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_core::IdentityCacheKey
+impl core::marker::StructuralPartialEq for hashavatar_core::IdentityCacheKey
+pub struct hashavatar_core::LayoutReport
+impl hashavatar_core::LayoutReport
+pub const fn hashavatar_core::LayoutReport::accessory_decision_count(self) -> usize
+pub fn hashavatar_core::LayoutReport::accessory_decisions(&self) -> impl core::iter::traits::iterator::Iterator<Item = hashavatar_core::AccessoryLayoutDecision> + '_
+pub const fn hashavatar_core::LayoutReport::anchors(self) -> core::option::Option<hashavatar_core::AvatarAnchorSet>
+pub const fn hashavatar_core::LayoutReport::expression_decision(self) -> hashavatar_core::ExpressionLayoutDecision
+pub const fn hashavatar_core::LayoutReport::requested_accessories(self) -> hashavatar_core::AccessoryStack
+pub const fn hashavatar_core::LayoutReport::resolution_policy(self) -> hashavatar_core::StyleResolutionPolicy
+impl core::clone::Clone for hashavatar_core::LayoutReport
+pub fn hashavatar_core::LayoutReport::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::LayoutReport
+impl core::cmp::PartialEq for hashavatar_core::LayoutReport
+pub fn hashavatar_core::LayoutReport::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::LayoutReport
+pub fn hashavatar_core::LayoutReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::LayoutReport
+impl core::marker::StructuralPartialEq for hashavatar_core::LayoutReport
+pub struct hashavatar_core::PixelDigest(_)
+impl hashavatar_core::PixelDigest
+pub const fn hashavatar_core::PixelDigest::as_bytes(&self) -> &[u8; 64]
+impl core::clone::Clone for hashavatar_core::PixelDigest
+pub fn hashavatar_core::PixelDigest::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::PixelDigest
+impl core::cmp::PartialEq for hashavatar_core::PixelDigest
+pub fn hashavatar_core::PixelDigest::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::PixelDigest
+pub fn hashavatar_core::PixelDigest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::PixelDigest
+impl core::marker::StructuralPartialEq for hashavatar_core::PixelDigest
+pub struct hashavatar_core::PreparedAvatar
+impl hashavatar_core::PreparedAvatar
+pub const fn hashavatar_core::PreparedAvatar::asset_key(&self) -> hashavatar_core::AvatarAssetKey
+pub fn hashavatar_core::PreparedAvatar::backend_scene_v1(&self) -> hashavatar_core::backend::v1::Scene<'_>
+pub const fn hashavatar_core::PreparedAvatar::catalog_version(&self) -> hashavatar_core::CatalogVersion
+pub const fn hashavatar_core::PreparedAvatar::height(&self) -> u32
+pub const fn hashavatar_core::PreparedAvatar::identity_cache_key(&self) -> hashavatar_core::IdentityCacheKey
+pub const fn hashavatar_core::PreparedAvatar::layout_report(&self) -> hashavatar_core::LayoutReport
+pub const fn hashavatar_core::PreparedAvatar::render_contract_id(&self) -> hashavatar_core::RenderContractId
+pub fn hashavatar_core::PreparedAvatar::render_into(&self, &mut hashavatar_core::RgbaSurfaceMut<'_>) -> core::result::Result<(), hashavatar_core::AvatarError>
+pub fn hashavatar_core::PreparedAvatar::render_reusing(&self, &mut hashavatar_core::ReusableRgbaBuffer) -> core::result::Result<(), hashavatar_core::AvatarError>
+pub fn hashavatar_core::PreparedAvatar::render_rgba(&self) -> core::result::Result<hashavatar_core::CanonicalRgbaImage, hashavatar_core::AvatarError>
+pub fn hashavatar_core::PreparedAvatar::render_svg(&self) -> core::result::Result<alloc::string::String, hashavatar_core::AvatarError>
+pub fn hashavatar_core::PreparedAvatar::render_svg_with(&self, hashavatar_core::SvgOptions<'_>) -> core::result::Result<alloc::string::String, hashavatar_core::AvatarError>
+pub const fn hashavatar_core::PreparedAvatar::resolved_style(&self) -> hashavatar_core::ResolvedStyle
+pub const fn hashavatar_core::PreparedAvatar::resource_budget(&self) -> hashavatar_core::ResourceBudget
+pub const fn hashavatar_core::PreparedAvatar::scene_report(&self) -> hashavatar_core::SceneReport
+pub const fn hashavatar_core::PreparedAvatar::style(&self) -> hashavatar_core::AvatarStyle
+pub const fn hashavatar_core::PreparedAvatar::trait_vector(&self) -> hashavatar_core::AvatarTraitVector
+pub const fn hashavatar_core::PreparedAvatar::width(&self) -> u32
+pub fn hashavatar_core::PreparedAvatar::write_svg(&self, &mut impl core::fmt::Write, hashavatar_core::SvgOptions<'_>) -> core::result::Result<(), hashavatar_core::AvatarError>
+pub struct hashavatar_core::PreparedCat
+impl hashavatar_core::PreparedCat
+pub const fn hashavatar_core::PreparedCat::height(&self) -> u32
+pub fn hashavatar_core::PreparedCat::render_into(&self, &mut hashavatar_core::RgbaSurfaceMut<'_>) -> core::result::Result<(), hashavatar_core::AvatarError>
+pub fn hashavatar_core::PreparedCat::render_rgba(&self) -> core::result::Result<hashavatar_core::CanonicalRgbaImage, hashavatar_core::AvatarError>
+pub fn hashavatar_core::PreparedCat::render_svg(&self) -> core::result::Result<alloc::string::String, hashavatar_core::AvatarError>
+pub fn hashavatar_core::PreparedCat::render_svg_with(&self, hashavatar_core::SvgOptions<'_>) -> core::result::Result<alloc::string::String, hashavatar_core::AvatarError>
+pub const fn hashavatar_core::PreparedCat::scene_report(&self) -> hashavatar_core::SceneReport
+pub const fn hashavatar_core::PreparedCat::trait_vector(&self) -> hashavatar_core::CatTraitVector
+pub const fn hashavatar_core::PreparedCat::width(&self) -> u32
+pub fn hashavatar_core::PreparedCat::write_svg(&self, &mut impl core::fmt::Write, hashavatar_core::SvgOptions<'_>) -> core::result::Result<(), hashavatar_core::AvatarError>
+pub struct hashavatar_core::RenderContractId
+impl hashavatar_core::RenderContractId
+pub const hashavatar_core::RenderContractId::CURRENT: Self
+pub const fn hashavatar_core::RenderContractId::as_str(self) -> &'static str
+impl core::clone::Clone for hashavatar_core::RenderContractId
+pub fn hashavatar_core::RenderContractId::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::RenderContractId
+impl core::cmp::PartialEq for hashavatar_core::RenderContractId
+pub fn hashavatar_core::RenderContractId::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::RenderContractId
+pub fn hashavatar_core::RenderContractId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_core::RenderContractId
+pub fn hashavatar_core::RenderContractId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_core::RenderContractId
+impl core::marker::StructuralPartialEq for hashavatar_core::RenderContractId
+pub struct hashavatar_core::ResolvedStyle
+impl hashavatar_core::ResolvedStyle
+pub const fn hashavatar_core::ResolvedStyle::accessories(self) -> hashavatar_core::AccessoryStack
+pub const fn hashavatar_core::ResolvedStyle::automatically_derived(self) -> bool
+pub const fn hashavatar_core::ResolvedStyle::background(self) -> hashavatar_core::AvatarBackground
+pub const fn hashavatar_core::ResolvedStyle::color_roles(self) -> hashavatar_core::AvatarColorRoles
+pub const fn hashavatar_core::ResolvedStyle::expression(self) -> hashavatar_core::AvatarExpression
+pub const fn hashavatar_core::ResolvedStyle::kind(self) -> hashavatar_core::AvatarKind
+pub const fn hashavatar_core::ResolvedStyle::palette(self) -> hashavatar_core::AvatarPalette
+pub const fn hashavatar_core::ResolvedStyle::shape(self) -> hashavatar_core::AvatarShape
+impl core::clone::Clone for hashavatar_core::ResolvedStyle
+pub fn hashavatar_core::ResolvedStyle::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::ResolvedStyle
+impl core::cmp::PartialEq for hashavatar_core::ResolvedStyle
+pub fn hashavatar_core::ResolvedStyle::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::ResolvedStyle
+pub fn hashavatar_core::ResolvedStyle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::ResolvedStyle
+impl core::marker::StructuralPartialEq for hashavatar_core::ResolvedStyle
+pub struct hashavatar_core::ResourceBudget
+impl hashavatar_core::ResourceBudget
+pub const fn hashavatar_core::ResourceBudget::canonical_rgba_bytes(self) -> usize
+pub const fn hashavatar_core::ResourceBudget::estimated_pixel_tests(self) -> u64
+pub const fn hashavatar_core::ResourceBudget::maximum_owned_svg_bytes(self) -> usize
+pub const fn hashavatar_core::ResourceBudget::scene_report(self) -> hashavatar_core::SceneReport
+impl core::clone::Clone for hashavatar_core::ResourceBudget
+pub fn hashavatar_core::ResourceBudget::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::ResourceBudget
+impl core::cmp::PartialEq for hashavatar_core::ResourceBudget
+pub fn hashavatar_core::ResourceBudget::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::ResourceBudget
+pub fn hashavatar_core::ResourceBudget::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::ResourceBudget
+impl core::marker::StructuralPartialEq for hashavatar_core::ResourceBudget
+pub struct hashavatar_core::ReusableRgbaBuffer
+impl hashavatar_core::ReusableRgbaBuffer
+pub fn hashavatar_core::ReusableRgbaBuffer::capacity(&self) -> usize
+pub fn hashavatar_core::ReusableRgbaBuffer::clear(&mut self)
+pub const fn hashavatar_core::ReusableRgbaBuffer::dimensions(&self) -> (u32, u32)
+pub const fn hashavatar_core::ReusableRgbaBuffer::new() -> Self
+pub fn hashavatar_core::ReusableRgbaBuffer::pixel_digest(&self) -> core::result::Result<hashavatar_core::PixelDigest, hashavatar_core::AvatarError>
+pub fn hashavatar_core::ReusableRgbaBuffer::pixels(&self) -> &[u8]
+impl core::default::Default for hashavatar_core::ReusableRgbaBuffer
+pub fn hashavatar_core::ReusableRgbaBuffer::default() -> Self
+impl core::fmt::Debug for hashavatar_core::ReusableRgbaBuffer
+pub fn hashavatar_core::ReusableRgbaBuffer::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::ops::drop::Drop for hashavatar_core::ReusableRgbaBuffer
+pub fn hashavatar_core::ReusableRgbaBuffer::drop(&mut self)
+pub struct hashavatar_core::RgbaSurfaceMut<'a>
+impl<'a> hashavatar_core::RgbaSurfaceMut<'a>
+pub fn hashavatar_core::RgbaSurfaceMut<'a>::as_bytes(&self) -> &[u8]
+pub const fn hashavatar_core::RgbaSurfaceMut<'a>::dimensions(&self) -> (u32, u32)
+pub fn hashavatar_core::RgbaSurfaceMut<'a>::new(&'a mut [u8], u32, u32, usize) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub fn hashavatar_core::RgbaSurfaceMut<'a>::pixel_digest(&self) -> core::result::Result<hashavatar_core::PixelDigest, hashavatar_core::AvatarError>
+pub const fn hashavatar_core::RgbaSurfaceMut<'a>::stride(&self) -> usize
+pub const fn hashavatar_core::RgbaSurfaceMut<'a>::visible_row_bytes(&self) -> usize
+pub struct hashavatar_core::SceneReport
+impl hashavatar_core::SceneReport
+pub const fn hashavatar_core::SceneReport::command_count(self) -> usize
+pub const fn hashavatar_core::SceneReport::estimated_pixel_tests(self) -> u64
+pub const fn hashavatar_core::SceneReport::maximum_clip_depth(self) -> usize
+pub const fn hashavatar_core::SceneReport::maximum_opacity_depth(self) -> usize
+pub const fn hashavatar_core::SceneReport::path_count(self) -> usize
+pub const fn hashavatar_core::SceneReport::path_point_count(self) -> usize
+pub const fn hashavatar_core::SceneReport::rgba_bytes(self) -> usize
+impl core::clone::Clone for hashavatar_core::SceneReport
+pub fn hashavatar_core::SceneReport::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_core::SceneReport
+impl core::cmp::PartialEq for hashavatar_core::SceneReport
+pub fn hashavatar_core::SceneReport::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_core::SceneReport
+pub fn hashavatar_core::SceneReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_core::SceneReport
+impl core::marker::StructuralPartialEq for hashavatar_core::SceneReport
+pub struct hashavatar_core::SvgOptions<'a>
+impl<'a> hashavatar_core::SvgOptions<'a>
+pub fn hashavatar_core::SvgOptions<'a>::document(&'a str, &'a str, &'a str) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub fn hashavatar_core::SvgOptions<'a>::fragment(&'a str) -> core::result::Result<Self, hashavatar_core::AvatarError>
+pub const fn hashavatar_core::SvgOptions<'a>::id_prefix(self) -> &'a str
+pub const fn hashavatar_core::SvgOptions<'a>::mode(self) -> hashavatar_core::SvgMode
+impl core::default::Default for hashavatar_core::SvgOptions<'static>
+pub fn hashavatar_core::SvgOptions<'static>::default() -> Self
+impl<'a> core::clone::Clone for hashavatar_core::SvgOptions<'a>
+pub fn hashavatar_core::SvgOptions<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for hashavatar_core::SvgOptions<'a>
+impl<'a> core::cmp::PartialEq for hashavatar_core::SvgOptions<'a>
+pub fn hashavatar_core::SvgOptions<'a>::eq(&self, &Self) -> bool
+impl<'a> core::fmt::Debug for hashavatar_core::SvgOptions<'a>
+pub fn hashavatar_core::SvgOptions<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for hashavatar_core::SvgOptions<'a>
+impl<'a> core::marker::StructuralPartialEq for hashavatar_core::SvgOptions<'a>
+pub const hashavatar_core::AVATAR_FAMILY_CAPABILITIES: [hashavatar_core::AvatarFamilyCapabilityEntry; 31]
+pub const hashavatar_core::CATALOG_CONTRACT_ID: &str
+pub const hashavatar_core::DEFAULT_STYLE_VERSION: &[u8]
+pub const hashavatar_core::DEFAULT_TENANT: &[u8]
+pub const hashavatar_core::MAX_ACCESSORY_LAYERS: usize
+pub const hashavatar_core::MAX_DIMENSION: u32
+pub const hashavatar_core::MAX_IDENTITY_BYTES: usize
+pub const hashavatar_core::MAX_NAMESPACE_COMPONENT_BYTES: usize
+pub const hashavatar_core::MAX_SVG_OUTPUT_BYTES: usize
+pub const hashavatar_core::MIN_DIMENSION: u32
+pub const hashavatar_core::PIXEL_CONTRACT_ID: &str
+pub const hashavatar_core::RENDER_CONTRACT_ID: &str
+pub const hashavatar_core::RGBA8_BYTES_PER_PIXEL: usize
+pub type hashavatar_core::CatError = hashavatar_core::AvatarError

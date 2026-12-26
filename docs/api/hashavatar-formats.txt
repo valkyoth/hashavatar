@@ -1,0 +1,191 @@
+{
+  "all-formats": [
+    "webp",
+    "png",
+    "jpeg",
+    "gif",
+    "avif"
+  ],
+  "avif": [
+    "dep:heifer"
+  ],
+  "default": [
+    "webp"
+  ],
+  "gif": [
+    "dep:image",
+    "image/gif"
+  ],
+  "jpeg": [
+    "dep:image",
+    "image/jpeg"
+  ],
+  "png": [
+    "dep:image",
+    "image/png"
+  ],
+  "webp": [
+    "dep:image",
+    "image/webp"
+  ]
+}
+
+pub mod hashavatar_formats
+pub enum hashavatar_formats::AlphaSupport
+pub hashavatar_formats::AlphaSupport::Binary
+pub hashavatar_formats::AlphaSupport::Full
+pub hashavatar_formats::AlphaSupport::None
+impl core::clone::Clone for hashavatar_formats::AlphaSupport
+pub fn hashavatar_formats::AlphaSupport::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_formats::AlphaSupport
+impl core::cmp::PartialEq for hashavatar_formats::AlphaSupport
+pub fn hashavatar_formats::AlphaSupport::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_formats::AlphaSupport
+pub fn hashavatar_formats::AlphaSupport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_formats::AlphaSupport
+impl core::marker::StructuralPartialEq for hashavatar_formats::AlphaSupport
+#[repr(u8)] pub enum hashavatar_formats::AvatarOutputFormat
+pub hashavatar_formats::AvatarOutputFormat::Avif
+pub hashavatar_formats::AvatarOutputFormat::Gif
+pub hashavatar_formats::AvatarOutputFormat::Jpeg
+pub hashavatar_formats::AvatarOutputFormat::Png
+pub hashavatar_formats::AvatarOutputFormat::WebP
+impl hashavatar_formats::AvatarOutputFormat
+pub const hashavatar_formats::AvatarOutputFormat::ALL: [Self; 5]
+pub const fn hashavatar_formats::AvatarOutputFormat::alpha_support(self) -> hashavatar_formats::AlphaSupport
+pub const fn hashavatar_formats::AvatarOutputFormat::catalog_id(self) -> u8
+pub const fn hashavatar_formats::AvatarOutputFormat::encoder_contract_id(self) -> &'static str
+pub const fn hashavatar_formats::AvatarOutputFormat::encoder_provider(self) -> &'static str
+pub const fn hashavatar_formats::AvatarOutputFormat::extension(self) -> &'static str
+pub const fn hashavatar_formats::AvatarOutputFormat::is_enabled(self) -> bool
+pub const fn hashavatar_formats::AvatarOutputFormat::is_lossless(self) -> bool
+pub const fn hashavatar_formats::AvatarOutputFormat::media_type(self) -> &'static str
+impl core::clone::Clone for hashavatar_formats::AvatarOutputFormat
+pub fn hashavatar_formats::AvatarOutputFormat::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_formats::AvatarOutputFormat
+impl core::cmp::PartialEq for hashavatar_formats::AvatarOutputFormat
+pub fn hashavatar_formats::AvatarOutputFormat::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_formats::AvatarOutputFormat
+pub fn hashavatar_formats::AvatarOutputFormat::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_formats::AvatarOutputFormat
+pub fn hashavatar_formats::AvatarOutputFormat::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_formats::AvatarOutputFormat
+pub fn hashavatar_formats::AvatarOutputFormat::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_formats::AvatarOutputFormat
+impl core::marker::StructuralPartialEq for hashavatar_formats::AvatarOutputFormat
+#[non_exhaustive] pub enum hashavatar_formats::FormatError
+pub hashavatar_formats::FormatError::Allocation
+pub hashavatar_formats::FormatError::Avif(heifer::Error)
+pub hashavatar_formats::FormatError::Codec(image::error::ImageError)
+pub hashavatar_formats::FormatError::Core(hashavatar_core::error::AvatarError)
+pub hashavatar_formats::FormatError::FormatDisabled
+pub hashavatar_formats::FormatError::FormatDisabled::format: hashavatar_formats::AvatarOutputFormat
+pub hashavatar_formats::FormatError::Write(core::io::error::Error)
+impl core::convert::From<hashavatar_core::error::AvatarError> for hashavatar_formats::FormatError
+pub fn hashavatar_formats::FormatError::from(hashavatar_core::error::AvatarError) -> Self
+impl core::error::Error for hashavatar_formats::FormatError
+pub fn hashavatar_formats::FormatError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for hashavatar_formats::FormatError
+pub fn hashavatar_formats::FormatError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_formats::FormatError
+pub fn hashavatar_formats::FormatError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct hashavatar_formats::BuildEncodedAssetKey(_)
+impl hashavatar_formats::BuildEncodedAssetKey
+pub const fn hashavatar_formats::BuildEncodedAssetKey::as_bytes(&self) -> &[u8; 32]
+pub fn hashavatar_formats::BuildEncodedAssetKey::to_hex(self) -> alloc::string::String
+impl core::clone::Clone for hashavatar_formats::BuildEncodedAssetKey
+pub fn hashavatar_formats::BuildEncodedAssetKey::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_formats::BuildEncodedAssetKey
+impl core::cmp::PartialEq for hashavatar_formats::BuildEncodedAssetKey
+pub fn hashavatar_formats::BuildEncodedAssetKey::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_formats::BuildEncodedAssetKey
+pub fn hashavatar_formats::BuildEncodedAssetKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_formats::BuildEncodedAssetKey
+pub fn hashavatar_formats::BuildEncodedAssetKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_formats::BuildEncodedAssetKey
+pub fn hashavatar_formats::BuildEncodedAssetKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_formats::BuildEncodedAssetKey
+impl core::marker::StructuralPartialEq for hashavatar_formats::BuildEncodedAssetKey
+pub struct hashavatar_formats::EncodedAvatar
+impl hashavatar_formats::EncodedAvatar
+pub fn hashavatar_formats::EncodedAvatar::bytes(&self) -> &[u8]
+pub fn hashavatar_formats::EncodedAvatar::into_bytes(self) -> alloc::vec::Vec<u8>
+pub const fn hashavatar_formats::EncodedAvatar::metadata(&self) -> hashavatar_formats::EncodedAvatarMetadata
+impl core::fmt::Debug for hashavatar_formats::EncodedAvatar
+pub fn hashavatar_formats::EncodedAvatar::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct hashavatar_formats::EncodedAvatarMetadata
+impl hashavatar_formats::EncodedAvatarMetadata
+pub const fn hashavatar_formats::EncodedAvatarMetadata::alpha_support(self) -> hashavatar_formats::AlphaSupport
+pub fn hashavatar_formats::EncodedAvatarMetadata::build_key(self, hashavatar_formats::EncoderBuildId) -> core::result::Result<hashavatar_formats::BuildEncodedAssetKey, hashavatar_formats::FormatError>
+pub const fn hashavatar_formats::EncodedAvatarMetadata::encoded_len(self) -> usize
+pub const fn hashavatar_formats::EncodedAvatarMetadata::encoder_contract_id(self) -> &'static str
+pub const fn hashavatar_formats::EncodedAvatarMetadata::encoder_provider(self) -> &'static str
+pub const fn hashavatar_formats::EncodedAvatarMetadata::extension(self) -> &'static str
+pub const fn hashavatar_formats::EncodedAvatarMetadata::format(self) -> hashavatar_formats::AvatarOutputFormat
+pub const fn hashavatar_formats::EncodedAvatarMetadata::media_type(self) -> &'static str
+pub const fn hashavatar_formats::EncodedAvatarMetadata::resource_budget(self) -> hashavatar_formats::FormatResourceBudget
+pub const fn hashavatar_formats::EncodedAvatarMetadata::semantic_key(self) -> hashavatar_formats::SemanticEncodedAssetKey
+impl core::clone::Clone for hashavatar_formats::EncodedAvatarMetadata
+pub fn hashavatar_formats::EncodedAvatarMetadata::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_formats::EncodedAvatarMetadata
+impl core::cmp::PartialEq for hashavatar_formats::EncodedAvatarMetadata
+pub fn hashavatar_formats::EncodedAvatarMetadata::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_formats::EncodedAvatarMetadata
+pub fn hashavatar_formats::EncodedAvatarMetadata::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_formats::EncodedAvatarMetadata
+impl core::marker::StructuralPartialEq for hashavatar_formats::EncodedAvatarMetadata
+pub struct hashavatar_formats::EncoderBuildId(_)
+impl hashavatar_formats::EncoderBuildId
+pub const fn hashavatar_formats::EncoderBuildId::as_bytes(&self) -> &[u8; 32]
+pub fn hashavatar_formats::EncoderBuildId::to_hex(self) -> alloc::string::String
+impl hashavatar_formats::EncoderBuildId
+pub const fn hashavatar_formats::EncoderBuildId::from_bytes([u8; 32]) -> Self
+impl core::clone::Clone for hashavatar_formats::EncoderBuildId
+pub fn hashavatar_formats::EncoderBuildId::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_formats::EncoderBuildId
+impl core::cmp::PartialEq for hashavatar_formats::EncoderBuildId
+pub fn hashavatar_formats::EncoderBuildId::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_formats::EncoderBuildId
+pub fn hashavatar_formats::EncoderBuildId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_formats::EncoderBuildId
+pub fn hashavatar_formats::EncoderBuildId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_formats::EncoderBuildId
+pub fn hashavatar_formats::EncoderBuildId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_formats::EncoderBuildId
+impl core::marker::StructuralPartialEq for hashavatar_formats::EncoderBuildId
+pub struct hashavatar_formats::FormatResourceBudget
+impl hashavatar_formats::FormatResourceBudget
+pub const fn hashavatar_formats::FormatResourceBudget::buffers_encoded_file(self) -> bool
+pub const fn hashavatar_formats::FormatResourceBudget::canonical_rgba_bytes(self) -> usize
+pub const fn hashavatar_formats::FormatResourceBudget::codec_scratch_is_bounded(self) -> bool
+pub fn hashavatar_formats::FormatResourceBudget::for_avatar(&hashavatar_core::avatar::PreparedAvatar, hashavatar_formats::AvatarOutputFormat) -> Self
+pub const fn hashavatar_formats::FormatResourceBudget::hashavatar_scratch_bytes(self) -> usize
+impl core::clone::Clone for hashavatar_formats::FormatResourceBudget
+pub fn hashavatar_formats::FormatResourceBudget::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_formats::FormatResourceBudget
+impl core::cmp::PartialEq for hashavatar_formats::FormatResourceBudget
+pub fn hashavatar_formats::FormatResourceBudget::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_formats::FormatResourceBudget
+pub fn hashavatar_formats::FormatResourceBudget::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_formats::FormatResourceBudget
+impl core::marker::StructuralPartialEq for hashavatar_formats::FormatResourceBudget
+pub struct hashavatar_formats::SemanticEncodedAssetKey(_)
+impl hashavatar_formats::SemanticEncodedAssetKey
+pub const fn hashavatar_formats::SemanticEncodedAssetKey::as_bytes(&self) -> &[u8; 32]
+pub fn hashavatar_formats::SemanticEncodedAssetKey::to_hex(self) -> alloc::string::String
+impl core::clone::Clone for hashavatar_formats::SemanticEncodedAssetKey
+pub fn hashavatar_formats::SemanticEncodedAssetKey::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_formats::SemanticEncodedAssetKey
+impl core::cmp::PartialEq for hashavatar_formats::SemanticEncodedAssetKey
+pub fn hashavatar_formats::SemanticEncodedAssetKey::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_formats::SemanticEncodedAssetKey
+pub fn hashavatar_formats::SemanticEncodedAssetKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_formats::SemanticEncodedAssetKey
+pub fn hashavatar_formats::SemanticEncodedAssetKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for hashavatar_formats::SemanticEncodedAssetKey
+pub fn hashavatar_formats::SemanticEncodedAssetKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for hashavatar_formats::SemanticEncodedAssetKey
+impl core::marker::StructuralPartialEq for hashavatar_formats::SemanticEncodedAssetKey
+pub fn hashavatar_formats::encode(&hashavatar_core::avatar::PreparedAvatar, hashavatar_formats::AvatarOutputFormat) -> core::result::Result<hashavatar_formats::EncodedAvatar, hashavatar_formats::FormatError>
+pub fn hashavatar_formats::encode_to_writer<W: core::io::write::Write>(&hashavatar_core::avatar::PreparedAvatar, hashavatar_formats::AvatarOutputFormat, &mut W) -> core::result::Result<hashavatar_formats::EncodedAvatarMetadata, hashavatar_formats::FormatError>
+pub fn hashavatar_formats::encode_to_writer_with_scratch<W: core::io::write::Write>(&hashavatar_core::avatar::PreparedAvatar, hashavatar_formats::AvatarOutputFormat, &mut hashavatar_core::scratch::ReusableRgbaBuffer, &mut W) -> core::result::Result<hashavatar_formats::EncodedAvatarMetadata, hashavatar_formats::FormatError>

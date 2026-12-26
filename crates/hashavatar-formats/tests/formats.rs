@@ -84,6 +84,41 @@ fn reusable_format_scratch_preserves_encoded_output() -> Result<(), Box<dyn std:
     Ok(())
 }
 
+#[test]
+fn caller_scratch_is_reusable_after_writer_unwind() -> Result<(), Box<dyn std::error::Error>> {
+    struct Interrupted;
+    impl Write for Interrupted {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            std::panic::resume_unwind(Box::new("writer interrupted"))
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let first = prepared(AvatarBackground::Ocean)?;
+    let next = prepared(AvatarBackground::Transparent)?;
+    let mut scratch = ReusableRgbaBuffer::new();
+    for format in AvatarOutputFormat::ALL
+        .iter()
+        .copied()
+        .filter(|f| f.is_enabled())
+    {
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            encode_to_writer_with_scratch(&first, format, &mut scratch, &mut Interrupted)
+        }));
+        let interrupted = result.err().and_then(|e| e.downcast::<&str>().ok());
+        assert_eq!(interrupted.as_deref(), Some(&"writer interrupted"));
+        let mut bytes = Vec::new();
+        let metadata = encode_to_writer_with_scratch(&next, format, &mut scratch, &mut bytes)?;
+        assert_eq!(metadata.encoded_len(), bytes.len());
+        assert_eq!(scratch.pixels(), next.render_rgba()?.pixels());
+        assert_eq!(bytes, encode(&next, format)?.bytes());
+    }
+    Ok(())
+}
+
 struct FailingWriter;
 
 impl Write for FailingWriter {

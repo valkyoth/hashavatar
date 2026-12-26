@@ -30,6 +30,13 @@ fi
 echo "stable release gate: standard checks"
 scripts/checks.sh
 
+echo "stable release gate: packaged consumers"
+python3 scripts/check_consumers.py
+if [ "$mode" = "release" ]; then
+    echo "stable release gate: public API and compatibility"
+    python3 scripts/check_api.py --profiles --baseline ef490925c1eab67b51f539f33ec401d0fed9bcf3
+fi
+
 echo "stable release gate: docs"
 cargo doc --workspace --no-deps
 

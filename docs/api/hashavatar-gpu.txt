@@ -1,0 +1,271 @@
+{
+  "default": [],
+  "metal": [
+    "dep:wgpu",
+    "wgpu/metal",
+    "dep:pollster",
+    "dep:sanitization"
+  ],
+  "vulkan": [
+    "dep:wgpu",
+    "wgpu/vulkan",
+    "dep:pollster",
+    "dep:sanitization"
+  ]
+}
+
+pub mod hashavatar_gpu
+pub use hashavatar_gpu::PROTOCOL_VERSION
+pub mod hashavatar_gpu::native
+pub enum hashavatar_gpu::native::Outcome
+pub hashavatar_gpu::native::Outcome::Rendered(hashavatar_gpu::native::Image)
+pub hashavatar_gpu::native::Outcome::UseCpu(hashavatar_gpu::GpuError)
+pub struct hashavatar_gpu::native::Adapter
+impl hashavatar_gpu::native::Adapter
+pub fn hashavatar_gpu::native::Adapter::enumerate() -> alloc::vec::Vec<Self>
+pub fn hashavatar_gpu::native::Adapter::kind(&self) -> hashavatar_gpu::AdapterKind
+pub fn hashavatar_gpu::native::Adapter::name(&self) -> &str
+pub fn hashavatar_gpu::native::Adapter::open(self) -> core::result::Result<hashavatar_gpu::native::Renderer, hashavatar_gpu::GpuError>
+pub fn hashavatar_gpu::native::Adapter::supports_shader_int64(&self) -> bool
+pub struct hashavatar_gpu::native::Image
+impl hashavatar_gpu::native::Image
+pub const fn hashavatar_gpu::native::Image::adapter(&self) -> hashavatar_gpu::AdapterKind
+pub const fn hashavatar_gpu::native::Image::backend(&self) -> hashavatar_gpu::Backend
+pub const fn hashavatar_gpu::native::Image::contract_id(&self) -> &'static str
+pub const fn hashavatar_gpu::native::Image::dimensions(&self) -> (u32, u32)
+pub fn hashavatar_gpu::native::Image::into_pixels(self) -> alloc::vec::Vec<u8>
+pub fn hashavatar_gpu::native::Image::pixels(&self) -> &[u8]
+pub struct hashavatar_gpu::native::Renderer
+impl hashavatar_gpu::native::Renderer
+pub fn hashavatar_gpu::native::Renderer::render(&mut self, &hashavatar_core::avatar::PreparedAvatar, hashavatar_gpu::Policy, core::time::Duration) -> core::result::Result<hashavatar_gpu::native::Outcome, hashavatar_gpu::GpuError>
+pub fn hashavatar_gpu::native::Renderer::status(&self) -> hashavatar_gpu::DeviceStatus
+pub const hashavatar_gpu::native::CONTRACT_ID: &str
+pub mod hashavatar_gpu::vulkan
+pub enum hashavatar_gpu::vulkan::Outcome
+pub hashavatar_gpu::vulkan::Outcome::Rendered(hashavatar_gpu::native::Image)
+pub hashavatar_gpu::vulkan::Outcome::UseCpu(hashavatar_gpu::GpuError)
+pub struct hashavatar_gpu::vulkan::Adapter
+impl hashavatar_gpu::native::Adapter
+pub fn hashavatar_gpu::native::Adapter::enumerate() -> alloc::vec::Vec<Self>
+pub fn hashavatar_gpu::native::Adapter::kind(&self) -> hashavatar_gpu::AdapterKind
+pub fn hashavatar_gpu::native::Adapter::name(&self) -> &str
+pub fn hashavatar_gpu::native::Adapter::open(self) -> core::result::Result<hashavatar_gpu::native::Renderer, hashavatar_gpu::GpuError>
+pub fn hashavatar_gpu::native::Adapter::supports_shader_int64(&self) -> bool
+pub struct hashavatar_gpu::vulkan::Image
+impl hashavatar_gpu::native::Image
+pub const fn hashavatar_gpu::native::Image::adapter(&self) -> hashavatar_gpu::AdapterKind
+pub const fn hashavatar_gpu::native::Image::backend(&self) -> hashavatar_gpu::Backend
+pub const fn hashavatar_gpu::native::Image::contract_id(&self) -> &'static str
+pub const fn hashavatar_gpu::native::Image::dimensions(&self) -> (u32, u32)
+pub fn hashavatar_gpu::native::Image::into_pixels(self) -> alloc::vec::Vec<u8>
+pub fn hashavatar_gpu::native::Image::pixels(&self) -> &[u8]
+pub struct hashavatar_gpu::vulkan::Renderer
+impl hashavatar_gpu::native::Renderer
+pub fn hashavatar_gpu::native::Renderer::render(&mut self, &hashavatar_core::avatar::PreparedAvatar, hashavatar_gpu::Policy, core::time::Duration) -> core::result::Result<hashavatar_gpu::native::Outcome, hashavatar_gpu::GpuError>
+pub fn hashavatar_gpu::native::Renderer::status(&self) -> hashavatar_gpu::DeviceStatus
+pub const hashavatar_gpu::vulkan::CONTRACT_ID: &str
+pub enum hashavatar_gpu::AdapterKind
+pub hashavatar_gpu::AdapterKind::Hardware
+pub hashavatar_gpu::AdapterKind::Software
+pub hashavatar_gpu::AdapterKind::Unknown
+impl core::clone::Clone for hashavatar_gpu::AdapterKind
+pub fn hashavatar_gpu::AdapterKind::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::AdapterKind
+impl core::cmp::PartialEq for hashavatar_gpu::AdapterKind
+pub fn hashavatar_gpu::AdapterKind::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::AdapterKind
+pub fn hashavatar_gpu::AdapterKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::AdapterKind
+impl core::marker::StructuralPartialEq for hashavatar_gpu::AdapterKind
+#[non_exhaustive] pub enum hashavatar_gpu::Backend
+pub hashavatar_gpu::Backend::Dx12
+pub hashavatar_gpu::Backend::Metal
+pub hashavatar_gpu::Backend::Vulkan
+pub hashavatar_gpu::Backend::WebGpu
+impl core::clone::Clone for hashavatar_gpu::Backend
+pub fn hashavatar_gpu::Backend::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Backend
+impl core::cmp::PartialEq for hashavatar_gpu::Backend
+pub fn hashavatar_gpu::Backend::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Backend
+pub fn hashavatar_gpu::Backend::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Backend
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Backend
+pub enum hashavatar_gpu::Decision
+pub hashavatar_gpu::Decision::Compatible
+pub hashavatar_gpu::Decision::Compatible::adapter: hashavatar_gpu::AdapterKind
+pub hashavatar_gpu::Decision::Compatible::backend: hashavatar_gpu::Backend
+pub hashavatar_gpu::Decision::UseCpu(hashavatar_gpu::GpuError)
+impl core::clone::Clone for hashavatar_gpu::Decision
+pub fn hashavatar_gpu::Decision::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Decision
+impl core::cmp::PartialEq for hashavatar_gpu::Decision
+pub fn hashavatar_gpu::Decision::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Decision
+pub fn hashavatar_gpu::Decision::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Decision
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Decision
+pub enum hashavatar_gpu::DeviceStatus
+pub hashavatar_gpu::DeviceStatus::Available(hashavatar_gpu::DeviceProfile)
+pub hashavatar_gpu::DeviceStatus::Lost
+pub hashavatar_gpu::DeviceStatus::NoAdapter
+pub hashavatar_gpu::DeviceStatus::Unavailable
+impl core::clone::Clone for hashavatar_gpu::DeviceStatus
+pub fn hashavatar_gpu::DeviceStatus::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::DeviceStatus
+impl core::cmp::PartialEq for hashavatar_gpu::DeviceStatus
+pub fn hashavatar_gpu::DeviceStatus::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::DeviceStatus
+pub fn hashavatar_gpu::DeviceStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::DeviceStatus
+impl core::marker::StructuralPartialEq for hashavatar_gpu::DeviceStatus
+pub enum hashavatar_gpu::Fallback
+pub hashavatar_gpu::Fallback::AllowCpu
+pub hashavatar_gpu::Fallback::Deny
+impl core::clone::Clone for hashavatar_gpu::Fallback
+pub fn hashavatar_gpu::Fallback::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Fallback
+impl core::cmp::PartialEq for hashavatar_gpu::Fallback
+pub fn hashavatar_gpu::Fallback::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Fallback
+pub fn hashavatar_gpu::Fallback::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Fallback
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Fallback
+#[repr(u16)] pub enum hashavatar_gpu::Feature
+pub hashavatar_gpu::Feature::Clip = 128
+pub hashavatar_gpu::Feature::Ellipse = 2
+pub hashavatar_gpu::Feature::EvenOddPath = 16
+pub hashavatar_gpu::Feature::Gradient = 512
+pub hashavatar_gpu::Feature::Line = 8
+pub hashavatar_gpu::Feature::NonZeroPath = 32
+pub hashavatar_gpu::Feature::Opacity = 256
+pub hashavatar_gpu::Feature::PathStroke = 64
+pub hashavatar_gpu::Feature::Rect = 1
+pub hashavatar_gpu::Feature::Triangle = 4
+impl core::clone::Clone for hashavatar_gpu::Feature
+pub fn hashavatar_gpu::Feature::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Feature
+impl core::cmp::PartialEq for hashavatar_gpu::Feature
+pub fn hashavatar_gpu::Feature::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Feature
+pub fn hashavatar_gpu::Feature::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Feature
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Feature
+#[non_exhaustive] pub enum hashavatar_gpu::GpuError
+pub hashavatar_gpu::GpuError::AdapterRejected(hashavatar_gpu::AdapterKind)
+pub hashavatar_gpu::GpuError::Allocation
+pub hashavatar_gpu::GpuError::BindingLimit
+pub hashavatar_gpu::GpuError::BudgetExceeded
+pub hashavatar_gpu::GpuError::BufferLimit
+pub hashavatar_gpu::GpuError::ComputeLimits
+pub hashavatar_gpu::GpuError::DeviceLost
+pub hashavatar_gpu::GpuError::DeviceUnavailable
+pub hashavatar_gpu::GpuError::DispatchLimit
+pub hashavatar_gpu::GpuError::Mapping
+pub hashavatar_gpu::GpuError::NoAdapter
+pub hashavatar_gpu::GpuError::Pipeline
+pub hashavatar_gpu::GpuError::ProtocolMismatch(u32)
+pub hashavatar_gpu::GpuError::Scene(hashavatar_core::error::AvatarError)
+pub hashavatar_gpu::GpuError::ShaderInt64Required
+pub hashavatar_gpu::GpuError::StackDepth
+pub hashavatar_gpu::GpuError::Submission
+pub hashavatar_gpu::GpuError::Timeout
+pub hashavatar_gpu::GpuError::UnsupportedFeatures(hashavatar_gpu::Features)
+pub hashavatar_gpu::GpuError::UnsupportedOutput
+impl core::clone::Clone for hashavatar_gpu::GpuError
+pub fn hashavatar_gpu::GpuError::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::GpuError
+impl core::cmp::PartialEq for hashavatar_gpu::GpuError
+pub fn hashavatar_gpu::GpuError::eq(&self, &Self) -> bool
+impl core::error::Error for hashavatar_gpu::GpuError
+impl core::fmt::Debug for hashavatar_gpu::GpuError
+pub fn hashavatar_gpu::GpuError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for hashavatar_gpu::GpuError
+pub fn hashavatar_gpu::GpuError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::GpuError
+impl core::marker::StructuralPartialEq for hashavatar_gpu::GpuError
+pub struct hashavatar_gpu::DeviceProfile
+pub hashavatar_gpu::DeviceProfile::adapter: hashavatar_gpu::AdapterKind
+pub hashavatar_gpu::DeviceProfile::backend: hashavatar_gpu::Backend
+pub hashavatar_gpu::DeviceProfile::features: hashavatar_gpu::Features
+pub hashavatar_gpu::DeviceProfile::limits: hashavatar_gpu::Limits
+pub hashavatar_gpu::DeviceProfile::max_clip_depth: usize
+pub hashavatar_gpu::DeviceProfile::max_opacity_depth: usize
+pub hashavatar_gpu::DeviceProfile::protocol_version: u32
+pub hashavatar_gpu::DeviceProfile::rgba8_readback: bool
+impl core::clone::Clone for hashavatar_gpu::DeviceProfile
+pub fn hashavatar_gpu::DeviceProfile::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::DeviceProfile
+impl core::cmp::PartialEq for hashavatar_gpu::DeviceProfile
+pub fn hashavatar_gpu::DeviceProfile::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::DeviceProfile
+pub fn hashavatar_gpu::DeviceProfile::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::DeviceProfile
+impl core::marker::StructuralPartialEq for hashavatar_gpu::DeviceProfile
+pub struct hashavatar_gpu::Features(_)
+impl hashavatar_gpu::Features
+pub const hashavatar_gpu::Features::ALL: Self
+pub const hashavatar_gpu::Features::NONE: Self
+pub const fn hashavatar_gpu::Features::contains(self, hashavatar_gpu::Feature) -> bool
+pub const fn hashavatar_gpu::Features::with(self, hashavatar_gpu::Feature) -> Self
+pub const fn hashavatar_gpu::Features::without(self, hashavatar_gpu::Feature) -> Self
+impl core::clone::Clone for hashavatar_gpu::Features
+pub fn hashavatar_gpu::Features::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Features
+impl core::cmp::PartialEq for hashavatar_gpu::Features
+pub fn hashavatar_gpu::Features::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Features
+pub fn hashavatar_gpu::Features::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Features
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Features
+pub struct hashavatar_gpu::Limits
+pub hashavatar_gpu::Limits::max_buffer_bytes: u64
+pub hashavatar_gpu::Limits::max_invocations: u32
+pub hashavatar_gpu::Limits::max_storage_binding_bytes: u64
+pub hashavatar_gpu::Limits::max_storage_buffers: u32
+pub hashavatar_gpu::Limits::max_workgroup_size: [u32; 2]
+pub hashavatar_gpu::Limits::max_workgroups_per_dimension: u32
+impl core::clone::Clone for hashavatar_gpu::Limits
+pub fn hashavatar_gpu::Limits::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Limits
+impl core::cmp::PartialEq for hashavatar_gpu::Limits
+pub fn hashavatar_gpu::Limits::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Limits
+pub fn hashavatar_gpu::Limits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Limits
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Limits
+pub struct hashavatar_gpu::Policy
+pub hashavatar_gpu::Policy::allow_software: bool
+pub hashavatar_gpu::Policy::fallback: hashavatar_gpu::Fallback
+pub hashavatar_gpu::Policy::max_total_bytes: u64
+impl core::clone::Clone for hashavatar_gpu::Policy
+pub fn hashavatar_gpu::Policy::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Policy
+impl core::cmp::PartialEq for hashavatar_gpu::Policy
+pub fn hashavatar_gpu::Policy::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Policy
+pub fn hashavatar_gpu::Policy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Policy
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Policy
+pub struct hashavatar_gpu::Requirements
+impl hashavatar_gpu::Requirements
+pub const fn hashavatar_gpu::Requirements::clip_depth(self) -> usize
+pub const fn hashavatar_gpu::Requirements::features(self) -> hashavatar_gpu::Features
+pub fn hashavatar_gpu::Requirements::for_avatar(&hashavatar_core::avatar::PreparedAvatar) -> core::result::Result<Self, hashavatar_core::error::AvatarError>
+pub const fn hashavatar_gpu::Requirements::opacity_depth(self) -> usize
+pub const fn hashavatar_gpu::Requirements::output_bytes(self) -> u64
+pub const fn hashavatar_gpu::Requirements::padded_row_bytes(self) -> u64
+pub const fn hashavatar_gpu::Requirements::scene_bytes(self) -> u64
+pub const fn hashavatar_gpu::Requirements::total_bytes(self) -> u64
+pub const fn hashavatar_gpu::Requirements::workgroups(self) -> [u32; 2]
+impl hashavatar_gpu::Requirements
+pub fn hashavatar_gpu::Requirements::negotiate(self, hashavatar_gpu::DeviceStatus, hashavatar_gpu::Policy) -> core::result::Result<hashavatar_gpu::Decision, hashavatar_gpu::GpuError>
+impl core::clone::Clone for hashavatar_gpu::Requirements
+pub fn hashavatar_gpu::Requirements::clone(&self) -> Self
+impl core::cmp::Eq for hashavatar_gpu::Requirements
+impl core::cmp::PartialEq for hashavatar_gpu::Requirements
+pub fn hashavatar_gpu::Requirements::eq(&self, &Self) -> bool
+impl core::fmt::Debug for hashavatar_gpu::Requirements
+pub fn hashavatar_gpu::Requirements::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for hashavatar_gpu::Requirements
+impl core::marker::StructuralPartialEq for hashavatar_gpu::Requirements

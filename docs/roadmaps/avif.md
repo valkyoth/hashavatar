@@ -1,6 +1,6 @@
 # AVIF Format Roadmap
 
-Status: implemented for `v2.0.0-alpha.8` testing. See the
+Status: implemented for Hashavatar 2.0.0. See the
 [admission record](../AVIF_ADMISSION.md) and [format contract](../FORMAT_CONTRACT.md).
 AVIF is optional in `hashavatar-formats`, included in `all-formats`, and
 never enabled by default.

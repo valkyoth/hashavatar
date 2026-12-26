@@ -174,5 +174,5 @@ impl fmt::Display for AvatarError {
 
 impl core::error::Error for AvatarError {}
 
-/// Transitional alias retained while the Cat vertical-slice API remains public.
+/// Error alias for the dedicated Cat request API.
 pub type CatError = AvatarError;

@@ -2,15 +2,10 @@
 
 ## Supported Versions
 
-| Version | Support |
-| --- | --- |
-| `2.0.0-alpha.x` | Active development on `main`; reviewed fixes move forward with the alpha line. |
-| `1.3.x` | Supported on `release/1.3` for serious security and correctness fixes. |
-| `<1.3` | Unsupported; upgrade to the latest `1.3.x` release. |
-
-Relevant fixes discovered during 2.0 development are assessed for backport to
-`release/1.3`. New features and intentional rendering changes are not
-backported.
+Hashavatar 2.0.0 targets all six packages on `main`. Serious security and
+correctness fixes are assessed for backport to the
+[previous maintenance line](https://github.com/valkyoth/hashavatar/tree/release/1.3).
+Older releases are unsupported. New features and visual changes are not backported.
 
 ## Reporting a Vulnerability
 

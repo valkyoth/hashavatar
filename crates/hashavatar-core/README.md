@@ -24,18 +24,17 @@
 # hashavatar-core
 
 `hashavatar-core` contains the canonical safe-Rust renderer used by the
-Hashavatar 2.0 work. Alpha.5 finalizes the portable prepared-request boundary:
+Hashavatar facade. It provides
 owned redacted identities, public typed asset keys, resource budgets, reusable
 RGBA storage, bounded layered styles, and all 31 existing families. Every
 family and layer compiles to validated fixed-point primitives shared by exact
 CPU compositing and SVG documents/fragments.
 
-Most applications should use the `hashavatar` facade. This companion crate is
-not published during the 2.0 alpha, beta, or release-candidate cycle.
+Most applications should use the `hashavatar` facade.
 
 ```toml
 [dependencies]
-hashavatar-core = { path = "../hashavatar/crates/hashavatar-core" }
+hashavatar-core = "2.0.0"
 ```
 
 ## Example
@@ -46,27 +45,29 @@ use hashavatar_core::{
     AvatarKind, AvatarPalette, AvatarRequest, AvatarShape, AvatarStyle,
 };
 
-let style = AvatarStyle::new(
-    AvatarKind::Dragon,
-    AvatarBackground::Starry,
-    AvatarShape::Octagon,
-)
-.with_palette(AvatarPalette::DeepSeaBlue)
-.with_expression(AvatarExpression::Happy)
-.with_accessory(AvatarAccessory::Halo)?;
-let identity = AvatarIdentity::new(b"user-123")?;
-let prepared = AvatarRequest::builder(identity)
-    .size(256, 256)
-    .style(style)
-    .prepare()?;
-let image = prepared.render_rgba()?;
-let svg = prepared.render_svg()?;
+fn main() -> Result<(), hashavatar_core::AvatarError> {
+    let style = AvatarStyle::new(
+        AvatarKind::Dragon,
+        AvatarBackground::Starry,
+        AvatarShape::Octagon,
+    )
+    .with_palette(AvatarPalette::DeepSeaBlue)
+    .with_expression(AvatarExpression::Happy)
+    .with_accessory(AvatarAccessory::Halo)?;
+    let identity = AvatarIdentity::new(b"user-123")?;
+    let prepared = AvatarRequest::builder(identity)
+        .size(256, 256)
+        .style(style)
+        .prepare()?;
+    let image = prepared.render_rgba()?;
+    let svg = prepared.render_svg()?;
 
-assert_eq!(image.dimensions(), (256, 256));
-assert_eq!(image.pixels().len(), 256 * 256 * 4);
-assert!(svg.starts_with("<svg "));
-assert_eq!(prepared.style(), style);
-# Ok::<(), hashavatar_core::AvatarError>(())
+    assert_eq!(image.dimensions(), (256, 256));
+    assert_eq!(image.pixels().len(), 256 * 256 * 4);
+    assert!(svg.starts_with("<svg "));
+    assert_eq!(prepared.style(), style);
+    Ok(())
+}
 ```
 
 ## Current Boundary
@@ -102,7 +103,6 @@ Codecs and `std::io::Write` live only in `hashavatar-formats`; this crate has no
 reusable buffers. Disable defaults for surfaces and streamed SVG; enable
 `heapless` for explicit scene storage or use the
 [workspace adapter](https://github.com/valkyoth/hashavatar/tree/main/crates/hashavatar-heapless).
-APIs are provisional; artwork is frozen through 2.0.0.
 
 See the workspace [security controls](https://github.com/valkyoth/hashavatar/blob/main/docs/SECURITY_CONTROLS.md),
 [current status](https://github.com/valkyoth/hashavatar/blob/main/docs/CURRENT_STATUS.md),

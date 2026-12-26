@@ -27,11 +27,11 @@
 portable `hashavatar-core` renderer. Most applications should enable formats
 through the `hashavatar` facade.
 
-The package is source-only during the 2.0 prerelease cycle:
+Use the facade for most applications, or depend on the encoder directly:
 
 ```toml
 [dependencies]
-hashavatar-formats = { path = "../hashavatar/crates/hashavatar-formats" }
+hashavatar-formats = "2.0.0"
 ```
 
 ## Example
@@ -43,37 +43,39 @@ use hashavatar_core::{
 };
 use hashavatar_formats::{AvatarOutputFormat, encode};
 
-let identity = AvatarIdentity::new(b"user-123")?;
-let style = AvatarStyle::new(
-    AvatarKind::Robot,
-    AvatarBackground::Ocean,
-    AvatarShape::Circle,
-);
-let prepared = AvatarRequest::builder(identity)
-    .size(256, 256)
-    .style(style)
-    .prepare()?;
-let encoded = encode(&prepared, AvatarOutputFormat::WebP)?;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let identity = AvatarIdentity::new(b"user-123")?;
+    let style = AvatarStyle::new(
+        AvatarKind::Robot,
+        AvatarBackground::Ocean,
+        AvatarShape::Circle,
+    );
+    let prepared = AvatarRequest::builder(identity)
+        .size(256, 256)
+        .style(style)
+        .prepare()?;
+    let encoded = encode(&prepared, AvatarOutputFormat::WebP)?;
 
-assert_eq!(encoded.metadata().media_type(), "image/webp");
-assert!(!encoded.bytes().is_empty());
-# Ok::<(), Box<dyn std::error::Error>>(())
+    assert_eq!(encoded.metadata().media_type(), "image/webp");
+    assert!(!encoded.bytes().is_empty());
+    Ok(())
+}
 ```
 
 The default feature enables lossless WebP. `png`, `jpeg`, `gif`, and `avif` are
 explicit features; `all-formats` enables all five. JPEG deterministically
-flattens alpha over white. GIF performs palette quantization. Codec-owned
+composites transparent pixels over white. GIF performs palette quantization. Codec-owned
 temporary buffers cannot be sanitized or completely bounded by this crate.
 
 ## Features
 
 | Feature | Default | Encoding contract |
 | --- | --- | --- |
-| `webp` | Yes | Lossless straight-alpha RGBA WebP |
+| `webp` | Yes | Lossless RGBA WebP |
 | `png` | No | Lossless RGBA, best compression and adaptive filtering |
-| `jpeg` | No | Quality 92 after integer alpha flattening over white |
+| `jpeg` | No | Quality 92 after integer compositing over white |
 | `gif` | No | One speed-1 quantized palette frame |
-| `avif` | No | Lossless 8-bit AV1, identity matrix with full alpha, one thread |
+| `avif` | No | Lossless 8-bit AV1, identity matrix with full transparency support, one thread |
 | `all-formats` | No | Enables all established codecs |
 
 Format enum variants remain available in every build. Selecting a disabled
@@ -90,16 +92,18 @@ and codec working memory in addition to the canonical raster.
 use hashavatar_core::{AvatarBackground, AvatarKind, AvatarRequest, AvatarShape, AvatarStyle};
 use hashavatar_formats::{AvatarOutputFormat, FormatResourceBudget, encode};
 
-let style = AvatarStyle::new(AvatarKind::Robot, AvatarBackground::Transparent, AvatarShape::Circle);
-let prepared = AvatarRequest::new(128, 128, 7, b"example", style)?.prepare()?;
-let format = AvatarOutputFormat::Avif;
-if format.is_enabled() {
-    let budget = FormatResourceBudget::for_avatar(&prepared, format);
-    assert!(budget.buffers_encoded_file());
-    let file = encode(&prepared, format)?;
-    assert_eq!(file.metadata().media_type(), "image/avif");
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let style = AvatarStyle::new(AvatarKind::Robot, AvatarBackground::Transparent, AvatarShape::Circle);
+    let prepared = AvatarRequest::new(128, 128, 7, b"example", style)?.prepare()?;
+    let format = AvatarOutputFormat::Avif;
+    if format.is_enabled() {
+        let budget = FormatResourceBudget::for_avatar(&prepared, format);
+        assert!(budget.buffers_encoded_file());
+        let file = encode(&prepared, format)?;
+        assert_eq!(file.metadata().media_type(), "image/avif");
+    }
+    Ok(())
 }
-# Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
 ## Writer And Key Boundary

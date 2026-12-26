@@ -12,7 +12,7 @@ use crate::{
     layout::resolve_style, raster::render_scene_into, scene::Scene, svg::write_scene_svg,
 };
 
-/// Owned validated inputs for one canonical alpha.5 avatar.
+/// Owned validated inputs for one canonical avatar.
 #[must_use = "prepare and render the validated avatar request"]
 pub struct AvatarRequest {
     pub(crate) width: u32,
@@ -256,7 +256,7 @@ impl AvatarTraitVector {
     }
 }
 
-/// Prepared alpha.5 scene shared by CPU, SVG, and format executors.
+/// Prepared scene shared by CPU, SVG, and format executors.
 #[must_use = "render or inspect the prepared avatar scene"]
 pub struct PreparedAvatar {
     scene: Scene,

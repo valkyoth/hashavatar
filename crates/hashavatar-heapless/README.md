@@ -26,24 +26,26 @@
 Use this optional `no_std` companion for embedded and WebAssembly consumers
 that supply their own storage. It uses the same fixed-point scene compiler
 and renderer as the facade, without codecs or a fallback allocation.
-The 2.0 prerelease is available from a local checkout only.
+For owned images and in-memory encoding, use the `hashavatar` facade.
 
 ## Render Into A Buffer
 
 ```toml
 [dependencies]
-hashavatar-heapless = { path = "../hashavatar/crates/hashavatar-heapless" }
+hashavatar-heapless = "2.0.0"
 ```
 
 ```rust
 use hashavatar_heapless::{AvatarRequest, AvatarStyle, Workspace};
 
-let request = AvatarRequest::new(64, 64, 7, b"example", AvatarStyle::default())?;
-let mut workspace = Workspace::new();
-let mut pixels = [0; 64 * 64 * 4];
-let rgba = workspace.render(&request, &mut pixels)?;
-assert_eq!(rgba.len(), 16_384);
-# Ok::<(), hashavatar_heapless::AvatarError>(())
+fn main() -> Result<(), hashavatar_heapless::AvatarError> {
+    let request = AvatarRequest::new(64, 64, 7, b"example", AvatarStyle::default())?;
+    let mut workspace = Workspace::new();
+    let mut pixels = [0; 64 * 64 * 4];
+    let rgba = workspace.render(&request, &mut pixels)?;
+    assert_eq!(rgba.len(), 16_384);
+    Ok(())
+}
 ```
 
 Reuse `workspace` for subsequent requests. The returned bytes borrow only
@@ -61,15 +63,17 @@ initialized slots separately; no mutable graphics commands are exposed.
 use hashavatar_heapless::{AvatarRequest, AvatarStyle, CommandSlot, PathSlot,
     RasterScratch, MAX_COMMANDS, MAX_PATHS};
 
-let request = AvatarRequest::new(64, 64, 7, b"example", AvatarStyle::default())?;
-let need = request.storage_requirements()?;
-let mut commands = [CommandSlot::EMPTY; MAX_COMMANDS];
-let mut paths = [PathSlot::EMPTY; MAX_PATHS];
-let mut scratch = RasterScratch::new();
-let scene = request.prepare_in(&mut commands, &mut paths, &mut scratch)?;
-assert_eq!(scene.scene_report().command_count(), need.commands);
-assert_eq!(scene.scene_report().path_count(), need.paths);
-# Ok::<(), hashavatar_heapless::AvatarError>(())
+fn main() -> Result<(), hashavatar_heapless::AvatarError> {
+    let request = AvatarRequest::new(64, 64, 7, b"example", AvatarStyle::default())?;
+    let need = request.storage_requirements()?;
+    let mut commands = [CommandSlot::EMPTY; MAX_COMMANDS];
+    let mut paths = [PathSlot::EMPTY; MAX_PATHS];
+    let mut scratch = RasterScratch::new();
+    let scene = request.prepare_in(&mut commands, &mut paths, &mut scratch)?;
+    assert_eq!(scene.scene_report().command_count(), need.commands);
+    assert_eq!(scene.scene_report().path_count(), need.paths);
+    Ok(())
+}
 ```
 
 Short storage returns `SceneCapacityExceeded` with both required counts.

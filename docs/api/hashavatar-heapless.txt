@@ -1,0 +1,49 @@
+{}
+
+pub mod hashavatar_heapless
+pub use hashavatar_heapless::AccessoryStack
+pub use hashavatar_heapless::AvatarAccessory
+pub use hashavatar_heapless::AvatarAssetKey
+pub use hashavatar_heapless::AvatarBackground
+pub use hashavatar_heapless::AvatarError
+pub use hashavatar_heapless::AvatarExpression
+pub use hashavatar_heapless::AvatarIdentity
+pub use hashavatar_heapless::AvatarKind
+pub use hashavatar_heapless::AvatarPalette
+pub use hashavatar_heapless::AvatarRequest
+pub use hashavatar_heapless::AvatarRequestBuilder
+pub use hashavatar_heapless::AvatarShape
+pub use hashavatar_heapless::AvatarStyle
+pub use hashavatar_heapless::CommandSlot
+pub use hashavatar_heapless::IdentityCacheKey
+pub use hashavatar_heapless::LayoutReport
+pub use hashavatar_heapless::MAX_ACCESSORY_LAYERS
+pub use hashavatar_heapless::MAX_COMMANDS
+pub use hashavatar_heapless::MAX_DIMENSION
+pub use hashavatar_heapless::MAX_IDENTITY_BYTES
+pub use hashavatar_heapless::MAX_NAMESPACE_COMPONENT_BYTES
+pub use hashavatar_heapless::MAX_PATHS
+pub use hashavatar_heapless::MAX_SVG_OUTPUT_BYTES
+pub use hashavatar_heapless::MIN_DIMENSION
+pub use hashavatar_heapless::PathSlot
+pub use hashavatar_heapless::PixelDigest
+pub use hashavatar_heapless::RGBA8_BYTES_PER_PIXEL
+pub use hashavatar_heapless::RasterScratch
+pub use hashavatar_heapless::Requirements
+pub use hashavatar_heapless::ResolvedStyle
+pub use hashavatar_heapless::RgbaSurfaceMut
+pub use hashavatar_heapless::SceneReport
+pub use hashavatar_heapless::StoredAvatar
+pub use hashavatar_heapless::StyleResolutionPolicy
+pub use hashavatar_heapless::SvgOptions
+pub struct hashavatar_heapless::Storage<const COMMANDS: usize, const PATHS: usize>
+impl<const C: usize, const P: usize> hashavatar_heapless::Storage<C, P>
+pub const hashavatar_heapless::Storage<C, P>::BYTES: usize
+pub const fn hashavatar_heapless::Storage<C, P>::new() -> Self
+pub fn hashavatar_heapless::Storage<C, P>::prepare(&mut self, &hashavatar_core::avatar::AvatarRequest) -> core::result::Result<hashavatar_core::heapless::StoredAvatar<'_>, hashavatar_core::error::AvatarError>
+pub fn hashavatar_heapless::Storage<C, P>::render<'p>(&mut self, &hashavatar_core::avatar::AvatarRequest, &'p mut [u8]) -> core::result::Result<&'p [u8], hashavatar_core::error::AvatarError>
+pub fn hashavatar_heapless::Storage<C, P>::render_into(&mut self, &hashavatar_core::avatar::AvatarRequest, &mut hashavatar_core::raster::RgbaSurfaceMut<'_>) -> core::result::Result<(), hashavatar_core::error::AvatarError>
+impl<const C: usize, const P: usize> core::default::Default for hashavatar_heapless::Storage<C, P>
+pub fn hashavatar_heapless::Storage<C, P>::default() -> Self
+pub const fn hashavatar_heapless::family_capacity(hashavatar_core::catalog::AvatarKind) -> (usize, usize)
+pub type hashavatar_heapless::Workspace = hashavatar_heapless::Storage<MAX_COMMANDS, MAX_PATHS>

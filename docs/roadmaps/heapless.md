@@ -1,6 +1,6 @@
 # Heapless Storage Roadmap
 
-Status: implemented in `v2.0.0-alpha.6` for milestone testing. See the
+Status: implemented for Hashavatar 2.0.0. See the
 [caller storage contract](../HEAPLESS_CONTRACT.md) for sizing and verification.
 
 Hashavatar 2.0 targets both `no_std + alloc` and a no-allocator caller-storage

@@ -17,7 +17,7 @@ use crate::{
 const DEFAULT_TENANT: &[u8] = b"public";
 const DEFAULT_STYLE: &[u8] = b"v2-alpha2";
 
-/// Borrowed inputs for one canonical alpha.2 Cat avatar.
+/// Borrowed inputs for one canonical Cat avatar.
 ///
 /// Construction validates public resource bounds. [`Self::prepare`] derives
 /// traits and compiles the request into a validated private scene without
@@ -33,7 +33,7 @@ pub struct CatRequest<'a> {
 }
 
 impl<'a> CatRequest<'a> {
-    /// Creates a request in Hashavatar's public alpha.2 namespace.
+    /// Creates a request in Hashavatar's public namespace.
     pub fn new(
         width: u32,
         height: u32,
@@ -85,7 +85,7 @@ impl<'a> CatRequest<'a> {
     }
 }
 
-/// Stable named trait samples used by the alpha.2 Cat compiler.
+/// Stable named trait samples used by the Cat compiler.
 ///
 /// Each value is independently derived from a domain-separated label. Values
 /// are exposed for reproducibility and diagnostics; the identity digest is not.

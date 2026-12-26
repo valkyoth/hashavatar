@@ -17,8 +17,8 @@ selectors. Enum labels are the exact case-sensitive ASCII names in the schema.
 | Field | Accepted value |
 | --- | --- |
 | `version` | Integer `1` |
-| `catalog` | `hashavatar/catalog/v2-alpha4` |
-| `renderer` | `hashavatar/render/v2-alpha5` (the approved artwork) |
+| `catalog` | Exact value of `hashavatar_core::CATALOG_CONTRACT_ID` |
+| `renderer` | Exact value of `hashavatar_core::RENDER_CONTRACT_ID` (the approved artwork) |
 | `tenant`, `style_version` | Each 0 to 128 decoded UTF-8 bytes; these are identity namespaces, not authorization or wire versions |
 | `identity` | 0 to 1024 decoded UTF-8 bytes; use a public pseudonym |
 | `width`, `height` | Integers from 64 through 2048, not strings or floats |
@@ -92,7 +92,7 @@ V1 has a closed field set. Adding even optional fields, changing meanings,
 accepting a new catalog or renderer ID, or changing bounds requires a new
 wire version and separate fixtures. Do not infer the version from a crate
 release or use arbitrary JSON bytes as an asset key. Use the prepared key.
-The contract is provisional until the 2.0 API freeze.
+The schema snapshot is part of the 2.0 contract.
 
 Run `scripts/check_schema.sh` for the four feature profiles, isolated
 dependency graphs, snapshot and conversion tests, and service example.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Prepare one validated scene for CPU, SVG, caller storage and native GPU output.
+- Introduce typed layers, request documents, cache keys and optional AVIF.
+- Coordinate all six package versions. See the [release notes](release-notes/RELEASE_NOTES_2.0.0.md)
+  for breaking changes and [migration](docs/MIGRATION_2.0.md).
+
 ## 2.0.0-alpha.10
 
 - Add opt-in Metal and Vulkan rendering to `hashavatar-gpu`, with explicit device

@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Hashavatar alpha.10 uses third-party Rust crates for sensitive-memory cleanup,
+Hashavatar 2.0.0 uses third-party Rust crates for sensitive-memory cleanup,
 SHA-512 hashing, established image encoding, optional Serde/JSON request
 conversion, optional Metal and Vulkan rendering, and development-only XML parsing
 and allocation instrumentation (`stats_alloc`).

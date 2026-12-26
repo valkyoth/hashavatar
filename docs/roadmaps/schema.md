@@ -1,6 +1,6 @@
 # Schema Companion Roadmap
 
-Status: implemented for `v2.0.0-alpha.7` testing. See the
+Status: implemented for Hashavatar 2.0.0. See the
 [V1 rendering contract](../SCHEMA_CONTRACT.md).
 
 A versioned JSON request document is a long-term wire-compatibility commitment.
@@ -8,7 +8,7 @@ It belongs in an independently versioned `hashavatar-schema` crate, not in core.
 
 ## Admission Preconditions
 
-- The Rust `AvatarRequest` baseline from `alpha.5` is implemented and covered by
+- The Rust `AvatarRequest` baseline is implemented and covered by
   migration fixtures before the document contract is frozen.
 - `hashavatar-website` and a minimal independent service fixture exercise the
   common wire model.

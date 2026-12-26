@@ -1,13 +1,13 @@
 # Layered Style Contract
 
-Alpha.4 introduced bounded, deterministic visual composition to the canonical scene.
+The style resolver applies bounded, deterministic visual composition to the canonical scene.
 No layered operation bypasses scene validation or has a separate raster/SVG
 implementation.
 
 ## Requested Style
 
 `AvatarStyle::new` creates a strict explicit style with the default palette,
-default expression, and an empty accessory stack. The alpha.5 artwork changes
+default expression, and an empty accessory stack. The 2.0 renderer changes
 pixels even for layer-free styles; see [migration guidance](MIGRATION_2.0.md).
 
 `AccessoryStack` stores at most four accessories without allocation. Exceeding
@@ -24,7 +24,7 @@ growth. Accessories have frozen identifiers and typed slots:
 | Neckwear | bowtie, scarf |
 
 Back, handheld, and foreground slots are reserved semantic identifiers. They
-do not claim admitted built-in accessories in alpha.5.
+have no built-in accessories.
 
 ## Resolution
 

@@ -1,6 +1,6 @@
 [package]
 name = "hashavatar-gpu"
-version = "0.1.0-alpha.10"
+version = "2.0.0-beta.1"
 edition.workspace = true
 rust-version.workspace = true
 description = "GPU preflight and optional Metal and Vulkan rendering for validated Hashavatar scenes"
@@ -17,7 +17,7 @@ metal = ["dep:wgpu", "wgpu/metal", "dep:pollster", "dep:sanitization"]
 vulkan = ["dep:wgpu", "wgpu/vulkan", "dep:pollster", "dep:sanitization"]
 
 [dependencies]
-hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.10", default-features = false, features = ["backend-v1"] }
+hashavatar-core = { path = "../hashavatar-core", version = "2.0.0-beta.1", default-features = false, features = ["backend-v1"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))'.dependencies]
 sanitization = { workspace = true, features = ["alloc"], optional = true }

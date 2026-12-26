@@ -19,8 +19,7 @@ with an arbitrary starting count. They run with core defaults disabled and
 `heapless` enabled.
 
 The proof script prefers the workspace installation in `target/tools` and
-falls back to `cargo kani`. To install the pinned verifier alongside the
-version used by the 1.3 branch, run these commands from the workspace root.
+falls back to `cargo kani`. To install the pinned verifier, run these commands from the workspace root.
 
 ```bash
 cargo install --locked --root target/tools kani-verifier --version 0.69.0
