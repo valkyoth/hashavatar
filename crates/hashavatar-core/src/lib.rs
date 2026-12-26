@@ -76,12 +76,12 @@ pub const MAX_SVG_OUTPUT_BYTES: usize = 64 * 1024;
 pub const PIXEL_CONTRACT_ID: &str = "hashavatar/rgba8-straight-srgb/v1";
 
 /// Canonical CPU/SVG render contract used by alpha.5.
-pub const RENDER_CONTRACT_ID: &str = "hashavatar/render/v2-alpha3";
+pub const RENDER_CONTRACT_ID: &str = "hashavatar/render/v2-alpha5";
 
 /// Source-only catalog contract identifier retained from alpha.4.
 pub const CATALOG_CONTRACT_ID: &str = "hashavatar/catalog/v2-alpha4";
 /// Default public tenant namespace.
 pub const DEFAULT_TENANT: &[u8] = b"public";
-/// Default style namespace retained to preserve layer-free alpha.3 pixels.
+/// Default style namespace retained to preserve alpha.3 identity samples.
 pub const DEFAULT_STYLE_VERSION: &[u8] = b"v2-alpha3";
 pub use self::avatar::{AvatarRequest, AvatarRequestBuilder, AvatarTraitVector, PreparedAvatar};

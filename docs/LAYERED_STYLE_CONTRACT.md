@@ -1,14 +1,14 @@
 # Layered Style Contract
 
-Alpha.4 adds bounded, deterministic visual composition to the canonical scene.
+Alpha.4 introduced bounded, deterministic visual composition to the canonical scene.
 No layered operation bypasses scene validation or has a separate raster/SVG
 implementation.
 
 ## Requested Style
 
 `AvatarStyle::new` creates a strict explicit style with the default palette,
-default expression, and an empty accessory stack. This preserves alpha.3
-layer-free output for the same complete request tuple.
+default expression, and an empty accessory stack. The alpha.5 artwork changes
+pixels even for layer-free styles; see [migration guidance](MIGRATION_2.0.md).
 
 `AccessoryStack` stores at most four accessories without allocation. Exceeding
 `MAX_ACCESSORY_LAYERS` returns `AvatarError::AccessoryCapacity` without partial
@@ -24,7 +24,7 @@ growth. Accessories have frozen identifiers and typed slots:
 | Neckwear | bowtie, scarf |
 
 Back, handheld, and foreground slots are reserved semantic identifiers. They
-do not claim admitted built-in accessories in alpha.4.
+do not claim admitted built-in accessories in alpha.5.
 
 ## Resolution
 
@@ -61,11 +61,24 @@ use the behind-subject band, expressions use the expression band, and other
 accessories use the foreground band. Reordering equivalent input stacks cannot
 change the resolved style, report, scene, raster pixels, or SVG.
 
-Non-default expressions replace the affected default facial feature. Happy,
-grumpy, surprised, and crying replace the default mouth; sleepy, winking, and
-cool replace the default eyes. This prevents two mouths or two eye sets from
-being composited on top of each other. Family anchors are calibrated against
-the canonical integer artwork, not inherited floating-point coordinates.
+All family landmarks are in basis points of a centered square with side
+`min(width, height)`. The subject, eyes, mouth, headwear, earwear, and
+neckwear share this transform. For example, on a 200 x 100 canvas an eye at
+`(3800, 5000)` maps to `(88, 50)`. A circular frame and its background
+also use that square. Other frames and backgrounds span the canvas.
+
+The expression layer draws the eyes once. An eyepatch replaces the viewer's
+left eye and a wink moves to the uncovered eye. `Cool` supplies shades and
+keeps the native mouth. Other non-default expressions replace the native
+mouth as well as adjusting the eyes or brows where appropriate. Headwear
+can replace a built-in hat, crest, or horns. These artwork details are not
+additional requested accessories.
+
+The default palette selects among three family-specific tones for the
+primary or secondary color, such as a coat or frosting. Each palette
+varies its primary, secondary, and accent colors within
+bounded ranges using the corresponding identity samples. The same palette
+name is not a promise of identical RGB values across identities.
 
 ## Capabilities
 
@@ -76,10 +89,9 @@ face layers. Automatic attempts are reported rather than silently skipped.
 
 ## Assurance
 
-Integration tests cover every family against every palette, expression, and
-accessory; strict invalid cases; automatic fallback; permutation invariance;
-maximum-capacity stacks; minimum/default/maximum dimensions; pixel-distinct
-catalog choices; parsed SVG; a complete face-layer aggregate KAT; and fixed-path
-raster review sheets for all supported family/layer pairs. Fuzzing
+See the [catalog matrix](CATALOG_CONTRACT.md#verification) for the automated
+checks. Run `cargo run --example layer_raster_sheet` to generate paired
+PPM/SVG sheets in `target/visual-review/`. The `stacks` sheet includes a
+four-accessory combination for each expression on every face. Fuzzing
 compares forward and reverse stack resolution, and Kani proves fail-closed
 fixed-capacity admission.

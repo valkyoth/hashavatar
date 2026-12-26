@@ -12,7 +12,9 @@ use crate::{
     style::LayerSelection,
 };
 
-/// One family-calibrated point expressed in basis points of output size.
+/// One family-calibrated point in the centered square of the shorter output
+/// side. For a 200 x 100 output the square starts at `(50, 0)`, so the point
+/// `(2500, 5000)` in basis points maps to the output position `(75, 50)`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct AvatarAnchorPoint {
     x_basis_points: u16,

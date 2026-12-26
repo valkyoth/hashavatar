@@ -66,7 +66,7 @@ pub(crate) fn write_scene_svg(
     }
     match options.mode {
         SvgMode::Document => write_text(output, "</svg>"),
-        SvgMode::Fragment => write_text(output, "</g>"),
+        SvgMode::Fragment => write_text(output, "</g></g>"),
     }
 }
 
@@ -95,8 +95,15 @@ fn write_opening(
             )?;
             write_text(output, "</desc>")
         }
-        SvgMode::Fragment => write!(output, "<g id=\"{}-scene\">", options.id_prefix)
-            .map_err(|_| AvatarError::SvgWrite),
+        SvgMode::Fragment => {
+            // A group has no viewport of its own. Pattern strokes can extend
+            // beyond the tile and would otherwise paint adjacent fragments.
+            let prefix = options.id_prefix;
+            write!(output,
+                "<g id=\"{prefix}-scene\"><defs><clipPath id=\"{prefix}-viewport\"><rect width=\"{}\" height=\"{}\"/></clipPath></defs><g clip-path=\"url(#{prefix}-viewport)\">",
+                scene.width(), scene.height(),
+            ).map_err(|_| AvatarError::SvgWrite)
+        }
     }
 }
 

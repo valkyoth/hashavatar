@@ -1,154 +1,57 @@
-use crate::{AvatarError, AvatarKind, geometry::Point, paint::Color, scene::Scene};
+use super::{Brush, Color, Draw, Face, Rig, head, muzzle};
+use crate::AvatarAccessory;
 
-use crate::art::families::common::{FamilyRig, ellipse, eyes, line, triangle};
-
-use super::{base_head, split_smile};
-
-pub(super) fn compile(
-    scene: &mut Scene,
-    kind: AvatarKind,
-    rig: FamilyRig,
-) -> Result<(), AvatarError> {
-    match kind {
-        AvatarKind::Cat => cat(scene, rig),
-        AvatarKind::Dog => dog(scene, rig),
-        _ => Err(AvatarError::InvalidScene),
+pub(super) fn cat(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let pink = Color::rgb(242, 141, 146).mix(rig.accent, 54);
+    let tip = 17 + i32::from(rig.traits.detail_a() % 5);
+    let ear = if rig.has(AvatarAccessory::Horns) {
+        21
+    } else {
+        28
+    };
+    for side in [-1, 1] {
+        let x = |amount| 50 + side * amount;
+        brush.tri((x(ear + 2), 51), (x(ear), tip), (x(4), 35), rig.primary)?;
+        brush.tri((x(ear - 2), 43), (x(ear - 3), tip + 7), (x(10), 36), pink)?;
     }
-}
-
-fn cat(scene: &mut Scene, rig: FamilyRig) -> Result<(), AvatarError> {
-    for x in [36, 64] {
-        triangle(
-            scene,
-            [
-                Point::new(rig.canvas.x(x - 9)?, rig.canvas.y(41)?),
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(9)?),
-                Point::new(rig.canvas.x(x + 9)?, rig.canvas.y(41)?),
-            ],
-            rig.primary,
-        )?;
-        triangle(
-            scene,
-            [
-                Point::new(rig.canvas.x(x - 5)?, rig.canvas.y(37)?),
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(18)?),
-                Point::new(rig.canvas.x(x + 5)?, rig.canvas.y(37)?),
-            ],
-            Color::rgb(219, 143, 151),
-        )?;
-    }
-    base_head(scene, rig, rig.primary)?;
-    for x in [45, 55] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(65)?),
-            rig.canvas.s(8)?,
-            rig.canvas.s(6)?,
-            rig.secondary,
-        )?;
-    }
-    if rig.draws_default_eyes() {
-        for x in [39, 61] {
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(51)?),
-                rig.canvas.s(4)?,
-                rig.canvas.s(5)?,
-                Color::rgb(83, 168, 72),
-            )?;
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(51)?),
-                rig.canvas.s(2)?,
-                rig.canvas.s(4)?,
-                rig.ink,
-            )?;
+    head(brush, rig, rig.primary)?;
+    let stripe = rig.shade();
+    let length = 37 + i32::from(rig.traits.detail_b() % 5);
+    brush.tri((47, 28), (53, 28), (50, length), stripe)?;
+    for side in [-1, 1] {
+        let x = |amount| 50 + side * amount;
+        brush.tri((x(7), 29), (x(13), 30), (x(8), length - 3), stripe)?;
+        brush.oval((x(6), 65), 10, 8, rig.secondary.mix(rig.light, 150))?;
+        for (start, end) in [(60, 57), (64, 67)] {
+            brush.line((x(16), start), (x(35), end), 1, rig.ink)?;
         }
     }
-    triangle(
-        scene,
-        [
-            Point::new(rig.canvas.x(47)?, rig.canvas.y(63)?),
-            Point::new(rig.canvas.x(53)?, rig.canvas.y(63)?),
-            Point::new(rig.canvas.x(50)?, rig.canvas.y(68)?),
-        ],
-        Color::rgb(210, 112, 127),
-    )?;
-    split_smile(scene, rig, 50, 70)?;
-    for (start_x, end_x, y, end_y) in [
-        (43, 20, 64, 60),
-        (43, 20, 71, 75),
-        (57, 80, 64, 60),
-        (57, 80, 71, 75),
-    ] {
-        line(
-            scene,
-            Point::new(rig.canvas.x(start_x)?, rig.canvas.y(y)?),
-            Point::new(rig.canvas.x(end_x)?, rig.canvas.y(end_y)?),
-            rig.canvas.s(1)?,
-            rig.ink,
-        )?;
-    }
-    line(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(37)?),
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(46)?),
-        rig.canvas.s(1)?,
-        rig.ink.with_opacity(120),
-    )
+    muzzle(brush, rig, face, pink.mix(rig.ink, 45))
 }
 
-fn dog(scene: &mut Scene, rig: FamilyRig) -> Result<(), AvatarError> {
-    for x in [28, 72] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(49)?),
-            rig.canvas.s(11)?,
-            rig.canvas.s(23)?,
-            rig.secondary,
-        )?;
+pub(super) fn dog(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let length = 56 + i32::from(rig.traits.detail_b() % 8);
+    let ear = rig.secondary.mix(rig.ink, 94);
+    let root = if rig.has(AvatarAccessory::Horns) {
+        17
+    } else {
+        22
+    };
+    head(brush, rig, rig.primary)?;
+    for side in [-1, 1] {
+        brush.line((50 + side * root, 33), (50 + side * 32, length), 16, ear)?;
+        brush.oval((50 + side * 30, length), 9, 10, ear)?;
     }
-    base_head(scene, rig, rig.primary)?;
-    if rig.traits.detail_a().is_multiple_of(2) {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(39)?, rig.canvas.y(51)?),
-            rig.canvas.s(8)?,
-            rig.canvas.s(10)?,
-            rig.secondary.with_opacity(150),
-        )?;
+    let side = if rig.traits.detail_a() % 2 == 0 {
+        -1
+    } else {
+        1
+    };
+    brush.oval((face.eye_x(side), face.eyes), 10, 11, rig.tint())?;
+    brush.oval((50, 65), 16, 12, rig.light)?;
+    if rig.native_mouth() && !rig.has(AvatarAccessory::Bowtie) && !rig.has(AvatarAccessory::Scarf) {
+        brush.oval((50, 74), 5, 7, Color::rgb(235, 117, 132))?;
+        brush.line((50, 72), (50, 76), 1, Color::rgb(187, 72, 97))?;
     }
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(66)?),
-        rig.canvas.s(14)?,
-        rig.canvas.s(9)?,
-        rig.light,
-    )?;
-    eyes(scene, rig, 50, 11, 3)?;
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(63)?),
-        rig.canvas.s(4)?,
-        rig.canvas.s(3)?,
-        rig.ink,
-    )?;
-    line(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(65)?),
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(69)?),
-        rig.canvas.s(1)?,
-        rig.ink,
-    )?;
-    split_smile(scene, rig, 50, 69)?;
-    if rig.draws_default_mouth() && !rig.traits.detail_b().is_multiple_of(3) {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(50)?, rig.canvas.y(77)?),
-            rig.canvas.s(4)?,
-            rig.canvas.s(6)?,
-            Color::rgb(225, 132, 149),
-        )?;
-    }
-    Ok(())
+    muzzle(brush, rig, face, rig.ink)
 }

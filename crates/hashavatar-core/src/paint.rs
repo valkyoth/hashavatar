@@ -1,4 +1,4 @@
-use crate::{AvatarError, geometry::Point};
+use crate::{AvatarError, fixed::Fixed, geometry::Point};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Color {
@@ -34,6 +34,10 @@ impl Color {
                 .unwrap_or(u8::MAX),
             ..self
         }
+    }
+
+    pub(crate) fn mix(self, other: Self, amount: u8) -> Self {
+        interpolate_color(self, other, i128::from(amount), 255)
     }
 }
 
@@ -93,6 +97,16 @@ impl Paint {
                     denominator,
                 ))
             }
+        }
+    }
+
+    // A vertical gradient has one exact fixed-point sample per pixel row.
+    pub(crate) fn for_row(self, y: Fixed) -> Result<Self, AvatarError> {
+        match self {
+            Self::LinearGradient { start, end, .. } if start.x == end.x => {
+                self.sample(Point::new(start.x, y)).map(Self::Solid)
+            }
+            _ => Ok(self),
         }
     }
 

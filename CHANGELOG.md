@@ -14,7 +14,16 @@
   semantic/build-bound encoded keys, and typed format-owned errors.
 - Added exact WebP/PNG round trips, bounded JPEG/GIF evidence, writer and
   scratch tests, format fuzzing, feature/dependency isolation, and reproducible
-  core archive/package-list checks while preserving canonical alpha.3 pixels.
+  core archive/package-list checks.
+- Reworked all 31 subjects and anchored face layers to the same centered
+  square. Fixed missing expressions, misaligned accessories, clipped artwork,
+  low-contrast palettes, and valid four-item stacks exceeding the path limit.
+- Bounded SVG fragments to their own viewport. Optimized raster row fills,
+  vertical gradients, and frame clipping without changing pixel sampling.
+- Changed the render contract to `hashavatar/render/v2-alpha5`. Regenerate
+  earlier prerelease assets; identity derivation and catalog IDs are unchanged.
+- Added paired raster/SVG sheets, landmark regressions, and opt-in exhaustive
+  style, ordering, and format tests.
 
 ## 2.0.0-alpha.4
 

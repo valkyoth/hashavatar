@@ -2,69 +2,41 @@ mod domestic;
 mod fantasy;
 mod wild;
 
-use crate::{
-    AvatarError, AvatarKind,
-    geometry::{FillRule, Path, Point},
-    paint::Paint,
-    scene::{Command, Scene, Stroke},
-};
+use super::{Brush, Draw, Face, Rig};
+use crate::{AvatarError, AvatarKind, paint::Color};
 
-use super::super::common::{FamilyRig, ellipse};
-
-pub(super) fn compile(
-    scene: &mut Scene,
-    kind: AvatarKind,
-    rig: FamilyRig,
-) -> Result<(), AvatarError> {
-    match kind {
-        AvatarKind::Cat | AvatarKind::Dog => domestic::compile(scene, kind, rig),
-        AvatarKind::Fox | AvatarKind::Panda | AvatarKind::Bear => wild::compile(scene, kind, rig),
-        AvatarKind::Frog | AvatarKind::Dragon => fantasy::compile(scene, kind, rig),
+pub(super) fn compile(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    match rig.style.kind() {
+        AvatarKind::Cat => domestic::cat(brush, rig, face),
+        AvatarKind::Dog => domestic::dog(brush, rig, face),
+        AvatarKind::Fox => wild::fox(brush, rig, face),
+        AvatarKind::Bear => wild::bear(brush, rig, face),
+        AvatarKind::Panda => wild::panda(brush, rig, face),
+        AvatarKind::Frog => fantasy::frog(brush, rig, face),
+        AvatarKind::Dragon => fantasy::dragon(brush, rig, face),
         _ => Err(AvatarError::InvalidScene),
     }
 }
 
-fn base_head(
-    scene: &mut Scene,
-    rig: FamilyRig,
-    color: crate::paint::Color,
-) -> Result<(), AvatarError> {
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(55)?),
-        rig.head_rx()?,
-        rig.head_ry()?,
-        color,
-    )
+fn head(brush: &mut Brush<'_>, rig: Rig, color: Color) -> Draw {
+    let width = 29 + i32::from(rig.traits.proportion_a() % 4);
+    let height = 26 + i32::from(rig.traits.proportion_b() % 3);
+    brush.oval((50, 54), width, height, color)
 }
 
-fn split_smile(
-    scene: &mut Scene,
-    rig: FamilyRig,
-    center_x: i32,
-    y: i32,
-) -> Result<(), AvatarError> {
-    if !rig.draws_default_mouth() {
-        return Ok(());
-    }
-    for direction in [-1, 1] {
-        let end_x = center_x + direction * 8;
-        let control_x = center_x + direction * 4;
-        let mut path = Path::builder(Point::new(rig.canvas.x(center_x)?, rig.canvas.y(y)?))?;
-        path.quad_to(
-            Point::new(rig.canvas.x(control_x)?, rig.canvas.y(y + 5)?),
-            Point::new(rig.canvas.x(end_x)?, rig.canvas.y(y)?),
+fn muzzle(brush: &mut Brush<'_>, rig: Rig, face: Face, nose: Color) -> Draw {
+    let y = face.mouth;
+    let nose_y = if rig.native_mouth() { y - 7 } else { y - 9 };
+    brush.oval((50, nose_y), 5, 3, nose)?;
+    brush.tri((46, nose_y + 1), (54, nose_y + 1), (50, nose_y + 4), nose)?;
+    if rig.native_mouth() {
+        brush.line((50, y - 3), (50, y), 2, rig.ink)?;
+        brush.curves(
+            (43, y),
+            &[((46, y + 5), (50, y)), ((54, y + 5), (57, y))],
+            2,
+            rig.ink,
         )?;
-        let path_index = scene.push_path(path.finish(false)?)?;
-        scene.push(Command::Path {
-            path_index,
-            fill_rule: FillRule::NonZero,
-            fill: None,
-            stroke: Some(Stroke {
-                width: rig.canvas.s(1)?,
-                paint: Paint::solid(rig.ink),
-            }),
-        })?;
     }
     Ok(())
 }

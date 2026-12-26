@@ -39,7 +39,8 @@ impl<'a> SvgOptions<'a> {
         Ok(options)
     }
 
-    /// Creates an embeddable fragment. Accessibility belongs to its host.
+    /// Creates a fragment clipped to this avatar's width and height.
+    /// Use a unique prefix for each fragment. Accessibility belongs to its host.
     pub fn fragment(id_prefix: &'a str) -> Result<Self, AvatarError> {
         let options = Self {
             mode: SvgMode::Fragment,

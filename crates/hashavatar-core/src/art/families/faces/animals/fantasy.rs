@@ -1,132 +1,74 @@
-use crate::{AvatarError, AvatarKind, geometry::Point, scene::Scene};
+use super::{Brush, Color, Draw, Face, Rig, head};
+use crate::AvatarAccessory;
 
-use crate::art::families::common::{FamilyRig, ellipse, eyes, polygon, smile, triangle};
-
-use super::base_head;
-
-pub(super) fn compile(
-    scene: &mut Scene,
-    kind: AvatarKind,
-    rig: FamilyRig,
-) -> Result<(), AvatarError> {
-    match kind {
-        AvatarKind::Frog => frog(scene, rig),
-        AvatarKind::Dragon => dragon(scene, rig),
-        _ => Err(AvatarError::InvalidScene),
+pub(super) fn frog(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let width = 29 + i32::from(rig.traits.proportion_a() % 4);
+    if rig.headwear() {
+        brush.oval((50, 40), 20, 13, rig.primary)?;
     }
-}
-
-fn frog(scene: &mut Scene, rig: FamilyRig) -> Result<(), AvatarError> {
-    for x in [36, 64] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(39)?),
-            rig.canvas.s(10)?,
-            rig.canvas.s(10)?,
-            rig.primary,
+    brush.oval((50, 58), width, 22, rig.primary)?;
+    brush.oval((50, 67), width - 9, 12, rig.tint())?;
+    for side in [-1, 1] {
+        let x = face.eye_x(side);
+        brush.dot((x, face.eyes), 13, rig.primary)?;
+        brush.dot((x, face.eyes), 9, rig.light)?;
+        brush.dot((50 + side * 4, 54), 1, rig.ink)?;
+        brush.oval(
+            (50 + side * 21, 60),
+            5,
+            3,
+            Color::rgb(248, 140, 136).mix(rig.accent, 55),
         )?;
     }
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(58)?),
-        rig.canvas.s(27)?,
-        rig.canvas.s(21)?,
-        rig.primary,
-    )?;
-    eyes(scene, rig, 39, 13, 4)?;
-    for x in [36, 64] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(64)?),
-            rig.canvas.s(4)?,
-            rig.canvas.s(4)?,
-            rig.accent.with_opacity(170),
-        )?;
-    }
-    smile(scene, rig, 63)
-}
-
-fn dragon(scene: &mut Scene, rig: FamilyRig) -> Result<(), AvatarError> {
-    for x in [32, 68] {
-        triangle(
-            scene,
-            [
-                Point::new(rig.canvas.x(x - 8)?, rig.canvas.y(38)?),
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(10)?),
-                Point::new(rig.canvas.x(x + 8)?, rig.canvas.y(38)?),
-            ],
-            rig.light,
-        )?;
-    }
-    for x in [43, 50, 57] {
-        triangle(
-            scene,
-            [
-                Point::new(rig.canvas.x(x - 4)?, rig.canvas.y(35)?),
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(20)?),
-                Point::new(rig.canvas.x(x + 4)?, rig.canvas.y(35)?),
-            ],
-            rig.accent,
-        )?;
-    }
-    for direction in [-1, 1] {
-        let center = 50 + direction * 27;
-        triangle(
-            scene,
-            [
-                Point::new(rig.canvas.x(center)?, rig.canvas.y(48)?),
-                Point::new(rig.canvas.x(center + direction * 13)?, rig.canvas.y(42)?),
-                Point::new(rig.canvas.x(center + direction * 5)?, rig.canvas.y(58)?),
-            ],
-            rig.accent,
-        )?;
-    }
-    base_head(scene, rig, rig.primary)?;
-    if rig.draws_default_eyes() {
-        for x in [39, 61] {
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(49)?),
-                rig.canvas.s(5)?,
-                rig.canvas.s(4)?,
-                rig.light,
-            )?;
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(49)?),
-                rig.canvas.s(2)?,
-                rig.canvas.s(4)?,
-                rig.ink,
-            )?;
-        }
-    }
-    polygon(
-        scene,
-        rig,
-        &[(34, 60), (66, 60), (70, 70), (50, 79), (30, 70)],
-        rig.secondary,
-    )?;
-    for x in [44, 56] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(65)?),
-            rig.canvas.s(2)?,
-            rig.canvas.s(2)?,
+    if rig.native_mouth() {
+        brush.curve(
+            (36, face.mouth),
+            (50, face.mouth + 12),
+            (64, face.mouth),
+            2,
             rig.ink,
         )?;
     }
-    smile(scene, rig, 72)?;
-    if rig.draws_default_mouth() {
-        for x in [42, 58] {
-            triangle(
-                scene,
-                [
-                    Point::new(rig.canvas.x(x - 3)?, rig.canvas.y(72)?),
-                    Point::new(rig.canvas.x(x + 3)?, rig.canvas.y(72)?),
-                    Point::new(rig.canvas.x(x)?, rig.canvas.y(78)?),
-                ],
-                rig.light,
+    Ok(())
+}
+
+pub(super) fn dragon(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let horn = rig.accent.mix(rig.light, 88);
+    let tip = 16 + i32::from(rig.traits.detail_b() % 4);
+    for side in [-1, 1] {
+        let x = |amount| 50 + side * amount;
+        if !rig.has(AvatarAccessory::Horns) {
+            brush.tri((x(8), 34), (x(26), tip), (x(22), 43), horn)?;
+        }
+        brush.tri((x(22), 47), (x(39), 38), (x(28), 60), rig.shade())?;
+        brush.tri((x(22), 51), (x(39), 54), (x(22), 65), rig.shade())?;
+    }
+    if !rig.headwear() && !rig.has(AvatarAccessory::Halo) {
+        for x in [42, 50, 58] {
+            brush.tri(
+                (x - 6, 32),
+                (x, if x == 50 { 18 } else { 23 }),
+                (x + 6, 32),
+                rig.accent,
             )?;
+        }
+    }
+    head(brush, rig, rig.primary)?;
+    brush.oval((50, 66), 21, 14, rig.secondary.mix(rig.light, 35))?;
+    for side in [-1, 1] {
+        brush.oval((50 + side * 6, 61), 2, 3, rig.ink)?;
+    }
+    if rig.native_mouth() {
+        brush.curve(
+            (36, face.mouth),
+            (50, face.mouth + 8),
+            (64, face.mouth),
+            2,
+            rig.ink,
+        )?;
+        for side in [-1, 1] {
+            let x = 50 + side * 10;
+            brush.tri((x - 3, 70), (x + 3, 70), (x, 76), rig.light)?;
         }
     }
     Ok(())

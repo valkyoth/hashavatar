@@ -7,7 +7,7 @@ use hashavatar::{
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    const OUTPUT: &str = "hashavatar-catalog.svg";
+    const OUTPUT: &str = "target/visual-review/catalog.svg";
     const TILE: u32 = 112;
     const COLUMNS: u32 = 6;
     let rows = u32::try_from(AvatarKind::ALL.len())?.div_ceil(COLUMNS);
@@ -40,6 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     sheet.push_str("</svg>");
 
+    fs::create_dir_all("target/visual-review")?;
     fs::write(OUTPUT, sheet)?;
     println!("wrote {OUTPUT}");
     Ok(())

@@ -176,11 +176,20 @@ fn apply_adjustments(
             continue;
         };
         let mut adjustment = accessory_offset_basis_points(kind, accessory);
-        if matches!(accessory, AvatarAccessory::Halo) && has_headwear {
-            adjustment = adjustment.saturating_sub(600);
+        if matches!(accessory, AvatarAccessory::Halo)
+            && let Some(anchors) = anchors_for(kind)
+        {
+            // Leave room for both the headwear and the sloped hexagon edge.
+            let top = i16::try_from(anchors.crown().y_basis_points()).unwrap_or_default();
+            let center = if has_headwear {
+                1_100
+            } else {
+                (top - 1_800).clamp(1_100, 1_600)
+            };
+            adjustment = center - (top - 1_600);
         }
         if matches!(accessory.slot(), crate::AvatarAccessorySlot::Headwear) && has_earwear {
-            adjustment = adjustment.saturating_sub(400);
+            adjustment = adjustment.saturating_sub(100);
         }
         decision.vertical_adjustment_basis_points = adjustment;
         if adjustment != 0 && matches!(decision.disposition, LayoutDisposition::Accepted) {

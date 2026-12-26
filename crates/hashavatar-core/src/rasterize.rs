@@ -1,3 +1,7 @@
+mod scanline;
+
+pub(crate) use scanline::ClipScanline;
+
 use crate::{
     AvatarError,
     fixed::Fixed,
@@ -13,17 +17,21 @@ pub(crate) fn draw_rect(
     paint: Paint,
 ) -> Result<(), AvatarError> {
     let bounds = Bounds::new(rect.left, rect.top, rect.right, rect.bottom, writer)?;
-    visit_bounds(
-        writer,
-        bounds,
-        |sample| {
-            Ok(sample.x >= rect.left
-                && sample.x < rect.right
-                && sample.y >= rect.top
-                && sample.y < rect.bottom)
-        },
-        paint,
-    )
+    for y in bounds.min_y..bounds.max_y {
+        let sample_y = Fixed::pixel_center(y)?;
+        if sample_y < rect.top || sample_y >= rect.bottom {
+            continue;
+        }
+        let row_paint = paint.for_row(sample_y)?;
+        for x in bounds.min_x..bounds.max_x {
+            let sample_x = Fixed::pixel_center(x)?;
+            if sample_x >= rect.left && sample_x < rect.right {
+                let point = Point::new(sample_x, sample_y);
+                writer.paint_pixel(x, y, point, row_paint.sample(point)?)?;
+            }
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn draw_ellipse(
@@ -156,7 +164,7 @@ fn visit_bounds(
         for x in bounds.min_x..bounds.max_x {
             let sample = Point::new(Fixed::pixel_center(x)?, sample_y);
             if contains(sample)? {
-                writer.paint_pixel(x, y, paint.sample(sample)?)?;
+                writer.paint_pixel(x, y, sample, paint.sample(sample)?)?;
             }
         }
     }
@@ -215,7 +223,12 @@ fn point_distance_squared(first: Point, second: Point) -> Result<i128, AvatarErr
         .ok_or(AvatarError::NumericRange)
 }
 
-pub(crate) fn clip_contains(scene: &Scene, clip: Clip, sample: Point) -> Result<bool, AvatarError> {
+pub(crate) fn clip_contains(
+    scene: &Scene,
+    clip: Clip,
+    sample: Point,
+    cache: &mut ClipScanline,
+) -> Result<bool, AvatarError> {
     match clip {
         Clip::Rect(rect) => Ok(sample.x >= rect.left
             && sample.x < rect.right
@@ -229,7 +242,8 @@ pub(crate) fn clip_contains(scene: &Scene, clip: Clip, sample: Point) -> Result<
         Clip::Path {
             path_index,
             fill_rule,
-        } => Ok(path_contains(
+        } => Ok(cache.contains(
+            path_index,
             scene.path(path_index)?.points()?,
             sample,
             fill_rule,

@@ -2,10 +2,10 @@
 
 `CATALOG_CONTRACT_ID` is `hashavatar/catalog/v2-alpha4`.
 
-Alpha.4 retains the Hashavatar 1.3 catalog of 31 families, 13 backgrounds, five
+Alpha.5 retains the Hashavatar 1.3 catalog of 31 families, 13 backgrounds, five
 frame shapes, nine non-empty accessories, six palettes, and eight expressions.
 It changes composition semantics by replacing the single optional accessory
-with a bounded typed stack. It does not add new family artwork.
+with a bounded typed stack. No new family IDs were added.
 
 ## Stable Identifiers
 
@@ -20,7 +20,9 @@ The IDs identify semantic choices, not 1.x pixels. The canonical fixed-point
 renderer therefore requires a new style-version and cache namespace. Alpha.5
 corrected the prerelease port's palettes and recognizable family geometry after
 its first comparison with the deployed 1.3 website; this intentionally changed
-2.0 prerelease pixels without changing semantic IDs.
+2.0 prerelease pixels without changing semantic IDs. The revised render
+contract is `hashavatar/render/v2-alpha5`; it is separate from the catalog
+contract and the identity namespace.
 
 Existing IDs must never be reordered or reused. Adding a future entry appends
 an ID under a new catalog contract and requires mapping, aggregate-KAT,
@@ -45,10 +47,33 @@ geometry and color samples remain separately scoped by family label.
 
 ## Verification
 
-The integration corpus retains the 2,015 family/background/frame matrix and
-adds every family/palette, family/expression, and family/accessory combination,
-strict and automatic resolution cases, permutation invariance, maximum stacks,
-pixel-distinct representative choices, ordered per-family fingerprints, and a
-full layered visual corpus. Every catalog-port milestone must also compare full
-raster and SVG contact sheets with the deployed 1.3 catalog; checksums prove
-stability after review, not visual quality by themselves.
+The normal suite prepares every valid layer set at maximum dimensions with
+a path-clipped frame and a command-heavy background. It also checks eye and
+mouth placement, accessory visibility, palette variation, centering, and
+ordered per-family fingerprints. The longer tests are opt-in:
+
+```bash
+cargo test --release --test catalog_matrix -- --ignored --nocapture
+cargo test --release -p hashavatar-formats --all-features --test formats -- --ignored
+```
+
+- Each of the 20 faces admits 132 unordered compatible stacks including the
+  empty stack. Seven expressions allow all 132; `Cool` permits 48. That is
+  972 expression/stack pairs per face. The 11 objects each allow one pair:
+  the default expression and no accessories.
+- The 19,451 pairs across the catalog, six palettes, 13 backgrounds, and five
+  frames give **7,585,890** explicit styles. For one fixture at 64 x 64 the
+  test executes RGBA8 and parses SVG for each. It checks for duplicate layer
+  pixels and asset keys within each family/palette/background/frame group.
+- There are 7,381 ordered stacks of length zero through four, including
+  duplicates. Across 31 families and eight expressions, **1,830,488**
+  requests exercise both strict errors and deterministic fallback.
+- Separate fixtures test frame clipping, disconnected accessories, replaying
+  automatically selected styles, and padded surfaces at the dimension limits.
+  The format matrix encodes and decodes each of the 2,015 family/background/
+  frame combinations through all four codecs using automatic layers.
+
+These are finite catalog checks, not exhaustive tests of all possible
+identities, seeds, or dimensions. Compare the raster and SVG sheets with
+the 1.3 reference during visual review. Checksums detect subsequent drift,
+not whether a face or expression is recognizable.

@@ -61,6 +61,11 @@ behavior are named contracts; only WebP and PNG decode exactly to canonical
 RGBA. Encoded byte identity across dependency builds is not promised unless an
 application also binds an `EncoderBuildId` or hashes the final bytes.
 
+The alpha.5 catalog review recalibrates the provisional alpha.4 anchors
+and updates both layer-free and layered pixel baselines. The render contract
+is now `hashavatar/render/v2-alpha5`, while catalog IDs, layer ordering,
+the identity namespace and the pixel format retain their prior contracts.
+
 These APIs, key domains, settings, and package boundaries remain prerelease
 evidence and may change before stable 2.0 with explicit migration notes.
 

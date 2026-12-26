@@ -1,218 +1,53 @@
 use crate::{AvatarAccessory, AvatarAnchorPoint, AvatarAnchorSet, AvatarKind};
 
+// The artwork is authored on a 100-unit square. Store each landmark once:
+// the subject, expression and accessories all read this same set.
 const fn anchors(
-    left_eye: (u16, u16),
-    right_eye: (u16, u16),
-    mouth: (u16, u16),
+    spacing: u16,
+    eye_y: u16,
+    mouth_y: u16,
     top: u16,
     neck: u16,
-    face_width: u16,
-    eye_radius: u16,
+    half_width: u16,
+    radius: u16,
 ) -> AvatarAnchorSet {
     AvatarAnchorSet {
-        left_eye: AvatarAnchorPoint::new(left_eye.0, left_eye.1),
-        right_eye: AvatarAnchorPoint::new(right_eye.0, right_eye.1),
-        mouth: AvatarAnchorPoint::new(mouth.0, mouth.1),
-        crown: AvatarAnchorPoint::new(5_000, top),
-        neck: AvatarAnchorPoint::new(5_000, neck),
-        face_width_basis_points: face_width,
-        eye_radius_basis_points: eye_radius,
+        left_eye: AvatarAnchorPoint::new((50 - spacing) * 100, eye_y * 100),
+        right_eye: AvatarAnchorPoint::new((50 + spacing) * 100, eye_y * 100),
+        mouth: AvatarAnchorPoint::new(5_000, mouth_y * 100),
+        crown: AvatarAnchorPoint::new(5_000, top * 100),
+        neck: AvatarAnchorPoint::new(5_000, neck * 100),
+        face_width_basis_points: half_width * 200,
+        eye_radius_basis_points: radius * 100,
     }
 }
 
 pub(crate) const fn anchors_for(kind: AvatarKind) -> Option<AvatarAnchorSet> {
+    use AvatarKind::*;
     Some(match kind {
-        AvatarKind::Cat => anchors(
-            (3_900, 5_100),
-            (6_100, 5_100),
-            (5_000, 7_000),
-            2_800,
-            7_200,
-            5_800,
-            550,
-        ),
-        AvatarKind::Dog => anchors(
-            (3_900, 5_000),
-            (6_100, 5_000),
-            (5_000, 6_900),
-            2_400,
-            7_200,
-            6_200,
-            550,
-        ),
-        AvatarKind::Robot => anchors(
-            (3_900, 4_800),
-            (6_100, 4_800),
-            (5_000, 7_000),
-            2_500,
-            7_200,
-            5_400,
-            600,
-        ),
-        AvatarKind::Fox => anchors(
-            (3_900, 4_900),
-            (6_100, 4_900),
-            (5_000, 6_900),
-            2_500,
-            7_200,
-            6_000,
-            500,
-        ),
-        AvatarKind::Alien => anchors(
-            (4_100, 4_700),
-            (5_900, 4_700),
-            (5_000, 6_500),
-            2_500,
-            7_200,
-            5_800,
-            700,
-        ),
-        AvatarKind::Monster => anchors(
-            (4_000, 5_100),
-            (6_000, 5_100),
-            (5_000, 7_100),
-            2_700,
-            7_400,
-            6_200,
-            450,
-        ),
-        AvatarKind::Ghost => anchors(
-            (4_400, 5_000),
-            (5_600, 5_000),
-            (5_000, 6_500),
-            2_700,
-            7_200,
-            5_400,
-            450,
-        ),
-        AvatarKind::Slime => anchors(
-            (4_000, 4_800),
-            (6_000, 4_800),
-            (5_000, 6_400),
-            3_200,
-            7_300,
-            5_800,
-            550,
-        ),
-        AvatarKind::Bird => anchors(
-            (4_450, 5_100),
-            (5_550, 5_100),
-            (5_000, 6_100),
-            3_100,
-            7_000,
-            5_000,
-            350,
-        ),
-        AvatarKind::Wizard => anchors(
-            (4_550, 5_500),
-            (5_450, 5_500),
-            (5_000, 6_700),
-            3_600,
-            7_300,
-            4_400,
-            400,
-        ),
-        AvatarKind::Skull => anchors(
-            (3_900, 5_000),
-            (6_100, 5_000),
-            (5_000, 6_800),
-            2_400,
-            7_200,
-            5_500,
-            650,
-        ),
-        AvatarKind::Frog => anchors(
-            (3_700, 3_900),
-            (6_300, 3_900),
-            (5_000, 6_200),
-            2_500,
-            7_200,
-            6_400,
-            700,
-        ),
-        AvatarKind::Panda => anchors(
-            (3_900, 5_100),
-            (6_100, 5_100),
-            (5_000, 6_700),
-            2_800,
-            7_200,
-            6_200,
-            400,
-        ),
-        AvatarKind::Octopus => anchors(
-            (4_200, 5_200),
-            (5_800, 5_200),
-            (5_000, 6_300),
-            2_800,
-            7_000,
-            5_800,
-            450,
-        ),
-        AvatarKind::Knight => anchors(
-            (4_000, 4_500),
-            (6_000, 4_500),
-            (5_000, 6_800),
-            2_200,
-            7_200,
-            5_800,
-            500,
-        ),
-        AvatarKind::Bear => anchors(
-            (3_900, 4_800),
-            (6_100, 4_800),
-            (5_000, 6_700),
-            2_500,
-            7_300,
-            6_200,
-            550,
-        ),
-        AvatarKind::Penguin => anchors(
-            (4_000, 4_500),
-            (6_000, 4_500),
-            (5_000, 5_700),
-            2_000,
-            7_400,
-            5_800,
-            450,
-        ),
-        AvatarKind::Dragon => anchors(
-            (3_900, 4_900),
-            (6_100, 4_900),
-            (5_000, 7_200),
-            2_300,
-            7_300,
-            6_200,
-            520,
-        ),
-        AvatarKind::Ninja => anchors(
-            (4_000, 4_800),
-            (6_000, 4_800),
-            (5_000, 6_400),
-            2_400,
-            7_300,
-            5_800,
-            450,
-        ),
-        AvatarKind::Astronaut => anchors(
-            (4_000, 4_700),
-            (6_000, 4_700),
-            (5_000, 6_200),
-            1_900,
-            7_600,
-            6_000,
-            450,
-        ),
-        AvatarKind::Paws
-        | AvatarKind::Planet
-        | AvatarKind::Rocket
-        | AvatarKind::Mushroom
-        | AvatarKind::Cactus
-        | AvatarKind::Cupcake
-        | AvatarKind::Pizza
-        | AvatarKind::Icecream
-        | AvatarKind::Diamond
-        | AvatarKind::CoffeeCup
-        | AvatarKind::Shield => return None,
+        //             eye x/y, mouth, brim, neck, half width, eye radius
+        Cat => anchors(12, 50, 67, 33, 80, 31, 5),
+        Dog => anchors(12, 49, 68, 32, 81, 32, 5),
+        Robot => anchors(12, 48, 67, 31, 79, 29, 5),
+        Fox => anchors(12, 50, 66, 33, 79, 30, 4),
+        Alien => anchors(11, 48, 66, 30, 78, 26, 6),
+        Monster => anchors(11, 49, 67, 33, 80, 29, 5),
+        Ghost => anchors(10, 48, 64, 30, 76, 26, 4),
+        Slime => anchors(11, 53, 68, 36, 80, 29, 4),
+        Bird => anchors(10, 48, 63, 32, 76, 28, 4),
+        Wizard => anchors(10, 51, 65, 36, 80, 25, 4),
+        Skull => anchors(12, 48, 69, 30, 81, 28, 6),
+        Frog => anchors(14, 40, 62, 28, 77, 30, 5),
+        Panda => anchors(12, 50, 67, 33, 80, 30, 4),
+        Octopus => anchors(11, 48, 63, 31, 75, 28, 4),
+        Knight => anchors(11, 48, 67, 31, 80, 29, 4),
+        Bear => anchors(12, 49, 67, 32, 80, 30, 5),
+        Penguin => anchors(10, 46, 61, 30, 73, 26, 4),
+        Dragon => anchors(12, 48, 68, 31, 81, 30, 5),
+        Ninja => anchors(11, 49, 66, 31, 80, 30, 4),
+        Astronaut => anchors(11, 48, 64, 30, 80, 32, 4),
+        Paws | Planet | Rocket | Mushroom | Cactus | Cupcake | Pizza | Icecream | Diamond
+        | CoffeeCup | Shield => return None,
     })
 }
 
@@ -220,35 +55,10 @@ pub(crate) const fn accessory_offset_basis_points(
     kind: AvatarKind,
     accessory: AvatarAccessory,
 ) -> i16 {
-    match accessory {
-        AvatarAccessory::Glasses => match kind {
-            AvatarKind::Ghost => 100,
-            AvatarKind::Wizard | AvatarKind::Knight => 350,
-            _ => 0,
-        },
-        AvatarAccessory::Hat => match kind {
-            AvatarKind::Cat | AvatarKind::Frog => -350,
-            _ => 0,
-        },
-        AvatarAccessory::Crown => match kind {
-            AvatarKind::Cat => -350,
-            AvatarKind::Alien | AvatarKind::Frog => -800,
-            _ => 0,
-        },
-        AvatarAccessory::Bowtie => match kind {
-            AvatarKind::Cat
-            | AvatarKind::Fox
-            | AvatarKind::Slime
-            | AvatarKind::Wizard
-            | AvatarKind::Octopus => 600,
-            _ => 0,
-        },
-        AvatarAccessory::Eyepatch if matches!(kind, AvatarKind::Knight) => 300,
-        AvatarAccessory::Horns if matches!(kind, AvatarKind::Dog | AvatarKind::Robot) => 700,
-        AvatarAccessory::Headphones
-        | AvatarAccessory::Eyepatch
-        | AvatarAccessory::Scarf
-        | AvatarAccessory::Halo
-        | AvatarAccessory::Horns => 0,
+    match (kind, accessory) {
+        (AvatarKind::Frog, AvatarAccessory::Headphones) => 900,
+        (AvatarKind::Penguin | AvatarKind::Knight, AvatarAccessory::Headphones) => 300,
+        (AvatarKind::Frog, AvatarAccessory::Horns) => 100,
+        _ => 0,
     }
 }

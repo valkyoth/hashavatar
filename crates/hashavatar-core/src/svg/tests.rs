@@ -4,6 +4,38 @@ use super::*;
 use crate::CatRequest;
 
 #[test]
+fn square_fragment_contains_overhanging_pattern_strokes() -> Result<(), AvatarError> {
+    use crate::{AvatarBackground, AvatarKind, AvatarRequest, AvatarShape, AvatarStyle};
+
+    let style = AvatarStyle::new(
+        AvatarKind::Dog,
+        AvatarBackground::Striped,
+        AvatarShape::Square,
+    );
+    let avatar = AvatarRequest::new(120, 80, 7, b"stripe-review", style)?.prepare()?;
+    let svg = avatar.render_svg_with(SvgOptions::fragment("tile")?)?;
+    let doc = roxmltree::Document::parse(&svg).map_err(|_| AvatarError::InvalidScene)?;
+    let viewport = doc
+        .descendants()
+        .find(|node| node.has_tag_name("clipPath") && node.attribute("id") == Some("tile-viewport"))
+        .and_then(|node| node.first_element_child())
+        .ok_or(AvatarError::InvalidScene)?;
+    assert!(viewport.has_tag_name("rect"));
+    assert_eq!(viewport.attribute("width"), Some("120"));
+    assert_eq!(viewport.attribute("height"), Some("80"));
+    let mut overhang = false;
+    for line in doc.descendants().filter(|node| node.has_tag_name("line")) {
+        overhang |= line.attribute("x1").is_some_and(|x| x.starts_with('-'));
+        assert!(
+            line.ancestors()
+                .any(|node| node.attribute("clip-path") == Some("url(#tile-viewport)"))
+        );
+    }
+    assert!(overhang);
+    Ok(())
+}
+
+#[test]
 fn document_and_fragment_are_well_formed() -> Result<(), AvatarError> {
     let prepared = CatRequest::new(128, 128, 0, b"svg-fixture")?.prepare()?;
     let document = prepared.render_svg_with(SvgOptions::document(

@@ -42,8 +42,9 @@ named family samples. Compatibility fallback consumes no additional hash state
 and does not introduce mutable RNG state.
 
 The default namespace is tenant `public` and style version `v2-alpha3`.
-Alpha.5 intentionally rebases the prerelease pixel KAT after correcting the
-catalog's first production-versus-candidate visual review. Trait derivation and
-catalog IDs remain stable; canonical pixels do not.
+This is not the render contract. The revised alpha.5 artwork binds
+`hashavatar/render/v2-alpha5` into `AvatarAssetKey` and consequently into
+encoded asset keys. It does not change `IdentityCacheKey`, trait derivation,
+catalog IDs or the pixel format. The pixel KATs reflect the new artwork.
 Applications needing stable application-specific output should always pass an
 explicit tenant and style version.

@@ -113,40 +113,57 @@ fn writer_failure_is_owned_by_the_format_boundary() -> Result<(), Box<dyn std::e
 #[cfg(feature = "webp")]
 #[test]
 fn webp_decodes_to_exact_canonical_pixels() -> Result<(), Box<dyn std::error::Error>> {
-    lossless_round_trip(AvatarOutputFormat::WebP, image::ImageFormat::WebP)
+    lossless_round_trip(
+        &prepared(AvatarBackground::Transparent)?,
+        AvatarOutputFormat::WebP,
+        image::ImageFormat::WebP,
+    )
 }
 
 #[cfg(feature = "png")]
 #[test]
 fn png_decodes_to_exact_canonical_pixels() -> Result<(), Box<dyn std::error::Error>> {
-    lossless_round_trip(AvatarOutputFormat::Png, image::ImageFormat::Png)
+    lossless_round_trip(
+        &prepared(AvatarBackground::Transparent)?,
+        AvatarOutputFormat::Png,
+        image::ImageFormat::Png,
+    )
 }
 
 #[cfg(any(feature = "webp", feature = "png"))]
 fn lossless_round_trip(
+    prepared: &PreparedAvatar,
     format: AvatarOutputFormat,
     image_format: image::ImageFormat,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let prepared = prepared(AvatarBackground::Transparent)?;
     let canonical = prepared.render_rgba()?;
-    let encoded = encode(&prepared, format)?;
+    let encoded = encode(prepared, format)?;
     let decoded = image::load_from_memory_with_format(encoded.bytes(), image_format)?.to_rgba8();
     assert_eq!(decoded.dimensions(), canonical.dimensions());
-    assert_eq!(decoded.as_raw(), canonical.pixels());
+    assert!(
+        decoded.as_raw() == canonical.pixels(),
+        "{format:?} {:?}",
+        prepared.style()
+    );
     Ok(())
 }
 
 #[cfg(feature = "jpeg")]
 #[test]
 fn jpeg_decodes_within_frozen_lossy_evidence_bound() -> Result<(), Box<dyn std::error::Error>> {
-    let prepared = prepared(AvatarBackground::Transparent)?;
+    jpeg_round_trip(&prepared(AvatarBackground::Transparent)?)
+}
+
+#[cfg(feature = "jpeg")]
+fn jpeg_round_trip(prepared: &PreparedAvatar) -> Result<(), Box<dyn std::error::Error>> {
     let canonical = prepared.render_rgba()?;
-    let encoded = encode(&prepared, AvatarOutputFormat::Jpeg)?;
+    let encoded = encode(prepared, AvatarOutputFormat::Jpeg)?;
     let decoded =
         image::load_from_memory_with_format(encoded.bytes(), image::ImageFormat::Jpeg)?.to_rgb8();
     let expected = rgba_over_white(canonical.pixels());
     assert_eq!(decoded.dimensions(), canonical.dimensions());
-    assert!(mean_absolute_error(decoded.as_raw(), &expected) <= 10);
+    let error = mean_absolute_error(decoded.as_raw(), &expected);
+    assert!(error <= 10, "JPEG: {error} for {:?}", prepared.style());
     Ok(())
 }
 
@@ -154,13 +171,58 @@ fn jpeg_decodes_within_frozen_lossy_evidence_bound() -> Result<(), Box<dyn std::
 #[test]
 fn gif_decodes_within_frozen_quantization_evidence_bound() -> Result<(), Box<dyn std::error::Error>>
 {
-    let prepared = prepared(AvatarBackground::Light)?;
+    gif_round_trip(&prepared(AvatarBackground::Light)?)
+}
+
+#[cfg(feature = "gif")]
+fn gif_round_trip(prepared: &PreparedAvatar) -> Result<(), Box<dyn std::error::Error>> {
     let canonical = prepared.render_rgba()?;
-    let encoded = encode(&prepared, AvatarOutputFormat::Gif)?;
+    let encoded = encode(prepared, AvatarOutputFormat::Gif)?;
     let decoded =
         image::load_from_memory_with_format(encoded.bytes(), image::ImageFormat::Gif)?.to_rgba8();
     assert_eq!(decoded.dimensions(), canonical.dimensions());
-    assert!(mean_absolute_error(decoded.as_raw(), canonical.pixels()) <= 12);
+    let error = mean_absolute_error(decoded.as_raw(), canonical.pixels());
+    assert!(error <= 12, "GIF: {error} for {:?}", prepared.style());
+    Ok(())
+}
+
+#[cfg(feature = "all-formats")]
+fn round_trip_all(
+    kind: AvatarKind,
+    background: AvatarBackground,
+    shape: AvatarShape,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let style = AvatarStyle::automatic(kind, background, shape);
+    let seed = u64::from(kind.catalog_id())
+        | (u64::from(background.catalog_id()) << 16)
+        | (u64::from(shape.catalog_id()) << 32);
+    let avatar = AvatarRequest::new(96, 80, seed, b"format-catalog", style)?.prepare()?;
+    lossless_round_trip(&avatar, AvatarOutputFormat::WebP, image::ImageFormat::WebP)?;
+    lossless_round_trip(&avatar, AvatarOutputFormat::Png, image::ImageFormat::Png)?;
+    jpeg_round_trip(&avatar)?;
+    gif_round_trip(&avatar)
+}
+
+#[cfg(feature = "all-formats")]
+#[test]
+fn each_family_round_trips_with_automatic_layers() -> Result<(), Box<dyn std::error::Error>> {
+    for kind in AvatarKind::ALL {
+        round_trip_all(kind, AvatarBackground::Transparent, AvatarShape::Hexagon)?;
+    }
+    Ok(())
+}
+
+#[cfg(feature = "all-formats")]
+#[test]
+#[ignore = "encode and decode all 2,015 family, background and frame combinations"]
+fn all_formats_cover_the_complete_catalog() -> Result<(), Box<dyn std::error::Error>> {
+    for kind in AvatarKind::ALL {
+        for background in AvatarBackground::ALL {
+            for shape in AvatarShape::ALL {
+                round_trip_all(kind, background, shape)?;
+            }
+        }
+    }
     Ok(())
 }
 

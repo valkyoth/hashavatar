@@ -1,7 +1,7 @@
 # Migrating From 1.x To 2.0
 
 Hashavatar 2.0 intentionally changes API and pixels. The final 1.x renderer is
-preserved by `v1.3.0` and `release/1.3`; applications requiring exact 1.x
+preserved by `v1.3.1` and `release/1.3`; applications requiring exact 1.x
 output should pin `hashavatar = "=1.3.1"` until they deliberately migrate.
 
 Alpha.5 ports the complete 1.3 style catalog to typed canonical composition and
@@ -52,6 +52,19 @@ The 1.x default build exposed WebP. Alpha.5 restores that user-facing default
 through the separate formats crate. PNG/JPEG/GIF remain opt-in with the same
 feature names; format and encoded-key types are new and are not 1.x key
 compatible. `image::RgbaImage` is no longer part of Hashavatar's public API.
+
+## Refreshing An Alpha.5 Trial
+
+The revised renderer identifies itself as `hashavatar/render/v2-alpha5`.
+Identity derivation, catalog IDs and the RGBA8 pixel format have not changed,
+but the same request can now produce different artwork. `AvatarAssetKey`
+and both encoded asset keys already bind the render contract. If a cache
+instead uses only the user ID, request URL or package version, invalidate it
+or change its namespace before comparing results. `IdentityCacheKey` alone
+is not a rendered-asset key.
+
+For custom overlays, map `layout_report().anchors()` into the centered square
+whose side is `min(width, height)`, not the full rectangular canvas.
 
 ## Rollout Rules
 

@@ -1,6 +1,7 @@
 use super::util::{Canvas, role_color, themed_color};
 use crate::{
-    AvatarBackground, AvatarError, AvatarPalette, AvatarTraitVector, ResolvedStyle,
+    AvatarBackground, AvatarError, AvatarPalette, AvatarShape, AvatarTraitVector, ResolvedStyle,
+    fixed::Fixed,
     geometry::Point,
     paint::{Color, Paint},
     scene::{Command, Scene, Stroke},
@@ -12,17 +13,30 @@ pub(super) fn compile(
     traits: AvatarTraitVector,
 ) -> Result<(), AvatarError> {
     let canvas = Canvas::new(scene)?;
+    // The circular clip follows the short side. Distribute the entire
+    // pattern within that square, not across the transparent margins.
+    let canvas = if style.shape() == AvatarShape::Circle {
+        canvas.centered_square()?
+    } else {
+        canvas
+    };
     match style.background() {
         AvatarBackground::Transparent => Ok(()),
-        AvatarBackground::Themed if matches!(style.palette(), AvatarPalette::Default) => {
-            push_family_theme(scene, canvas, style, traits)
+        AvatarBackground::Themed => {
+            let roles = style.color_roles();
+            let white = Color::rgb(255, 255, 255);
+            let primary = role_color(roles.primary());
+            let (top, bottom) = if style.palette() == AvatarPalette::Default {
+                let tint = pastel(traits.accent_hue()).mix(primary, 26);
+                (white.mix(tint, 48), tint)
+            } else {
+                (
+                    white.mix(role_color(roles.accent()), 32),
+                    white.mix(primary, 92),
+                )
+            };
+            push_gradient(scene, canvas, top, bottom)
         }
-        AvatarBackground::Themed => push_gradient(
-            scene,
-            canvas,
-            super::util::role_color(style.color_roles().secondary()),
-            super::util::role_color(style.color_roles().primary()),
-        ),
         AvatarBackground::Sunrise => push_gradient(
             scene,
             canvas,
@@ -47,63 +61,22 @@ pub(super) fn compile(
     }
 }
 
-fn push_family_theme(
-    scene: &mut Scene,
-    canvas: Canvas,
-    style: ResolvedStyle,
-    traits: AvatarTraitVector,
-) -> Result<(), AvatarError> {
-    let primary = role_color(style.color_roles().primary());
-    let accent = family_theme_accent(style);
-    push_solid(scene, canvas, mix_with_white(primary, 18))?;
-    let band_y = 17 + i32::from(traits.proportion_b() % 8);
-    let band_height = 8 + i32::from(traits.detail_a() % 8);
-    scene.push(Command::Rect {
-        rect: crate::geometry::Rect::new(
-            crate::fixed::Fixed::ZERO,
-            canvas.y(band_y)?,
-            canvas.width,
-            canvas.y(band_y + band_height)?,
-        ),
-        paint: Paint::solid(mix_with_white(accent, 34)),
-    })?;
-    scene.push(Command::Ellipse {
-        center: Point::new(canvas.x(63)?, canvas.y(39)?),
-        radius_x: canvas.s(9)?,
-        radius_y: canvas.s(9)?,
-        paint: Paint::solid(accent.with_opacity(150)),
-    })
-}
-
-fn family_theme_accent(style: ResolvedStyle) -> Color {
-    let roles = style.color_roles();
-    let color = match style.kind() {
-        crate::AvatarKind::Alien
-        | crate::AvatarKind::Monster
-        | crate::AvatarKind::Cactus
-        | crate::AvatarKind::Frog
-        | crate::AvatarKind::Planet
-        | crate::AvatarKind::Rocket
-        | crate::AvatarKind::Mushroom
-        | crate::AvatarKind::Icecream
-        | crate::AvatarKind::Octopus => roles.secondary(),
-        _ => roles.accent(),
-    };
-    role_color(color)
-}
-
-fn mix_with_white(color: Color, color_percent: u16) -> Color {
-    let mix = |channel: u8| {
-        let value = u32::from(channel) * u32::from(color_percent)
-            + 255 * u32::from(100_u16.saturating_sub(color_percent));
-        u8::try_from(value / 100).unwrap_or(u8::MAX)
-    };
-    Color::rgb(mix(color.red), mix(color.green), mix(color.blue))
+fn pastel(sample: u16) -> Color {
+    match sample >> 13 {
+        0 => Color::rgb(174, 218, 251),
+        1 => Color::rgb(158, 234, 205),
+        2 => Color::rgb(253, 204, 167),
+        3 => Color::rgb(209, 195, 249),
+        4 => Color::rgb(254, 192, 209),
+        5 => Color::rgb(251, 224, 153),
+        6 => Color::rgb(165, 230, 239),
+        _ => Color::rgb(209, 237, 170),
+    }
 }
 
 fn push_solid(scene: &mut Scene, canvas: Canvas, color: Color) -> Result<(), AvatarError> {
     scene.push(Command::Rect {
-        rect: canvas.rect(),
+        rect: canvas.bounds,
         paint: Paint::solid(color),
     })
 }
@@ -115,10 +88,10 @@ fn push_gradient(
     bottom: Color,
 ) -> Result<(), AvatarError> {
     scene.push(Command::Rect {
-        rect: canvas.rect(),
+        rect: canvas.bounds,
         paint: Paint::LinearGradient {
-            start: Point::new(crate::fixed::Fixed::ZERO, crate::fixed::Fixed::ZERO),
-            end: Point::new(crate::fixed::Fixed::ZERO, canvas.height),
+            start: Point::new(canvas.bounds.left, canvas.bounds.top),
+            end: Point::new(canvas.bounds.left, canvas.bounds.bottom),
             start_color: top,
             end_color: bottom,
         },
@@ -132,10 +105,13 @@ fn push_polka(
 ) -> Result<(), AvatarError> {
     push_solid(scene, canvas, Color::rgb(248, 250, 247))?;
     let dot = themed_color(traits.accent_hue(), 80, 210, 5).with_opacity(82);
-    for row in 0_i32..5 {
-        for column in 0_i32..5 {
+    for row in 0_i32..4 {
+        for column in 0_i32..3 {
             scene.push(Command::Ellipse {
-                center: Point::new(canvas.x(column * 20 + 10)?, canvas.y(row * 20 + 10)?),
+                center: Point::new(
+                    canvas.x(column * 32 + 11 + (row % 2) * 14)?,
+                    canvas.y(row * 25 + 12)?,
+                ),
                 radius_x: canvas.s(2)?,
                 radius_y: canvas.s(2)?,
                 paint: Paint::solid(dot),
@@ -155,10 +131,10 @@ fn push_stripes(
         width: canvas.s(6)?,
         paint: Paint::solid(themed_color(traits.accent_hue(), 90, 190, 9).with_opacity(58)),
     };
-    for index in -1_i32..7 {
+    for index in -2_i32..6 {
         scene.push(Command::Line {
-            start: Point::new(canvas.x(index * 20)?, crate::fixed::Fixed::ZERO),
-            end: Point::new(canvas.x(index * 20 + 55)?, canvas.height),
+            start: Point::new(canvas.x(index * 20)?, canvas.bounds.top),
+            end: Point::new(canvas.x(index * 20 + 55)?, canvas.bounds.bottom),
             stroke,
         })?;
     }
@@ -167,15 +143,15 @@ fn push_stripes(
 
 fn push_checkerboard(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarError> {
     push_solid(scene, canvas, Color::rgb(248, 250, 247))?;
-    for row in 0_i32..6 {
-        for column in 0_i32..6 {
-            if (row + column) % 2 == 0 {
+    for row in 0_i32..5 {
+        for column in 0_i32..5 {
+            if (row + column) % 2 == 1 {
                 scene.push(Command::Rect {
                     rect: crate::geometry::Rect::new(
-                        canvas.x(column * 17)?,
-                        canvas.y(row * 17)?,
-                        canvas.x((column + 1) * 17)?,
-                        canvas.y((row + 1) * 17)?,
+                        canvas.x(column * 20)?,
+                        canvas.y(row * 20)?,
+                        canvas.x((column + 1) * 20)?,
+                        canvas.y((row + 1) * 20)?,
                     ),
                     paint: Paint::solid(Color::rgb(226, 232, 226)),
                 })?;
@@ -188,20 +164,20 @@ fn push_checkerboard(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarErro
 fn push_grid(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarError> {
     push_solid(scene, canvas, Color::rgb(248, 250, 247))?;
     let stroke = Stroke {
-        width: canvas.s(1)?,
+        width: canvas.s(1)?.max(Fixed::from_integer(1)?),
         paint: Paint::solid(Color::rgb(214, 222, 216)),
     };
-    for index in 1_i32..6 {
-        let x = canvas.x(index * 17)?;
-        let y = canvas.y(index * 17)?;
+    for index in 1_i32..5 {
+        let x = canvas.x(index * 20)?;
+        let y = canvas.y(index * 20)?;
         scene.push(Command::Line {
-            start: Point::new(x, crate::fixed::Fixed::ZERO),
-            end: Point::new(x, canvas.height),
+            start: Point::new(x, canvas.bounds.top),
+            end: Point::new(x, canvas.bounds.bottom),
             stroke,
         })?;
         scene.push(Command::Line {
-            start: Point::new(crate::fixed::Fixed::ZERO, y),
-            end: Point::new(canvas.width, y),
+            start: Point::new(canvas.bounds.left, y),
+            end: Point::new(canvas.bounds.right, y),
             stroke,
         })?;
     }
@@ -211,16 +187,27 @@ fn push_grid(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarError> {
 fn push_stars(scene: &mut Scene, canvas: Canvas, seed: u16) -> Result<(), AvatarError> {
     push_solid(scene, canvas, Color::rgb(17, 24, 39))?;
     let mut state = u32::from(seed) ^ 0x9e37_79b9;
-    for index in 0_u32..16 {
+    // Jitter half the stars in the margins shared by all frame shapes.
+    // Purely random points can all land behind the subject or outside the clip.
+    let margins = [(9, 33), (25, 18), (68, 17), (84, 51), (63, 78), (15, 68)];
+    let mut sample = || {
         state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-        let x = i32::try_from(5 + state % 91).map_err(|_| AvatarError::NumericRange)?;
-        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-        let y = i32::try_from(5 + state % 91).map_err(|_| AvatarError::NumericRange)?;
-        let radius = if index % 5 == 0 { 2 } else { 1 };
+        i32::try_from(state >> 8).map_err(|_| AvatarError::NumericRange)
+    };
+    for index in 0..12 {
+        let (x, y) = match margins.get(index) {
+            Some(&(left, top)) => (left + sample()? % 7, top + sample()? % 7),
+            None => (5 + sample()? % 91, 5 + sample()? % 91),
+        };
+        let radius = if index % 5 == 0 {
+            canvas.s(2)?
+        } else {
+            canvas.s(1)?.max(Fixed::from_ratio(3, 4)?)
+        };
         scene.push(Command::Ellipse {
             center: Point::new(canvas.x(x)?, canvas.y(y)?),
-            radius_x: canvas.s(radius)?,
-            radius_y: canvas.s(radius)?,
+            radius_x: radius,
+            radius_y: radius,
             paint: Paint::solid(Color::rgba(255, 255, 255, 190)),
         })?;
     }

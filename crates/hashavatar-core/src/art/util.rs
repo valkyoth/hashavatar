@@ -8,8 +8,7 @@ use crate::{
 
 #[derive(Clone, Copy)]
 pub(super) struct Canvas {
-    pub(super) width: Fixed,
-    pub(super) height: Fixed,
+    pub(super) bounds: Rect,
     pub(super) center: Point,
     pub(super) minimum: Fixed,
 }
@@ -23,45 +22,42 @@ impl Canvas {
             i32::try_from(scene.height()).map_err(|_| AvatarError::NumericRange)?,
         )?;
         Ok(Self {
-            width,
-            height,
+            bounds: Rect::new(Fixed::ZERO, Fixed::ZERO, width, height),
             center: Point::new(scale(width, 1, 2)?, scale(height, 1, 2)?),
             minimum: width.min(height),
         })
     }
 
+    pub(super) fn centered_square(self) -> Result<Self, AvatarError> {
+        let half = scale(self.minimum, 1, 2)?;
+        Ok(Self {
+            bounds: Rect::new(
+                self.center.x.checked_sub(half)?,
+                self.center.y.checked_sub(half)?,
+                self.center.x.checked_add(half)?,
+                self.center.y.checked_add(half)?,
+            ),
+            ..self
+        })
+    }
+
     pub(super) fn x(self, percent: i32) -> Result<Fixed, AvatarError> {
-        scale(self.width, percent, 100)
+        let width = self.bounds.right.checked_sub(self.bounds.left)?;
+        self.bounds.left.checked_add(scale(width, percent, 100)?)
     }
 
     pub(super) fn y(self, percent: i32) -> Result<Fixed, AvatarError> {
-        scale(self.height, percent, 100)
+        let height = self.bounds.bottom.checked_sub(self.bounds.top)?;
+        self.bounds.top.checked_add(scale(height, percent, 100)?)
     }
 
     pub(super) fn s(self, percent: i32) -> Result<Fixed, AvatarError> {
         scale(self.minimum, percent, 100)
     }
-
-    pub(super) const fn rect(self) -> Rect {
-        Rect::new(Fixed::ZERO, Fixed::ZERO, self.width, self.height)
-    }
 }
 
 pub(super) fn scale(value: Fixed, numerator: i32, denominator: i32) -> Result<Fixed, AvatarError> {
     value.checked_mul(Fixed::from_ratio(numerator, denominator)?)
-}
-
-pub(super) fn vary(
-    value: Fixed,
-    minimum: i32,
-    maximum: i32,
-    sample: u16,
-) -> Result<Fixed, AvatarError> {
-    Fixed::lerp(
-        scale(value, minimum, 100)?,
-        scale(value, maximum, 100)?,
-        sample,
-    )
 }
 
 pub(crate) fn themed_color(sample: u16, floor: u8, ceiling: u8, phase: u8) -> Color {

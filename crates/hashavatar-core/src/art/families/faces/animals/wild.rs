@@ -1,171 +1,79 @@
-use crate::{AvatarError, AvatarKind, geometry::Point, scene::Scene};
+use super::{Brush, Draw, Face, Rig, head, muzzle};
+use crate::AvatarAccessory;
 
-use crate::art::families::common::{FamilyRig, ellipse, eyes, polygon, triangle};
-
-use super::{base_head, split_smile};
-
-pub(super) fn compile(
-    scene: &mut Scene,
-    kind: AvatarKind,
-    rig: FamilyRig,
-) -> Result<(), AvatarError> {
-    match kind {
-        AvatarKind::Fox => fox(scene, rig),
-        AvatarKind::Panda => panda(scene, rig),
-        AvatarKind::Bear => bear(scene, rig),
-        _ => Err(AvatarError::InvalidScene),
+pub(super) fn fox(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let cream = rig.secondary.mix(rig.light, 178);
+    // At x=20 the sloping hexagon edge crosses y=17.68.
+    let tip = 19 + i32::from(rig.traits.detail_a() % 4);
+    let ear = if rig.has(AvatarAccessory::Horns) {
+        23
+    } else {
+        30
+    };
+    for side in [-1, 1] {
+        let x = |amount| 50 + side * amount;
+        brush.tri((x(ear), tip), (x(3), 34), (x(ear - 2), 49), rig.ink)?;
+        brush.tri(
+            (x(ear - 3), tip + 6),
+            (x(4), 35),
+            (x(ear - 4), 47),
+            rig.primary,
+        )?;
+        brush.tri((x(ear - 6), tip + 11), (x(10), 36), (x(ear - 6), 43), cream)?;
     }
+    let width = 28 + i32::from(rig.traits.proportion_a() % 3);
+    brush.oval((50, 50), width, 22, rig.primary)?;
+    // Swept cheek tufts meet at the tapered chin, clear of the eyes.
+    let point = 32 + i32::from(rig.traits.detail_b() % 5);
+    for side in [-1, 1] {
+        let x = |amount| 50 + side * amount;
+        brush.tri((x(point), 57), (x(24), 39), (x(6), 69), rig.primary)?;
+        brush.tri((x(point), 57), (50, 60), (50, 79), cream)?;
+    }
+    brush.oval((50, 67), 14, 11, cream)?;
+    muzzle(brush, rig, face, rig.ink)
 }
 
-fn fox(scene: &mut Scene, rig: FamilyRig) -> Result<(), AvatarError> {
-    for x in [30, 70] {
-        triangle(
-            scene,
-            [
-                Point::new(rig.canvas.x(x - 11)?, rig.canvas.y(41)?),
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(14)?),
-                Point::new(rig.canvas.x(x + 11)?, rig.canvas.y(41)?),
-            ],
-            rig.primary,
-        )?;
-        triangle(
-            scene,
-            [
-                Point::new(rig.canvas.x(x - 6)?, rig.canvas.y(37)?),
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(22)?),
-                Point::new(rig.canvas.x(x + 6)?, rig.canvas.y(37)?),
-            ],
-            rig.secondary,
+pub(super) fn panda(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let dark = rig.primary.mix(rig.ink, 106);
+    let white = rig.light.mix(rig.secondary, 32);
+    let y = 31 + i32::from(rig.traits.detail_b() % 4);
+    let (spacing, radius) = if rig.has(AvatarAccessory::Horns) {
+        (18, 9)
+    } else {
+        (23, 12)
+    };
+    for side in [-1, 1] {
+        brush.dot((50 + side * spacing, y), radius, dark)?;
+    }
+    head(brush, rig, rig.secondary.mix(rig.ink, 43))?;
+    brush.oval((50, 54), 28, 26, white)?;
+    for side in [-1, 1] {
+        let x = face.eye_x(side);
+        brush.line(
+            (x - side, face.eyes - 2),
+            (x + side * 2, face.eyes + 3),
+            15,
+            dark,
         )?;
     }
-    base_head(scene, rig, rig.primary)?;
-    polygon(
-        scene,
-        rig,
-        &[(30, 54), (47, 60), (43, 69), (31, 63)],
-        rig.light,
-    )?;
-    polygon(
-        scene,
-        rig,
-        &[(70, 54), (53, 60), (57, 69), (69, 63)],
-        rig.light,
-    )?;
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(65)?),
-        rig.canvas.s(13)?,
-        rig.canvas.s(8)?,
-        rig.light,
-    )?;
-    if rig.draws_default_eyes() {
-        for x in [39, 61] {
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(49)?),
-                rig.canvas.s(4)?,
-                rig.canvas.s(3)?,
-                rig.light,
-            )?;
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(49)?),
-                rig.canvas.s(2)?,
-                rig.canvas.s(3)?,
-                rig.ink,
-            )?;
-        }
-    }
-    triangle(
-        scene,
-        [
-            Point::new(rig.canvas.x(47)?, rig.canvas.y(65)?),
-            Point::new(rig.canvas.x(53)?, rig.canvas.y(65)?),
-            Point::new(rig.canvas.x(50)?, rig.canvas.y(69)?),
-        ],
-        rig.ink,
-    )?;
-    split_smile(scene, rig, 50, 69)
+    muzzle(brush, rig, face, rig.ink)
 }
 
-fn panda(scene: &mut Scene, rig: FamilyRig) -> Result<(), AvatarError> {
-    for x in [30, 70] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(34)?),
-            rig.canvas.s(10)?,
-            rig.canvas.s(10)?,
-            rig.primary,
-        )?;
+pub(super) fn bear(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let y = 29 + i32::from(rig.traits.detail_a() % 3);
+    let inner = rig.secondary.mix(rig.accent, 92);
+    let (spacing, radius) = if rig.has(AvatarAccessory::Horns) {
+        (17, 9)
+    } else {
+        (22, 12)
+    };
+    for side in [-1, 1] {
+        let x = 50 + side * spacing;
+        brush.dot((x, y), radius, rig.primary)?;
+        brush.dot((x, y), radius - 4, inner)?;
     }
-    base_head(scene, rig, rig.secondary)?;
-    for x in [39, 61] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(51)?),
-            rig.canvas.s(8)?,
-            rig.canvas.s(10)?,
-            rig.primary,
-        )?;
-        if rig.draws_default_eyes() {
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(51)?),
-                rig.canvas.s(3)?,
-                rig.canvas.s(4)?,
-                rig.light,
-            )?;
-            ellipse(
-                scene,
-                Point::new(rig.canvas.x(x)?, rig.canvas.y(51)?),
-                rig.canvas.s(1)?,
-                rig.canvas.s(2)?,
-                rig.ink,
-            )?;
-        }
-    }
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(65)?),
-        rig.canvas.s(4)?,
-        rig.canvas.s(3)?,
-        rig.ink,
-    )?;
-    split_smile(scene, rig, 50, 67)
-}
-
-fn bear(scene: &mut Scene, rig: FamilyRig) -> Result<(), AvatarError> {
-    for x in [31, 69] {
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(32)?),
-            rig.canvas.s(11)?,
-            rig.canvas.s(11)?,
-            rig.primary,
-        )?;
-        ellipse(
-            scene,
-            Point::new(rig.canvas.x(x)?, rig.canvas.y(32)?),
-            rig.canvas.s(5)?,
-            rig.canvas.s(5)?,
-            rig.accent,
-        )?;
-    }
-    base_head(scene, rig, rig.primary)?;
-    eyes(scene, rig, 48, 11, 3)?;
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(66)?),
-        rig.canvas.s(11)?,
-        rig.canvas.s(8)?,
-        rig.secondary,
-    )?;
-    ellipse(
-        scene,
-        Point::new(rig.canvas.x(50)?, rig.canvas.y(63)?),
-        rig.canvas.s(4)?,
-        rig.canvas.s(3)?,
-        rig.ink,
-    )?;
-    split_smile(scene, rig, 50, 67)
+    head(brush, rig, rig.primary)?;
+    brush.oval((50, 65), 15, 12, rig.secondary.mix(rig.light, 62))?;
+    muzzle(brush, rig, face, rig.ink)
 }

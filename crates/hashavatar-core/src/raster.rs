@@ -4,8 +4,11 @@ use sanitization_crypto_interop::sha2::SanitizedSha512;
 
 use crate::{
     AvatarError, PIXEL_CONTRACT_ID, RGBA8_BYTES_PER_PIXEL,
-    paint::{Color, div_255_round, source_over},
-    rasterize::{clip_contains, draw_ellipse, draw_line, draw_path, draw_rect, draw_triangle},
+    geometry::Point,
+    paint::{Color, Paint, div_255_round, source_over},
+    rasterize::{
+        ClipScanline, clip_contains, draw_ellipse, draw_line, draw_path, draw_rect, draw_triangle,
+    },
     scene::{Clip, Command, MAX_STACK_DEPTH, Scene, validate_dimensions},
 };
 
@@ -186,7 +189,7 @@ pub(crate) fn render_scene(scene: &Scene) -> Result<CanonicalRgbaImage, AvatarEr
         .ok_or(AvatarError::NumericRange)?;
     {
         let mut surface = RgbaSurfaceMut::new(&mut pixels, scene.width(), scene.height(), stride)?;
-        render_scene_into(scene, &mut surface)?;
+        render_validated_into(scene, &mut surface)?;
     }
     Ok(CanonicalRgbaImage {
         width: scene.width(),
@@ -200,6 +203,13 @@ pub(crate) fn render_scene_into(
     surface: &mut RgbaSurfaceMut<'_>,
 ) -> Result<(), AvatarError> {
     let _ = scene.validate()?;
+    render_validated_into(scene, surface)
+}
+
+fn render_validated_into(
+    scene: &Scene,
+    surface: &mut RgbaSurfaceMut<'_>,
+) -> Result<(), AvatarError> {
     if surface.dimensions() != (scene.width(), scene.height()) {
         return Err(AvatarError::InvalidSurface);
     }
@@ -242,6 +252,7 @@ pub(crate) struct SurfaceWriter<'scene, 'surface, 'pixels> {
     scene: &'scene Scene,
     surface: &'surface mut RgbaSurfaceMut<'pixels>,
     clips: [Option<Clip>; MAX_STACK_DEPTH],
+    scanline: ClipScanline,
     clip_depth: usize,
     opacities: [u8; MAX_STACK_DEPTH],
     opacity_depth: usize,
@@ -254,6 +265,7 @@ impl<'scene, 'surface, 'pixels> SurfaceWriter<'scene, 'surface, 'pixels> {
             scene,
             surface,
             clips: [None; MAX_STACK_DEPTH],
+            scanline: ClipScanline::default(),
             clip_depth: 0,
             opacities: [u8::MAX; MAX_STACK_DEPTH],
             opacity_depth: 0,
@@ -269,33 +281,49 @@ impl<'scene, 'surface, 'pixels> SurfaceWriter<'scene, 'surface, 'pixels> {
         self.surface.height
     }
 
-    fn fill_background(&mut self, paint: crate::paint::Paint) -> Result<(), AvatarError> {
-        for y in 0..self.height() {
-            for x in 0..self.width() {
-                let sample = crate::geometry::Point::new(
-                    crate::fixed::Fixed::pixel_center(x)?,
-                    crate::fixed::Fixed::pixel_center(y)?,
-                );
-                let color = paint.sample(sample)?;
-                self.surface
-                    .pixel_mut(x, y)?
-                    .copy_from_slice(&color.channels());
+    fn fill_background(&mut self, paint: Paint) -> Result<(), AvatarError> {
+        let visible = self.surface.visible_row_bytes;
+        let rows = self.surface.pixels.chunks_mut(self.surface.stride);
+        for (y, row) in (0..self.surface.height).zip(rows) {
+            // The last row need not include padding. Never touch the caller's
+            // stride padding or any bytes after the last visible pixel.
+            let pixels = row
+                .get_mut(..visible)
+                .ok_or(AvatarError::InvalidSurface)?
+                .as_chunks_mut::<4>()
+                .0;
+            let sample_y = crate::fixed::Fixed::pixel_center(y)?;
+            match paint.for_row(sample_y)? {
+                Paint::Solid(color) => pixels.fill(color.channels()),
+                gradient => {
+                    for (x, pixel) in (0..self.surface.width).zip(pixels) {
+                        let sample = Point::new(crate::fixed::Fixed::pixel_center(x)?, sample_y);
+                        *pixel = gradient.sample(sample)?.channels();
+                    }
+                }
             }
         }
         Ok(())
     }
 
-    pub(crate) fn paint_pixel(&mut self, x: u32, y: u32, source: Color) -> Result<(), AvatarError> {
-        let sample = crate::geometry::Point::new(
-            crate::fixed::Fixed::pixel_center(x)?,
-            crate::fixed::Fixed::pixel_center(y)?,
-        );
+    pub(crate) fn paint_pixel(
+        &mut self,
+        x: u32,
+        y: u32,
+        sample: Point,
+        source: Color,
+    ) -> Result<(), AvatarError> {
         for clip in self
             .clips
             .get(..self.clip_depth)
             .ok_or(AvatarError::InvalidScene)?
         {
-            if !clip_contains(self.scene, clip.ok_or(AvatarError::InvalidScene)?, sample)? {
+            if !clip_contains(
+                self.scene,
+                clip.ok_or(AvatarError::InvalidScene)?,
+                sample,
+                &mut self.scanline,
+            )? {
                 return Ok(());
             }
         }
@@ -389,19 +417,4 @@ pub(crate) fn digest_rows(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn surfaces_reject_short_stride_and_short_buffers() {
-        let mut pixels = [0_u8; 64 * 64 * 4];
-        assert!(matches!(
-            RgbaSurfaceMut::new(&mut pixels, 64, 64, 255),
-            Err(AvatarError::InvalidSurface)
-        ));
-        assert!(matches!(
-            RgbaSurfaceMut::new(&mut pixels[..100], 64, 64, 256),
-            Err(AvatarError::InvalidSurface)
-        ));
-    }
-}
+mod tests;

@@ -1,235 +1,216 @@
-use super::common::{
-    LayerRig, curved_line, ellipse, line, outline_ellipse, polygon, rect, triangle,
-};
-use crate::{
-    AvatarAccessory, AvatarAnchorSet, AvatarColorRoles, AvatarError, geometry::Point, scene::Scene,
-};
+use super::{Brush, Draw, Face, Rig};
+use crate::{AvatarAccessory, AvatarKind, AvatarPalette, paint::Color};
+
+// Keep small details readable against dark visors, hoods and backgrounds,
+// including when the caller composites a transparent avatar elsewhere.
+fn trim(rig: Rig) -> Color {
+    match rig.style.palette() {
+        AvatarPalette::DeepSeaBlue | AvatarPalette::Crimson => rig.accent.mix(rig.light, 120),
+        _ => rig.accent,
+    }
+}
 
 pub(super) fn compile(
-    scene: &mut Scene,
-    anchors: AvatarAnchorSet,
-    colors: AvatarColorRoles,
-    accessory: AvatarAccessory,
-    adjustment: i16,
-) -> Result<(), AvatarError> {
-    let rig = LayerRig::new(scene, anchors, colors)?;
-    match accessory {
-        AvatarAccessory::Glasses => glasses(scene, rig, adjustment),
-        AvatarAccessory::Hat => hat(scene, rig, adjustment),
-        AvatarAccessory::Headphones => headphones(scene, rig, adjustment),
-        AvatarAccessory::Crown => crown(scene, rig, adjustment),
-        AvatarAccessory::Bowtie => bowtie(scene, rig, adjustment),
-        AvatarAccessory::Eyepatch => eyepatch(scene, rig, adjustment),
-        AvatarAccessory::Scarf => scarf(scene, rig, adjustment),
-        AvatarAccessory::Halo => halo(scene, rig, adjustment),
-        AvatarAccessory::Horns => horns(scene, rig, adjustment),
+    brush: &mut Brush<'_>,
+    rig: Rig,
+    face: Face,
+    item: AvatarAccessory,
+    offset: i32,
+) -> Draw {
+    match item {
+        AvatarAccessory::Glasses => glasses(brush, rig, face),
+        AvatarAccessory::Hat => hat(brush, rig, face, face.brim + offset),
+        AvatarAccessory::Headphones => headphones(brush, rig, face, face.eyes + offset),
+        AvatarAccessory::Crown => crown(brush, rig, face, face.brim + offset),
+        AvatarAccessory::Bowtie => bowtie(brush, rig, face.neck),
+        AvatarAccessory::Eyepatch => eyepatch(brush, rig, face),
+        AvatarAccessory::Scarf => scarf(brush, rig, face),
+        AvatarAccessory::Halo => halo(brush, rig, face.brim - 16 + offset),
+        AvatarAccessory::Horns => horns(brush, rig, face.brim + offset),
     }
 }
 
-fn glasses(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let left = rig.point(rig.anchors.left_eye(), adjustment)?;
-    let right = rig.point(rig.anchors.right_eye(), adjustment)?;
-    let radius = rig
-        .eye_radius()?
-        .checked_mul(crate::fixed::Fixed::from_integer(2)?)?;
-    for center in [left, right] {
-        outline_ellipse(scene, center, radius, radius, rig.size(180)?, rig.ink)?;
-    }
-    line(
-        scene,
-        Point::new(left.x.checked_add(radius)?, left.y),
-        Point::new(right.x.checked_sub(radius)?, right.y),
-        rig.size(180)?,
-        rig.ink,
-    )
-}
-
-fn hat(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let top = rig.point(rig.anchors.crown(), adjustment)?;
-    let brim_width = rig
-        .face_half()?
-        .checked_mul(crate::fixed::Fixed::from_ratio(14, 10)?)?;
-    let brim_half = brim_width.checked_mul(crate::fixed::Fixed::from_ratio(1, 2)?)?;
-    let body_half = brim_width.checked_mul(crate::fixed::Fixed::from_ratio(7, 20)?)?;
-    let height = rig.size(1_800)?;
-    let brim_height = rig.size(500)?;
-    let body_top = top
-        .y
-        .checked_sub(height.checked_mul(crate::fixed::Fixed::from_ratio(1, 2)?)?)?;
-    let body_bottom = body_top.checked_add(height)?;
-    rect(
-        scene,
-        top.x.checked_sub(body_half)?,
-        body_top,
-        top.x.checked_add(body_half)?,
-        body_bottom,
-        rig.accent,
-    )?;
-    rect(
-        scene,
-        top.x.checked_sub(brim_half)?,
-        body_bottom,
-        top.x.checked_add(brim_half)?,
-        body_bottom.checked_add(brim_height)?,
-        rig.ink,
-    )
-}
-
-fn headphones(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let left_eye = rig.point(rig.anchors.left_eye(), adjustment)?;
-    let right_eye = rig.point(rig.anchors.right_eye(), adjustment)?;
-    let crown = rig.point(rig.anchors.crown(), adjustment)?;
-    let half = rig.face_half()?;
-    let eye_y = left_eye
-        .y
-        .checked_add(right_eye.y)?
-        .checked_mul(crate::fixed::Fixed::from_ratio(1, 2)?)?;
-    let left = Point::new(crown.x.checked_sub(half)?, eye_y);
-    let right = Point::new(crown.x.checked_add(half)?, eye_y);
-    let control_y = crown.y.checked_add(crown.y)?.checked_sub(eye_y)?;
-    curved_line(
-        scene,
-        left,
-        Point::new(crown.x, control_y),
-        right,
-        rig.size(180)?,
-        rig.ink,
-    )?;
-    for center in [left, right] {
-        ellipse(scene, center, rig.size(700)?, rig.size(1_000)?, rig.ink)?;
-        ellipse(scene, center, rig.size(480)?, rig.size(780)?, rig.accent)?;
-    }
-    Ok(())
-}
-
-fn crown(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let top = rig.point(rig.anchors.crown(), adjustment)?;
-    let half = rig.face_half()?;
-    let x = |numerator: i32| {
-        half.checked_mul(crate::fixed::Fixed::from_ratio(numerator, 100)?)
-            .and_then(|offset| top.x.checked_add(offset))
+fn glasses(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let radius = face.lens();
+    let y = face.eyes;
+    let rim = match rig.style.kind() {
+        AvatarKind::Robot | AvatarKind::Astronaut => rig.light,
+        AvatarKind::Panda => match rig.style.palette() {
+            AvatarPalette::NeonMint | AvatarPalette::PastelPink | AvatarPalette::Gold => rig.ink,
+            _ => trim(rig),
+        },
+        AvatarKind::Knight => trim(rig),
+        _ => rig.ink,
     };
-    let points = [
-        Point::new(x(-70)?, top.y.checked_add(rig.size(1_200)?)?),
-        Point::new(x(-45)?, top.y),
-        Point::new(x(-16)?, top.y.checked_add(rig.size(1_000)?)?),
-        Point::new(top.x, top.y.checked_sub(rig.size(400)?)?),
-        Point::new(x(16)?, top.y.checked_add(rig.size(1_000)?)?),
-        Point::new(x(45)?, top.y),
-        Point::new(x(70)?, top.y.checked_add(rig.size(1_200)?)?),
-    ];
-    polygon(scene, &points, rig.accent)?;
-    line(scene, points[0], points[6], rig.size(180)?, rig.ink)
-}
-
-fn bowtie(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let neck = rig.point(rig.anchors.neck(), adjustment)?;
-    let width = rig.size(2_000)?;
-    let height = rig.size(1_000)?;
-    triangle(
-        scene,
-        [
-            neck,
-            Point::new(neck.x.checked_sub(width)?, neck.y.checked_sub(height)?),
-            Point::new(neck.x.checked_sub(width)?, neck.y.checked_add(height)?),
-        ],
-        rig.accent,
-    )?;
-    triangle(
-        scene,
-        [
-            neck,
-            Point::new(neck.x.checked_add(width)?, neck.y.checked_sub(height)?),
-            Point::new(neck.x.checked_add(width)?, neck.y.checked_add(height)?),
-        ],
-        rig.accent,
-    )?;
-    ellipse(scene, neck, rig.size(350)?, rig.size(350)?, rig.ink)
-}
-
-fn eyepatch(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let left = rig.point(rig.anchors.left_eye(), adjustment)?;
-    let mouth = rig.point(rig.anchors.mouth(), adjustment)?;
-    let crown = rig.point(rig.anchors.crown(), adjustment / 2)?;
-    let half = rig.face_half()?;
-    line(
-        scene,
-        Point::new(crown.x.checked_sub(half)?, crown.y),
-        Point::new(
-            crown
-                .x
-                .checked_add(half.checked_mul(crate::fixed::Fixed::from_ratio(7, 10)?)?)?,
-            mouth.y.checked_sub(rig.eye_radius()?)?,
-        ),
-        rig.size(140)?,
-        rig.ink,
-    )?;
-    ellipse(
-        scene,
-        left,
-        rig.eye_radius()?
-            .checked_mul(crate::fixed::Fixed::from_integer(2)?)?,
-        rig.eye_radius()?
-            .checked_mul(crate::fixed::Fixed::from_ratio(3, 2)?)?,
-        rig.ink,
-    )
-}
-
-fn scarf(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let neck = rig.point(rig.anchors.neck(), adjustment)?;
-    let half = rig
-        .face_half()?
-        .checked_mul(crate::fixed::Fixed::from_ratio(4, 5)?)?;
-    let height = rig.size(700)?;
-    rect(
-        scene,
-        neck.x.checked_sub(half)?,
-        neck.y,
-        neck.x.checked_add(half)?,
-        neck.y.checked_add(height)?,
-        rig.accent,
-    )?;
-    rect(
-        scene,
-        neck.x,
-        neck.y.checked_add(height)?,
-        neck.x.checked_add(rig.size(700)?)?,
-        neck.y.checked_add(rig.size(2_500)?)?,
-        rig.accent,
-    )
-}
-
-fn halo(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let crown = rig.point(rig.anchors.crown(), adjustment)?;
-    outline_ellipse(
-        scene,
-        Point::new(crown.x, crown.y.checked_sub(rig.size(700)?)?),
-        rig.face_half()?
-            .checked_mul(crate::fixed::Fixed::from_ratio(7, 10)?)?,
-        rig.size(700)?,
-        rig.size(220)?,
-        rig.accent,
-    )
-}
-
-fn horns(scene: &mut Scene, rig: LayerRig, adjustment: i16) -> Result<(), AvatarError> {
-    let crown = rig.point(rig.anchors.crown(), adjustment)?;
-    let half = rig.face_half()?;
-    let y = crown.y.checked_add(rig.size(500)?)?;
-    for direction in [-1_i32, 1] {
-        let offset = |numerator: i32| {
-            half.checked_mul(crate::fixed::Fixed::from_ratio(direction * numerator, 10)?)
-                .and_then(|value| crown.x.checked_add(value))
-        };
-        triangle(
-            scene,
-            [
-                Point::new(offset(6)?, y.checked_add(rig.size(700)?)?),
-                Point::new(offset(10)?, y.checked_sub(rig.size(1_200)?)?),
-                Point::new(offset(3)?, y.checked_add(rig.size(200)?)?),
-            ],
-            rig.accent,
+    for side in [-1, 1] {
+        let x = face.eye_x(side);
+        brush.ring((x, y), radius, radius, 2, rim)?;
+        brush.line(
+            (x + side * radius, y - 1),
+            (50 + side * (face.half - 4), y - 3),
+            2,
+            rim,
         )?;
     }
+    let gap = face.spacing - radius;
+    brush.line((50 - gap, y - 1), (50 + gap, y - 1), 2, rim)
+}
+
+fn hat(brush: &mut Brush<'_>, rig: Rig, face: Face, y: i32) -> Draw {
+    let half = face.half * 3 / 4;
+    let top = (y - 15).max(if rig.has(AvatarAccessory::Halo) {
+        20
+    } else {
+        12
+    });
+    let felt = rig.ink.mix(rig.light, 54);
+    brush.rect((35, top), (65, y), felt)?;
+    brush.oval((50, top), 15, 2, rig.ink.mix(rig.light, 92))?;
+    brush.rect(
+        (35, (y - 7).max(top + 1)),
+        (65, y - 2),
+        trim(rig).mix(rig.light, 45),
+    )?;
+    brush.line((50 - half, y), (50 + half, y), 4, felt)
+}
+
+fn headphones(brush: &mut Brush<'_>, rig: Rig, face: Face, y: i32) -> Draw {
+    // When worn together, the band disappears under the brim, not across it.
+    let brim = rig.has(AvatarAccessory::Hat)
+        || rig.has(AvatarAccessory::Crown)
+        || (rig.style.kind() == AvatarKind::Wizard && !rig.headwear());
+    let band = rig.ink.mix(rig.light, 68);
+    if brim {
+        for side in [-1, 1] {
+            brush.line(
+                (50 + side * face.half, y),
+                (50 + side * (face.half * 3 / 4 - 1), face.brim),
+                3,
+                band,
+            )?;
+        }
+    } else {
+        brush.arch(
+            (50 - face.half, y),
+            (50 + face.half, y),
+            face.brim - 9,
+            3,
+            band,
+        )?;
+    }
+    for side in [-1, 1] {
+        let x = 50 + side * face.half;
+        brush.line((x, y - 5), (x, y + 6), 13, rig.ink)?;
+        brush.line((x + side * 2, y - 5), (x + side * 2, y + 6), 8, trim(rig))?;
+    }
     Ok(())
+}
+
+fn crown(brush: &mut Brush<'_>, rig: Rig, face: Face, y: i32) -> Draw {
+    let gold = Color::rgb(254, 192, 52).mix(rig.accent, 38);
+    let half = face.half * 3 / 4;
+    let peak = (y - 16).max(if rig.has(AvatarAccessory::Halo) {
+        19
+    } else {
+        12
+    });
+    brush.polygon(
+        &[
+            (50 - half + 3, y),
+            (50 - half, peak + 3),
+            (41, y - 6),
+            (50, peak),
+            (59, y - 6),
+            (50 + half, peak + 3),
+            (50 + half - 3, y),
+        ],
+        gold,
+    )?;
+    brush.line(
+        (50 - half + 3, y),
+        (50 + half - 3, y),
+        4,
+        Color::rgb(202, 119, 32),
+    )?;
+    brush.oval((50, y - 5), 2, 3, rig.accent.mix(rig.ink, 55))
+}
+
+fn bowtie(brush: &mut Brush<'_>, rig: Rig, y: i32) -> Draw {
+    let color = trim(rig).mix(Color::rgb(212, 56, 81), 74);
+    for side in [-1, 1] {
+        let x = 50 + side * 15;
+        brush.tri((50 - side * 4, y), (x, y - 7), (x, y + 7), color)?;
+        brush.line(
+            (50 + side * 3, y),
+            (50 + side * 8, y),
+            2,
+            color.mix(rig.ink, 90),
+        )?;
+    }
+    brush.dot((50, y), 4, color.mix(rig.ink, 125))
+}
+
+fn eyepatch(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let x = face.eye_x(-1);
+    let y = face.eyes;
+    let radius = face.lens();
+    // The band comes from the temple and runs above the *other* eye.
+    let rim = if matches!(
+        rig.style.kind(),
+        AvatarKind::Knight | AvatarKind::Robot | AvatarKind::Astronaut
+    ) {
+        rig.light.mix(rig.accent, 105)
+    } else {
+        rig.ink
+    };
+    let far = if rig.style.kind() == AvatarKind::Frog {
+        (face.eye_x(1) + 1, y - 11)
+    } else {
+        (50 + face.half * 3 / 4, y - radius - 5)
+    };
+    brush.line((50 - face.half + 2, y - 3), (x, y), 2, rim)?;
+    brush.line((x, y - 2), far, 2, rim)?;
+    if rim != rig.ink {
+        brush.dot((x, y), radius + 1, rim)?;
+    }
+    brush.dot((x, y), radius, rig.ink)?;
+    brush.line(
+        (x - 3, y - 3),
+        (x + 1, y - 4),
+        2,
+        rig.ink.mix(rig.light, 105),
+    )
+}
+
+fn scarf(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let y = face.neck;
+    let half = face.half * 3 / 5;
+    let color = trim(rig).mix(Color::rgb(228, 64, 69), 128);
+    let dark = color.mix(rig.ink, 95);
+    let end = (y + 14).min(89);
+    brush.polygon(&[(53, y), (63, y), (65, end), (55, end + 2)], dark)?;
+    brush.line((56, end - 1), (64, end - 3), 2, color.mix(rig.light, 92))?;
+    brush.line((50 - half, y), (50 + half, y), 9, color)?;
+    brush.line((50 - half, y + 2), (50 + half, y + 2), 2, dark)
+}
+
+fn halo(brush: &mut Brush<'_>, rig: Rig, y: i32) -> Draw {
+    let gold = Color::rgb(252, 175, 27).mix(rig.accent, 42);
+    brush.ring((50, y), 12, 3, 2, gold)
+}
+
+fn horns(brush: &mut Brush<'_>, rig: Rig, y: i32) -> Draw {
+    let horn = rig.accent.mix(Color::rgb(233, 61, 43), 195);
+    let tip = (y - 14).max(20);
+    // Both horns share a silhouette. The join is hidden inside the head.
+    brush.silhouette(
+        (17, tip),
+        &[
+            ((9, y + 13), (50, y + 18)),
+            ((91, y + 13), (83, tip)),
+            ((76, y + 2), (50, y + 3)),
+            ((24, y + 2), (17, tip)),
+        ],
+        horn,
+    )
 }

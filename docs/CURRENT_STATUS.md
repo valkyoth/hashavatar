@@ -39,7 +39,9 @@ portable core, established-format provider, and recommended facade workflow:
 - default lossless WebP plus explicit PNG, JPEG, GIF, and all-format features;
 - typed format metadata, alpha capabilities, semantic encoded keys, and
   caller-bound build keys;
-- an exhaustive 2,015 family/background/frame execution matrix;
+- a [catalog test matrix](CATALOG_CONTRACT.md#verification) covering
+  7,585,890 explicit styles, 1,830,488 ordered layer requests under each
+  policy, and 8,060 format round trips in the extended suite;
 - ordered per-family and aggregate debug/release pixel KATs plus parser-backed
   SVG checks;
 - focused catalog, layout, surface, SVG-writer, and format/writer fuzz targets
@@ -47,12 +49,12 @@ portable core, established-format provider, and recommended facade workflow:
 - source-size enforcement at 500 lines per Rust file;
 - portable core CI for WASM, AArch64 Linux, and 32-bit x86 Linux.
 
-Two alpha.5 downstream reviews exposed visual regressions in the initial
-catalog port. Family palettes, themed composition, defining geometry, face
-anchors, accessory placement, and expression replacement semantics have been
-corrected. The prerelease family and complete layered-corpus pixel baselines
-were intentionally rebased after raster-sheet review. The remediated alpha.5
-candidate requires a fresh exact-commit website comparison and pentest.
+The revised alpha.5 artwork uses `hashavatar/render/v2-alpha5`. Family
+geometry and face layers share a centered short-side coordinate system.
+Rerender cached previews before visual review; see
+[refreshing an alpha.5 trial](MIGRATION_2.0.md#refreshing-an-alpha5-trial).
+The paired CPU and SVG review sheets cover the full family catalog, all
+single layers, and representative dense stacks.
 
 The alpha.5 implementation-stop candidate is ready for exact-commit external pentesting.
 The milestone is not complete until findings are resolved, the permanent

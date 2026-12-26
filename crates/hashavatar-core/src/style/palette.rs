@@ -144,9 +144,9 @@ pub(crate) fn resolve_color_roles(
         ),
     };
     AvatarColorRoles {
-        primary,
-        secondary,
-        accent,
+        primary: varied(primary.channels(), traits.primary_hue(), 12),
+        secondary: varied(secondary.channels(), traits.secondary_hue(), 8),
+        accent: varied(accent.channels(), traits.accent_hue(), 8),
         light: family_light(kind),
         ink: family_ink(kind),
     }
@@ -156,55 +156,190 @@ fn default_family_colors(
     kind: AvatarKind,
     traits: AvatarTraitVector,
 ) -> (AvatarRgb, AvatarRgb, AvatarRgb) {
+    // The top two bits select a characteristic tone. Keep the original
+    // family color for half the identities, with two alternate tones.
+    let tone = |sample: u16, base, first, second| match sample >> 14 {
+        0 => first,
+        3 => second,
+        _ => base,
+    };
+    let primary = |base, a, b| tone(traits.primary_hue(), base, a, b);
+    let secondary = |base, a, b| tone(traits.secondary_hue(), base, a, b);
     let colors = match kind {
-        AvatarKind::Cat => ([202, 121, 50], [241, 218, 187], [219, 143, 151]),
-        AvatarKind::Dog => ([187, 132, 75], [117, 73, 45], [219, 151, 62]),
-        AvatarKind::Robot => ([180, 195, 203], [79, 99, 113], [154, 205, 67]),
-        AvatarKind::Fox => ([225, 111, 42], [248, 234, 205], [119, 67, 37]),
-        AvatarKind::Alien => ([132, 205, 127], [84, 145, 88], [178, 223, 112]),
-        AvatarKind::Monster => ([119, 179, 91], [70, 115, 77], [219, 153, 77]),
-        AvatarKind::Ghost => ([238, 243, 246], [176, 190, 201], [124, 151, 174]),
-        AvatarKind::Slime => ([111, 188, 80], [67, 132, 62], [189, 220, 86]),
-        AvatarKind::Bird => ([92, 157, 193], [56, 111, 153], [232, 158, 54]),
-        AvatarKind::Wizard => ([73, 64, 133], [222, 181, 148], [232, 175, 55]),
-        AvatarKind::Skull => ([226, 222, 205], [177, 171, 151], [116, 108, 91]),
-        AvatarKind::Paws => ([173, 126, 91], [220, 157, 164], [190, 96, 113]),
-        AvatarKind::Planet => ([75, 133, 190], [223, 181, 94], [82, 176, 159]),
-        AvatarKind::Rocket => ([213, 220, 224], [193, 68, 70], [239, 145, 51]),
-        AvatarKind::Mushroom => ([199, 65, 69], [239, 221, 180], [247, 240, 218]),
-        AvatarKind::Cactus => ([66, 145, 82], [43, 107, 65], [220, 94, 153]),
-        AvatarKind::Frog => ([99, 178, 80], [58, 125, 65], [225, 142, 157]),
-        AvatarKind::Panda => ([42, 47, 50], [239, 238, 229], [112, 162, 112]),
-        AvatarKind::Cupcake => ([93, 151, 174], [234, 157, 186], [207, 57, 89]),
-        AvatarKind::Pizza => ([201, 126, 64], [239, 199, 94], [194, 57, 50]),
-        AvatarKind::Icecream => ([235, 151, 178], [205, 161, 98], [120, 190, 173]),
-        AvatarKind::Octopus => ([165, 102, 181], [105, 65, 128], [231, 151, 174]),
-        AvatarKind::Knight => ([161, 172, 181], [103, 116, 127], [183, 59, 67]),
-        AvatarKind::Bear => ([139, 91, 58], [209, 169, 119], [188, 119, 71]),
-        AvatarKind::Penguin => ([37, 47, 56], [238, 241, 235], [231, 151, 55]),
-        AvatarKind::Dragon => ([71, 151, 83], [167, 195, 105], [224, 151, 64]),
-        AvatarKind::Ninja => ([191, 55, 67], [217, 171, 137], [70, 98, 151]),
-        AvatarKind::Astronaut => ([78, 151, 181], [217, 224, 228], [221, 90, 67]),
-        AvatarKind::Diamond => ([63, 175, 201], [139, 224, 232], [46, 115, 164]),
-        AvatarKind::CoffeeCup => ([174, 111, 70], [91, 57, 42], [217, 161, 91]),
-        AvatarKind::Shield => ([119, 143, 166], [184, 198, 208], [83, 171, 61]),
+        AvatarKind::Cat => (
+            primary([202, 121, 50], [139, 152, 169], [225, 174, 94]),
+            [241, 218, 187],
+            [219, 143, 151],
+        ),
+        AvatarKind::Dog => (
+            primary([187, 132, 75], [150, 91, 62], [218, 172, 111]),
+            [117, 73, 45],
+            [219, 151, 62],
+        ),
+        AvatarKind::Robot => (
+            primary([180, 195, 203], [95, 173, 192], [160, 142, 201]),
+            [79, 99, 113],
+            [154, 205, 67],
+        ),
+        AvatarKind::Fox => (
+            primary([225, 111, 42], [195, 76, 45], [230, 148, 43]),
+            [248, 234, 205],
+            [119, 67, 37],
+        ),
+        AvatarKind::Alien => (
+            primary([132, 205, 127], [125, 191, 209], [179, 148, 222]),
+            [84, 145, 88],
+            [178, 223, 112],
+        ),
+        AvatarKind::Monster => (
+            primary([119, 179, 91], [96, 182, 193], [181, 124, 187]),
+            [70, 115, 77],
+            [219, 153, 77],
+        ),
+        AvatarKind::Ghost => (
+            primary([238, 243, 246], [194, 224, 247], [229, 211, 247]),
+            [176, 190, 201],
+            [124, 151, 174],
+        ),
+        AvatarKind::Slime => (
+            primary([111, 188, 80], [62, 199, 164], [189, 202, 79]),
+            [67, 132, 62],
+            [189, 220, 86],
+        ),
+        AvatarKind::Bird => (
+            primary([92, 157, 193], [62, 185, 173], [150, 142, 213]),
+            [56, 111, 153],
+            [232, 158, 54],
+        ),
+        AvatarKind::Wizard => (
+            primary([73, 64, 133], [51, 121, 140], [135, 55, 103]),
+            [222, 181, 148],
+            [232, 175, 55],
+        ),
+        AvatarKind::Skull => (
+            primary([226, 222, 205], [200, 218, 230], [235, 204, 165]),
+            [177, 171, 151],
+            [116, 108, 91],
+        ),
+        AvatarKind::Paws => (
+            primary([173, 126, 91], [90, 98, 118], [193, 145, 98]),
+            [220, 157, 164],
+            [190, 96, 113],
+        ),
+        AvatarKind::Planet => (
+            primary([75, 133, 190], [168, 95, 148], [218, 107, 62]),
+            [223, 181, 94],
+            [82, 176, 159],
+        ),
+        AvatarKind::Rocket => (
+            [213, 220, 224],
+            secondary([193, 68, 70], [74, 135, 180], [68, 149, 137]),
+            [239, 145, 51],
+        ),
+        AvatarKind::Mushroom => (
+            primary([199, 65, 69], [191, 107, 49], [146, 83, 159]),
+            [239, 221, 180],
+            [247, 240, 218],
+        ),
+        AvatarKind::Cactus => (
+            primary([66, 145, 82], [57, 151, 134], [132, 166, 63]),
+            [43, 107, 65],
+            [220, 94, 153],
+        ),
+        AvatarKind::Frog => (
+            primary([99, 178, 80], [82, 174, 148], [169, 193, 80]),
+            [58, 125, 65],
+            [225, 142, 157],
+        ),
+        AvatarKind::Panda => (
+            primary([42, 47, 50], [52, 66, 95], [95, 65, 58]),
+            [239, 238, 229],
+            [112, 162, 112],
+        ),
+        AvatarKind::Cupcake => (
+            [93, 151, 174],
+            secondary([234, 157, 186], [147, 197, 173], [184, 153, 220]),
+            [207, 57, 89],
+        ),
+        AvatarKind::Pizza => (
+            [201, 126, 64],
+            secondary([239, 199, 94], [244, 215, 132], [233, 160, 63]),
+            [194, 57, 50],
+        ),
+        AvatarKind::Icecream => (
+            primary([235, 151, 178], [140, 197, 174], [174, 124, 92]),
+            [205, 161, 98],
+            [120, 190, 173],
+        ),
+        AvatarKind::Octopus => (
+            primary([165, 102, 181], [73, 162, 183], [220, 115, 128]),
+            [105, 65, 128],
+            [231, 151, 174],
+        ),
+        AvatarKind::Knight => (
+            primary([161, 172, 181], [110, 149, 178], [194, 155, 96]),
+            [103, 116, 127],
+            [183, 59, 67],
+        ),
+        AvatarKind::Bear => (
+            primary([139, 91, 58], [119, 87, 78], [201, 146, 78]),
+            [209, 169, 119],
+            [188, 119, 71],
+        ),
+        AvatarKind::Penguin => (
+            primary([37, 47, 56], [41, 68, 108], [79, 56, 94]),
+            [238, 241, 235],
+            [231, 151, 55],
+        ),
+        AvatarKind::Dragon => (
+            primary([71, 151, 83], [59, 153, 156], [205, 100, 75]),
+            [167, 195, 105],
+            [224, 151, 64],
+        ),
+        AvatarKind::Ninja => (
+            primary([191, 55, 67], [75, 120, 204], [142, 80, 170]),
+            [217, 171, 137],
+            [70, 98, 151],
+        ),
+        AvatarKind::Astronaut => (
+            primary([78, 151, 181], [52, 150, 144], [138, 103, 179]),
+            [217, 224, 228],
+            [221, 90, 67],
+        ),
+        AvatarKind::Diamond => (
+            primary([63, 175, 201], [147, 107, 196], [60, 180, 139]),
+            [139, 224, 232],
+            [46, 115, 164],
+        ),
+        AvatarKind::CoffeeCup => (
+            primary([174, 111, 70], [64, 143, 158], [183, 77, 88]),
+            [91, 57, 42],
+            [217, 161, 91],
+        ),
+        AvatarKind::Shield => (
+            primary([119, 143, 166], [75, 104, 155], [144, 85, 87]),
+            [184, 198, 208],
+            [83, 171, 61],
+        ),
     };
     (
-        varied(colors.0, traits.primary_hue(), 12),
-        varied(colors.1, traits.secondary_hue(), 8),
-        varied(colors.2, traits.accent_hue(), 8),
+        AvatarRgb { channels: colors.0 },
+        AvatarRgb { channels: colors.1 },
+        AvatarRgb { channels: colors.2 },
     )
 }
 
-fn varied(channels: [u8; 3], sample: u16, range: i16) -> AvatarRgb {
-    let offset =
-        i32::from(sample) * i32::from(range * 2 + 1) / i32::from(u16::MAX) - i32::from(range);
-    let adjust =
-        |channel: u8| u8::try_from((i32::from(channel) + offset).clamp(0, 255)).unwrap_or(channel);
+// Keep a named palette recognizable without making every identity the same
+// color. Use 5, 5 and 4 low bits per role, separate from the tone selector.
+fn varied([r, g, b]: [u8; 3], sample: u16, range: i32) -> AvatarRgb {
+    let adjust = |channel: u8, bits: u16| {
+        let offset = i32::from(bits & 31) * (2 * range + 1) / 32 - range;
+        u8::try_from((i32::from(channel) + offset).clamp(0, 255)).unwrap_or(channel)
+    };
     AvatarRgb::new(
-        adjust(channels[0]),
-        adjust(channels[1]),
-        adjust(channels[2]),
+        adjust(r, sample),
+        adjust(g, sample >> 5),
+        adjust(b, ((sample >> 10) & 15) * 2 + 1),
     )
 }
 
@@ -219,7 +354,8 @@ const fn family_light(kind: AvatarKind) -> AvatarRgb {
 
 const fn family_ink(kind: AvatarKind) -> AvatarRgb {
     match kind {
-        AvatarKind::Cat | AvatarKind::Dog | AvatarKind::Bear => AvatarRgb::new(57, 42, 31),
+        AvatarKind::Cat | AvatarKind::Dog => AvatarRgb::new(57, 42, 31),
+        AvatarKind::Bear => AvatarRgb::new(34, 22, 18),
         AvatarKind::Fox => AvatarRgb::new(48, 37, 29),
         AvatarKind::Alien => AvatarRgb::new(38, 24, 50),
         AvatarKind::Ghost => AvatarRgb::new(48, 56, 74),

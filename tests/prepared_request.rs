@@ -68,6 +68,15 @@ fn reusable_buffer_retains_capacity_and_matches_owned_output() -> Result<(), has
 #[test]
 fn asset_key_changes_with_pixel_affecting_request_fields() -> Result<(), hashavatar::AvatarError> {
     let first = AvatarRequest::new(64, 64, 1, b"asset-user", style())?.prepare()?;
+    // The alpha.5 artwork changes the asset key, not the identity namespace.
+    assert_eq!(
+        first.identity_cache_key().to_hex(),
+        "0db56bd5d82d2c77edf1df918485b5e17290fff216738565435d953ca118197b"
+    );
+    assert_eq!(
+        first.asset_key().to_hex(),
+        "ca4dfbab5e40205dc3e198e9770f7f8fcb55ef14d8e2320796d475a378fce03b"
+    );
     let second = AvatarRequest::new(64, 64, 2, b"asset-user", style())?.prepare()?;
     let third = AvatarRequest::new(65, 64, 1, b"asset-user", style())?.prepare()?;
     assert_ne!(first.asset_key(), second.asset_key());

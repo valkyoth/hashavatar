@@ -1,9 +1,12 @@
 mod background;
+mod brush;
 mod families;
 mod frame;
 mod layers;
+mod rig;
 pub(crate) mod util;
 
+use self::{brush::Brush, rig::Rig};
 use crate::{
     AvatarError, AvatarTraitVector, AvatarZBand, LayoutReport, ResolvedStyle, scene::Scene,
 };
@@ -18,16 +21,17 @@ pub(crate) fn compile_avatar_scene(
     let mut scene = Scene::new(width, height)?;
     let frame = frame::begin(&mut scene, style.shape())?;
     background::compile(&mut scene, style, traits)?;
-    layers::compile_accessories(&mut scene, style, layout, AvatarZBand::BehindSubject)?;
-    families::compile(
-        &mut scene,
-        style.kind(),
-        traits,
-        style.color_roles(),
-        style.expression(),
-    )?;
-    layers::compile_expression(&mut scene, style, layout)?;
-    layers::compile_accessories(&mut scene, style, layout, AvatarZBand::Foreground)?;
+    let mut brush = Brush::new(&mut scene)?;
+    let rig = Rig::new(style, traits);
+    if let Some(anchors) = layout.anchors() {
+        let face = anchors.into();
+        layers::accessories(&mut brush, rig, face, layout, AvatarZBand::BehindSubject)?;
+        families::face(&mut brush, rig, face)?;
+        layers::expression(&mut brush, rig, face)?;
+        layers::accessories(&mut brush, rig, face, layout, AvatarZBand::Foreground)?;
+    } else {
+        families::object(&mut brush, rig)?;
+    }
     frame::finish(&mut scene, frame)?;
     Ok(scene)
 }

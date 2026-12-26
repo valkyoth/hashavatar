@@ -1,4 +1,6 @@
-//! Generates a PPM corpus for alpha.4 accessory and expression review.
+//! Generates a minimum-size PPM corpus for accessory and expression review.
+
+mod support;
 
 use std::fs;
 
@@ -7,9 +9,10 @@ use hashavatar::{
     AvatarStyle,
 };
 
+const TILE: usize = 68;
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    const OUTPUT: &str = "hashavatar-layered.ppm";
-    const TILE: usize = 68;
+    const OUTPUT: &str = "target/visual-review/layered.ppm";
     let families: Vec<_> = AvatarKind::ALL
         .iter()
         .copied()
@@ -18,68 +21,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let columns = AvatarAccessory::ALL.len() + AvatarExpression::ALL.len();
     let width = columns * TILE;
     let height = families.len() * TILE;
-    let mut pixels = vec![255_u8; width * height * 3];
+    let mut sheet = support::Sheet::new(width, height);
 
     for (row, kind) in families.iter().copied().enumerate() {
         for (column, accessory) in AvatarAccessory::ALL.iter().copied().enumerate() {
             let style = AvatarStyle::new(kind, AvatarBackground::Light, AvatarShape::Square)
                 .with_accessory(accessory)?;
-            render_tile(&mut pixels, width, row, column, style)?;
+            render_tile(&mut sheet, row, column, style)?;
         }
         for (index, expression) in AvatarExpression::ALL.iter().copied().enumerate() {
             let style = AvatarStyle::new(kind, AvatarBackground::Light, AvatarShape::Square)
                 .with_expression(expression);
-            render_tile(
-                &mut pixels,
-                width,
-                row,
-                AvatarAccessory::ALL.len() + index,
-                style,
-            )?;
+            render_tile(&mut sheet, row, AvatarAccessory::ALL.len() + index, style)?;
         }
     }
 
-    let mut ppm = format!("P6\n{width} {height}\n255\n").into_bytes();
-    ppm.extend_from_slice(&pixels);
-    fs::write(OUTPUT, ppm)?;
+    fs::create_dir_all("target/visual-review")?;
+    fs::write(OUTPUT, sheet.into_ppm())?;
     println!("wrote {OUTPUT}");
     Ok(())
 }
 
 fn render_tile(
-    destination: &mut [u8],
-    sheet_width: usize,
+    sheet: &mut support::Sheet,
     row: usize,
     column: usize,
     style: AvatarStyle,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    const AVATAR: usize = 64;
-    const TILE: usize = 68;
     let image = AvatarRequest::new(64, 64, 23, b"layered-visual-corpus", style)?
         .prepare()?
         .render_rgba()?;
     let tile_x = column * TILE + 2;
     let tile_y = row * TILE + 2;
-    for (y, source_row) in image
-        .pixels()
-        .as_chunks::<{ AVATAR * 4 }>()
-        .0
-        .iter()
-        .enumerate()
-    {
-        for (x, &[red, green, blue, alpha]) in source_row.as_chunks::<4>().0.iter().enumerate() {
-            let destination_offset = ((tile_y + y) * sheet_width + tile_x + x) * 3;
-            let Some(pixel) = destination.get_mut(destination_offset..destination_offset + 3)
-            else {
-                continue;
-            };
-            let alpha = u32::from(alpha);
-            for (output, input) in pixel.iter_mut().zip([red, green, blue]) {
-                *output =
-                    u8::try_from((u32::from(input) * alpha + 255 * (255 - alpha) + 127) / 255)
-                        .unwrap_or_default();
-            }
-        }
-    }
+    sheet.place(tile_x, tile_y, &image)?;
     Ok(())
 }

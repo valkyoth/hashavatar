@@ -72,6 +72,8 @@ ordered per-family fingerprints then prevent unreviewed drift within 2.0.
 Applications that require exact 1.3 pixels should pin `hashavatar = "=1.3.1"`.
 Applications trialing 2.0 must use a new style-version and cache namespace. See
 the [migration guide](docs/MIGRATION_2.0.md) for the rollout contract.
+The revised alpha.5 artwork uses `hashavatar/render/v2-alpha5`. Rendered
+assets cached under an earlier render contract need to be regenerated.
 
 ## Prepared Request
 
@@ -181,6 +183,18 @@ assert_eq!(prepared.resolved_style().accessories().len(), 3);
 assert_eq!(prepared.layout_report().accessory_decision_count(), 3);
 # Ok::<(), hashavatar::AvatarError>(())
 ```
+
+Up to four accessories fit in a stack. Hats, crowns, and horns share one
+slot; bowties and scarves share another. Glasses, an eyepatch, and the
+`Cool` expression are mutually exclusive. In the example above, the wink
+moves to the uncovered eye. Check `kind.capabilities().has_face_anchors()`
+before offering face layers in a picker. The 11 non-face families still
+support all palettes, backgrounds, and frames.
+
+The subject scales with the shorter side of the image and stays centered
+on rectangular canvases. Circular frames also keep the background within
+that centered square. Named palettes vary shades by identity without
+changing the selected palette. They do not guarantee unique images.
 
 `AvatarStyle::automatic(...)` derives optional layers from independent labeled
 traits and applies a frozen fallback policy. Explicit callers can opt into the
@@ -322,9 +336,26 @@ cargo run --example layer_raster_sheet
 cargo run --example encoded_webp
 ```
 
-The raster examples write fixed-path PPM review sheets under
-`target/visual-review/`. The layer sheet includes the baseline plus every
-accessory and expression for each face-capable family.
+Open `target/visual-review/catalog.svg` for the labeled catalog.
+`layer_raster_sheet` writes matching CPU (PPM) and browser (SVG) sheets
+for accessories, expressions, palettes, backgrounds, four-item stacks, and
+automatic styles in all five frames. The `identities` sheet compares eight
+sample identities per family with the same seed and style. Hover over an SVG
+tile to see the resolved style. Browser antialiasing can differ from
+canonical RGBA8.
+
+For the longer catalog checks, run:
+
+```bash
+cargo test --release --test catalog_matrix -- --ignored --nocapture
+cargo test --release -p hashavatar-formats --all-features --test formats -- --ignored
+```
+
+These exercise all 7,585,890 supported explicit style combinations at
+64 x 64 for one identity, both policies for every accessory input order,
+and 8,060 encode/decode checks. Other tests sample different identities,
+seeds, and sizes. See the [catalog contract](docs/CATALOG_CONTRACT.md) for
+what the counts cover.
 
 The standard gate checks formatting, strict Clippy, debug and release KATs,
 rustdoc, MSRV `1.90.0`, package metadata, dependency and license policy,

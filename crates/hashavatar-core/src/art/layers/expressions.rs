@@ -1,158 +1,147 @@
-use super::common::{LayerRig, curved_line, ellipse, line, rect};
-use crate::{
-    AvatarAnchorSet, AvatarColorRoles, AvatarError, AvatarExpression, AvatarKind, geometry::Point,
-    paint::Color, scene::Scene,
-};
+use super::{Brush, Draw, Face, Rig};
+use crate::{AvatarAccessory, AvatarExpression as Expression, AvatarKind, paint::Color};
 
-pub(super) fn compile(
-    scene: &mut Scene,
-    kind: AvatarKind,
-    anchors: AvatarAnchorSet,
-    colors: AvatarColorRoles,
-    expression: AvatarExpression,
-) -> Result<(), AvatarError> {
-    if matches!(expression, AvatarExpression::Default) {
-        return Ok(());
+pub(super) fn compile(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let expression = rig.style.expression();
+    let patch = rig.has(AvatarAccessory::Eyepatch);
+    if expression == Expression::Cool {
+        shades(brush, rig, face)?;
+    } else {
+        for side in [-1, 1] {
+            if patch && side == -1 {
+                continue;
+            }
+            eye(brush, rig, face, side, patch)?;
+        }
     }
-    let rig = LayerRig::new(scene, anchors, colors)?;
-    let left = rig.point(anchors.left_eye(), 0)?;
-    let right = rig.point(anchors.right_eye(), 0)?;
-    let mouth = rig.point(anchors.mouth(), 0)?;
-    let eye = rig.eye_radius()?;
-    let mouth_color = if matches!(kind, AvatarKind::Ninja) {
+    let y = face.mouth;
+    let color = if matches!(rig.style.kind(), AvatarKind::Ninja | AvatarKind::Astronaut) {
         rig.light
     } else {
         rig.ink
     };
     match expression {
-        AvatarExpression::Default => Ok(()),
-        AvatarExpression::Happy => mouth_curve(scene, rig, mouth, false, mouth_color),
-        AvatarExpression::Grumpy => {
-            grumpy_brows(scene, rig, left, right, eye)?;
-            mouth_curve(
-                scene,
-                rig,
-                Point::new(mouth.x, mouth.y.checked_add(rig.size(350)?)?),
-                true,
-                mouth_color,
-            )
-        }
-        AvatarExpression::Surprised => {
-            ellipse(scene, mouth, rig.size(600)?, rig.size(850)?, mouth_color)
-        }
-        AvatarExpression::Sleepy => {
-            for center in [left, right] {
-                line(
-                    scene,
-                    Point::new(center.x.checked_sub(eye)?, center.y),
-                    Point::new(center.x.checked_add(eye)?, center.y),
-                    rig.size(180)?,
-                    rig.ink,
-                )?;
-            }
-            Ok(())
-        }
-        AvatarExpression::Winking => {
-            line(
-                scene,
-                Point::new(left.x.checked_sub(eye)?, left.y),
-                Point::new(left.x.checked_add(eye)?, left.y),
-                rig.size(180)?,
-                rig.ink,
+        Expression::Default | Expression::Cool => Ok(()),
+        Expression::Sleepy => brush.oval((50, y), 3, 2, color),
+        Expression::Winking => brush.curve((43, y), (50, y + 6), (58, y - 2), 2, color),
+        Expression::Happy => {
+            brush.silhouette(
+                (41, y - 2),
+                &[
+                    ((50, y + 1), (59, y - 2)),
+                    ((57, y + 5), (50, y + 5)),
+                    ((43, y + 5), (41, y - 2)),
+                ],
+                color,
             )?;
-            ellipse(scene, right, eye, eye, rig.light)?;
-            ellipse(
-                scene,
-                right,
-                eye.checked_mul(crate::fixed::Fixed::from_ratio(2, 5)?)?,
-                eye.checked_mul(crate::fixed::Fixed::from_ratio(2, 5)?)?,
-                rig.ink,
-            )
+            brush.oval((50, y + 3), 4, 2, Color::rgb(245, 121, 134))
         }
-        AvatarExpression::Cool => {
-            let lens_x = eye.checked_mul(crate::fixed::Fixed::from_integer(2)?)?;
-            for center in [left, right] {
-                rect(
-                    scene,
-                    center.x.checked_sub(lens_x)?,
-                    center.y.checked_sub(eye)?,
-                    center.x.checked_add(lens_x)?,
-                    center.y.checked_add(eye)?,
-                    rig.ink,
-                )?;
-            }
-            line(scene, left, right, rig.size(180)?, rig.ink)
+        Expression::Grumpy => brush.curve((43, y + 3), (50, y - 4), (57, y + 3), 2, color),
+        Expression::Surprised => {
+            brush.oval((50, y + 1), 4, 5, color)?;
+            brush.oval((50, y + 3), 2, 1, Color::rgb(237, 130, 133))
         }
-        AvatarExpression::Crying => {
-            mouth_curve(
-                scene,
-                rig,
-                Point::new(mouth.x, mouth.y.checked_add(rig.size(700)?)?),
-                true,
-                mouth_color,
-            )?;
-            ellipse(
-                scene,
-                Point::new(
-                    right.x.checked_add(eye)?,
-                    right.y.checked_add(rig.size(900)?)?,
-                ),
-                rig.size(350)?,
-                rig.size(700)?,
-                rig.accent,
-            )
+        Expression::Crying => {
+            brush.curve((42, y + 3), (50, y - 5), (58, y + 3), 2, color)?;
+            let x = face.eye_x(1) + 3;
+            let y = face.eyes + face.lens() + 4;
+            let blue = Color::rgb(59, 173, 246);
+            brush.tri((x, y - 7), (x - 3, y), (x + 3, y), blue)?;
+            brush.dot((x, y), 3, blue)?;
+            brush.dot((x + 1, y - 1), 1, rig.light)
         }
     }
 }
 
-fn grumpy_brows(
-    scene: &mut Scene,
-    rig: LayerRig,
-    left: Point,
-    right: Point,
-    eye: crate::fixed::Fixed,
-) -> Result<(), AvatarError> {
-    let high = rig.size(500)?;
-    let low = rig.size(100)?;
-    let width = rig.size(160)?;
-    line(
-        scene,
-        Point::new(left.x.checked_sub(eye)?, left.y.checked_sub(high)?),
-        Point::new(left.x.checked_add(eye)?, left.y.checked_sub(low)?),
-        width,
-        rig.ink,
-    )?;
-    line(
-        scene,
-        Point::new(right.x.checked_sub(eye)?, right.y.checked_sub(low)?),
-        Point::new(right.x.checked_add(eye)?, right.y.checked_sub(high)?),
-        width,
-        rig.ink,
-    )
+fn eye(brush: &mut Brush<'_>, rig: Rig, face: Face, side: i32, patch: bool) -> Draw {
+    let x = face.eye_x(side);
+    let y = face.eyes;
+    let expression = rig.style.expression();
+    let visor = matches!(
+        rig.style.kind(),
+        AvatarKind::Robot | AvatarKind::Knight | AvatarKind::Astronaut
+    );
+    let contrast = if visor || matches!(rig.style.kind(), AvatarKind::Panda) {
+        rig.light
+    } else {
+        rig.ink
+    };
+    match expression {
+        Expression::Sleepy => {
+            return brush.curve((x - 5, y - 1), (x, y + 4), (x + 5, y - 1), 2, contrast);
+        }
+        Expression::Winking if side == -1 || patch => {
+            return brush.curve((x - 5, y + 1), (x, y - 5), (x + 5, y + 1), 2, contrast);
+        }
+        Expression::Surprised => {
+            brush.dot((x, y), face.radius + 1, rig.light)?;
+            return brush.dot((x, y), 3, rig.ink);
+        }
+        _ => {}
+    }
+    if expression == Expression::Grumpy && !visor {
+        brush.dot((x, y), face.radius, rig.light)?;
+        brush.dot((x, y + 1), face.radius - 1, rig.ink)?;
+    } else if visor {
+        let color = if rig.style.kind() == AvatarKind::Robot {
+            rig.accent.mix(rig.light, 120)
+        } else {
+            rig.light
+        };
+        brush.oval((x, y), face.radius, face.radius + 1, color)?;
+        brush.oval((x, y), 2, 3, rig.ink)?;
+    } else if rig.style.kind() == AvatarKind::Panda {
+        brush.dot((x, y), face.radius + 1, rig.light)?;
+        brush.dot((x, y), 3, rig.ink)?;
+        brush.dot((x - 1, y - 1), 1, rig.light)?;
+    } else {
+        let radius = face.radius;
+        if matches!(rig.style.kind(), AvatarKind::Cat | AvatarKind::Dragon) {
+            brush.oval((x, y), radius + 1, radius + 1, Color::rgb(246, 209, 98))?;
+            brush.oval((x, y), 3, radius + 1, rig.ink)?;
+        } else {
+            let tall = if rig.style.kind() == AvatarKind::Alien {
+                2
+            } else {
+                1
+            };
+            brush.oval((x, y), radius, radius + tall, rig.ink)?;
+        }
+        brush.dot((x - 1, y - 2), if radius >= 5 { 2 } else { 1 }, rig.light)?;
+    }
+    if matches!(expression, Expression::Grumpy | Expression::Crying) {
+        let tilt = if expression == Expression::Grumpy {
+            1
+        } else {
+            -1
+        };
+        let brow = y - face.radius + 1;
+        brush.line(
+            (x + side * 5, brow - 2 * tilt),
+            (x - side * 5, brow + 2 * tilt),
+            2,
+            contrast,
+        )?;
+    }
+    Ok(())
 }
 
-fn mouth_curve(
-    scene: &mut Scene,
-    rig: LayerRig,
-    mouth: Point,
-    inverted: bool,
-    color: Color,
-) -> Result<(), AvatarError> {
-    let half = rig.size(1_200)?;
-    let bend = rig.size(700)?;
-    curved_line(
-        scene,
-        Point::new(mouth.x.checked_sub(half)?, mouth.y),
-        Point::new(
-            mouth.x,
-            if inverted {
-                mouth.y.checked_sub(bend)?
-            } else {
-                mouth.y.checked_add(bend)?
-            },
-        ),
-        Point::new(mouth.x.checked_add(half)?, mouth.y),
-        rig.size(140)?,
-        color,
-    )
+fn shades(brush: &mut Brush<'_>, rig: Rig, face: Face) -> Draw {
+    let y = face.eyes;
+    let width = face.lens();
+    let lens = if rig.style.kind() == AvatarKind::Knight {
+        Color::rgb(44, 91, 126)
+    } else {
+        rig.ink
+    };
+    let rim = lens.mix(rig.light, 92);
+    for side in [-1, 1] {
+        let x = face.eye_x(side);
+        brush.oval((x, y), width, 7, lens)?;
+        brush.rect((x - width, y - 5), (x + width, y), lens)?;
+        brush.line((x - 3, y + 2), (x + 1, y - 2), 2, rim)?;
+    }
+    let half = face.spacing + width + 1;
+    brush.line((50 - half, y - 5), (50 + half, y - 5), 2, rim)?;
+    brush.line((48, y - 2), (52, y - 2), 2, lens)
 }

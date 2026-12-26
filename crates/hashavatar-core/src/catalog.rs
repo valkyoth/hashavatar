@@ -157,20 +157,7 @@ impl AvatarKind {
     /// Returns this family's alpha.4 capability declaration.
     pub const fn capabilities(self) -> AvatarFamilyCapabilities {
         AvatarFamilyCapabilities {
-            face_anchors: !matches!(
-                self,
-                Self::Paws
-                    | Self::Planet
-                    | Self::Rocket
-                    | Self::Mushroom
-                    | Self::Cactus
-                    | Self::Cupcake
-                    | Self::Pizza
-                    | Self::Icecream
-                    | Self::Diamond
-                    | Self::CoffeeCup
-                    | Self::Shield
-            ),
+            face_anchors: crate::layout::anchors_for(self).is_some(),
         }
     }
 }
