@@ -8,9 +8,9 @@ supply-chain scope.
 ## Enforced Controls
 
 - `hashavatar-core`, `hashavatar-heapless`, `hashavatar-schema`,
-  `hashavatar-gpu` and the
-  facade are `no_std`; all workspace libraries
-  forbid first-party `unsafe`. Only `hashavatar-formats` requires `std`.
+  the GPU planner and the facade support `no_std`. The formats crate and
+  optional native Vulkan runtime need `std`. All workspace libraries forbid
+  first-party `unsafe`.
 - Public dimensions are validated as `64..=2048` before preparation.
 - Identity input is capped at 1024 bytes; tenant and style-version components
   are capped at 128 bytes each.
@@ -33,7 +33,7 @@ supply-chain scope.
   lowered points per path, and eight levels each of clip and opacity stacks.
   Validation rejects malformed commands, stack imbalance, invalid paint or
   geometry, degenerate shapes, bad path references, and arithmetic failure.
-- Both executors require validated scenes. A stored raster scene is validated
+- All executors require validated scenes. A stored raster scene is validated
   at preparation and remains exclusively borrowed through execution.
 - Raster allocation, stride, and visible-row lengths use checked arithmetic;
   owned allocations use fallible reservation.
@@ -59,6 +59,11 @@ supply-chain scope.
   Application-supplied device limits and capability claims are not trusted
   execution tokens. A fallback decision never bypasses CPU admission.
   Logical buffers exclude host copies, driver overhead and concurrent work.
+- The [Vulkan renderer](GPU_CONTRACT.md#vulkan-execution) checks granted
+  limits and uses a fixed shader and private queue. Only complete mapped
+  rows are returned. Execution failures retire the renderer. A timeout does
+  not cancel submitted work. Trust the native loader, layers and driver;
+  third-party unsafe code and device memory are outside our cleanup controls.
 - Codec features and dependencies are isolated in `hashavatar-formats`.
   Disabled formats fail before rendering/writing; codec scratch remains
   application-budgeted and codec-owned buffers cannot be sanitized here.

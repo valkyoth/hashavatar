@@ -912,9 +912,9 @@ waits rather than weakening policy or shipping a misleading feature.
 
 ### v2.0.0-alpha.9 - GPU Backend Boundary
 
-**Status:** Implemented for testing. See the [V1 protocol and preflight](GPU_CONTRACT.md).
-No graphics driver is included. Provider admission and rendering remain
-alpha.10 work. External validation is pending.
+**Status:** [V1 protocol and preflight](GPU_CONTRACT.md) implemented.
+[External review](../security/pentest/v2.0.0-alpha.9.md) passed for the
+checkpoint. GitHub green after the follow-up CodeQL fix.
 
 **Goal:** Establish an optional GPU crate without exposing mutable scene
 authoring or contaminating default/core dependency graphs.
@@ -937,7 +937,8 @@ minimal/default builds.
 
 ### v2.0.0-alpha.10 - GPU Scene Execution
 
-**Status:** Planned.
+**Status:** [Optional Vulkan execution](GPU_CONTRACT.md) implemented for
+testing. GPU results remain noncanonical. External validation pending.
 
 **Goal:** Render the complete supported scene through the optional GPU backend
 with explicit conformance and cleanup limits.

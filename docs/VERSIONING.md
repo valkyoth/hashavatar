@@ -100,3 +100,9 @@ evidence and may change before stable 2.0 with explicit migration notes.
 Applications requiring exact 1.x output should pin `=1.3.1` or a later
 maintenance patch from the 1.3 line. Main does not carry the old renderer. See
 [MIGRATION_2.0.md](MIGRATION_2.0.md).
+
+## Alpha.10 Vulkan
+
+The noncanonical Vulkan contract is `hashavatar/gpu/vulkan-wgsl-rgba8/v1`.
+It identifies backend semantics, not an exact-pixel key. Changes to the
+private shader layout do not change core V1, CPU keys or frozen artwork.

@@ -1,8 +1,14 @@
-//! GPU preflight only. A compatible profile is not a rendered image, a
-//! verified device, or permission to submit work. No drivers are loaded.
+//! Allocation-free GPU preflight by default. On Linux and Windows the
+//! optional `vulkan` feature adds a blocking, noncanonical RGBA8 renderer.
 
 #![no_std]
 #![forbid(unsafe_code)]
+
+#[cfg(all(feature = "vulkan", any(target_os = "linux", target_os = "windows")))]
+extern crate std;
+
+#[cfg(all(feature = "vulkan", any(target_os = "linux", target_os = "windows")))]
+pub mod vulkan;
 
 mod requirements;
 
@@ -107,7 +113,7 @@ pub struct Policy {
     pub fallback: Fallback,
 }
 
-/// Reason preflight could not admit the selected device.
+/// Reason preflight or execution failed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum GpuError {
@@ -137,11 +143,25 @@ pub enum GpuError {
     BindingLimit,
     /// The application budget is insufficient.
     BudgetExceeded,
+    /// Host or device memory could not be allocated.
+    Allocation,
+    /// Core refused to supply a complete validated command stream.
+    Scene(hashavatar_core::AvatarError),
+    /// Native 64-bit shader integer arithmetic is unavailable.
+    ShaderInt64Required,
+    /// The fixed shader or pipeline was rejected.
+    Pipeline,
+    /// The device rejected work or failed to complete a submission.
+    Submission,
+    /// The configured wait expired. Retire this renderer.
+    Timeout,
+    /// Readback mapping or layout validation failed.
+    Mapping,
 }
 
 impl core::fmt::Display for GpuError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        write!(f, "GPU preflight failed: {self:?}")
+        write!(f, "GPU operation failed: {self:?}")
     }
 }
 

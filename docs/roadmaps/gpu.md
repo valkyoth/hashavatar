@@ -1,8 +1,7 @@
 # GPU Companion Roadmap
 
-Status: [V1 inspection and preflight](../GPU_CONTRACT.md) implemented for
-`v2.0.0-alpha.9` testing. A provider and actual execution are still required
-for alpha.10. The isolated wgpu trial did not pass dependency policy.
+Status: [V1 preflight and optional Vulkan execution](../GPU_CONTRACT.md)
+implemented for `v2.0.0-alpha.10` testing. External review remains pending.
 
 GPU acceleration belongs in an independently versioned `hashavatar-gpu` crate.
 It must consume only stable, validated core output or an intentionally narrow
@@ -20,8 +19,8 @@ opaque execution interface. It must never add GPU dependencies to
 
 - GPU output is visually conforming and explicitly noncanonical.
 - Unsupported capabilities return typed errors; fallback to CPU is never silent.
-- Device/queue ownership, cancellation, timeout, and scheduling stay with the
-  caller.
+- The caller selects the adapter, owns the renderer and controls scheduling,
+  timeouts and recovery. Each renderer owns one private device and queue.
 - Buffer bounds, zero-fill/reuse, completion fences, device loss, and cleanup
   limitations are documented.
 - CPU remains the source for canonical `PixelDigest` and cache identity unless

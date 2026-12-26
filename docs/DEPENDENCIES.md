@@ -1,6 +1,6 @@
 # Dependency Policy
 
-Alpha.9 keeps canonical rendering dependencies limited to identity derivation
+Alpha.10 keeps canonical rendering dependencies limited to identity derivation
 and cleanup, while codec dependencies live behind the formats boundary:
 
 - `sanitization` `2.2.2` supplies bounded secret containers and drop cleanup.
@@ -43,8 +43,11 @@ exposes caller slots. `hashavatar-heapless` enables only that feature. The `kani
 verifier configuration and adds no runtime dependency. `hashavatar-formats`
 and the facade default to WebP only; every other established format is opt-in.
 AVIF is included in `all-formats`, never the defaults. The optional
-`hashavatar-gpu` planner depends only on core with `backend-v1`. No
-driver library has been admitted. See the [provider trial](GPU_CONTRACT.md#provider-trial).
+`hashavatar-gpu` planner depends only on core with `backend-v1`. The native
+`vulkan` feature adds wgpu `=31.0.1`, pollster `=1.0.3` and sanitization
+with alloc on Linux and Windows. See the [provider boundary](GPU_CONTRACT.md#provider-boundary)
+for unsafe and driver scope, package growth, the ISC notice and the two
+additional version-specific duplicate exceptions.
 
 `scripts/check_gpu.sh`, `scripts/check_schema.sh`, `scripts/check_heapless.sh`, `scripts/validate-dependencies.sh`, and `scripts/check_format_features.sh`
 enforce the current package and per-format graphs.

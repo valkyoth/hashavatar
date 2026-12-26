@@ -10,6 +10,8 @@ for package in . crates/hashavatar-core crates/hashavatar-formats crates/hashava
     cp "$root/$package/Cargo.toml" "$package/Cargo.toml"
     touch "$package/src/lib.rs"
 done
+mkdir crates/hashavatar-gpu/examples
+touch crates/hashavatar-gpu/examples/render.rs
 mkdir crates/hashavatar-schema/examples
 touch crates/hashavatar-schema/examples/service.rs
 cp "$root/Cargo.lock" .

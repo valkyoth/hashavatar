@@ -9,12 +9,11 @@ changes belong to 2.0.
 
 ## Development Line
 
-`main` implements `2.0.0-alpha.9`. This source-only prerelease assembles the
-portable core, caller storage, formats provider, schema, GPU planner and facade:
+`main` implements `2.0.0-alpha.10`. This source-only prerelease assembles the
+portable core, caller storage, formats provider, schema, GPU companion and facade:
 
-- optional [GPU preflight](GPU_CONTRACT.md) for a selected device, with
-  typed fallback decisions but no GPU execution;
-
+- [GPU preflight and optional Vulkan rendering](GPU_CONTRACT.md) with
+  explicit device selection, resource limits and fallback decisions;
 - optional [V1 rendering documents](SCHEMA_CONTRACT.md), bounded JSON
   conversion and a standalone structural schema;
 - [allocator-free storage](HEAPLESS_CONTRACT.md) with exact command, path,
@@ -72,7 +71,9 @@ The [alpha.6 review](../security/pentest/v2.0.0-alpha.6.md) covers
 covers the schema checkpoint. The maintainer confirmed green GitHub checks
 for both. The [alpha.8 review](../security/pentest/v2.0.0-alpha.8.md)
 covered `f914bb0..100c8fc` and the maintainer confirmed green GitHub checks.
-Alpha.9 awaits external validation.
+The [alpha.9 review](../security/pentest/v2.0.0-alpha.9.md) covered
+`100c8fc..ecac574`. The maintainer confirmed green GitHub checks after
+the follow-up CodeQL fix at `55cbabc`. Alpha.10 awaits external validation.
 
 ## Prerelease Policy
 
@@ -92,10 +93,10 @@ digest under
 | Workspace resolver | Cargo resolver `3` |
 | CodeQL | GitHub default setup |
 | Unsafe Rust | Forbidden in first-party library code |
-| Alpha.9 identity mode | Domain-separated SHA-512 with owned redacted identity |
-| Alpha.9 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
-| Alpha.9 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10; optional AVIF through Heifer 1.10.0 |
-| Alpha.9 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
+| Alpha.10 identity mode | Domain-separated SHA-512 with owned redacted identity |
+| Alpha.10 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
+| Alpha.10 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10; optional AVIF through Heifer 1.10.0 |
+| Alpha.10 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
 
 Version details live in [release notes](../release-notes/) and the
 [changelog](../CHANGELOG.md).

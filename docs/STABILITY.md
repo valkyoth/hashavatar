@@ -22,7 +22,7 @@ Alpha.6 adds optional caller storage and allocator-free execution.
 Alpha.7 adds a closed V1 rendering document with optional serialization.
 Alpha.8 adds optional lossless AVIF without changing the renderer.
 Alpha.9 adds [read-only backend V1 and GPU preflight](GPU_CONTRACT.md).
-No GPU execution or pixel equivalence is claimed.
+Alpha.10 adds optional Vulkan execution without a pixel equivalence guarantee.
 These are not the final 2.0 public surface. The
 following are intentional current contracts:
 

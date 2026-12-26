@@ -29,6 +29,13 @@ fallback. Device negotiation returns a typed `GpuError` unless the caller
 explicitly selects `Fallback::AllowCpu`, which retains the error in
 `Decision::UseCpu`. Neither result submits work or modifies output.
 
+The optional [Vulkan renderer](GPU_CONTRACT.md#vulkan-execution) returns
+setup, scene and packing errors directly. Negotiation and execution errors
+can instead produce `Outcome::UseCpu(reason)` under explicit fallback.
+Neither failure path exposes pixels. Zero timeout skips dispatch; a failure
+during execution retires the device for this renderer. Reopen before retry.
+A timeout bounds the completion wait, not native driver lifetime.
+
 AVIF encoder rejection returns `FormatError::Avif` before the first write.
 Writer failure returns `FormatError::Write`; a zero-length write before
 completion or an impossible count greater than the supplied length fails

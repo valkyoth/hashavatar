@@ -20,6 +20,16 @@ name = "miniz_oxide"
 version = "=0.8.9"
 reason = "png 0.18.1 needs 0.8 while flate2 1.1.11 needs 0.9; remove when their requirements align"
 
+[[bans.skip]]
+name = "hashbrown"
+version = "=0.16.1"
+reason = "gpu-allocator 0.28 requires 0.16; wgpu and naga 31 require 0.17"
+
+[[bans.skip]]
+name = "syn"
+version = "=2.0.119"
+reason = "zerocopy-derive and Windows bindings require syn 2; wgpu's bytemuck_derive uses syn 3"
+
 [licenses]
 confidence-threshold = 0.8
 unused-allowed-license = "allow"
@@ -37,6 +47,12 @@ allow = [
     "Unlicense",
     "Zlib",
 ]
+
+[[licenses.exceptions]]
+name = "libloading"
+version = "=0.8.9"
+allow = ["ISC"]
+# Vulkan loader via ash. See crates/hashavatar-gpu/THIRD_PARTY_NOTICES.md.
 
 [licenses.private]
 ignore = false

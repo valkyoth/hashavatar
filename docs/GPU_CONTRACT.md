@@ -1,12 +1,10 @@
 # GPU backend contract
 
-Alpha.9 adds **inspection and preflight only**. The independent
-[hashavatar-gpu](../crates/hashavatar-gpu/README.md) crate consumes
-`hashavatar-core` with defaults off and `backend-v1` enabled. No facade or
-codec feature enables the companion. Cargo may unify core features when an
-application deliberately adds both dependencies. This does not start a GPU
-runtime. No library here opens a device, loads a driver, compiles shaders,
-allocates GPU memory, or submits commands.
+The [hashavatar-gpu](../crates/hashavatar-gpu/README.md) crate depends
+on core with defaults off and `backend-v1` enabled. Its default planner
+is allocation-free and never loads a driver. Alpha.10 adds native execution
+only through the companion's `vulkan` feature on Linux and Windows. No
+facade or codec feature selects it. Only CPU pixels are canonical.
 
 ## Read-only V1
 
@@ -74,39 +72,94 @@ separately for simultaneous requests, staging, host copies, driver resources,
 alignment between allocations, pipelines, and synchronization. Zero or
 insufficient effective limits cannot authorize work.
 
-## Provider trial
+## Vulkan execution
 
-A temporary Rust 1.90 consumer outside the workspace used wgpu 31.0.1 with
-defaults off and `std`, `vulkan`, `wgsl` enabled. The packaged planner
-accepted the granted limits of a Radeon RX 9070 XT and, with explicit
-software permission, llvmpipe for a 2048-square request. Denying software
-rejected llvmpipe. With Vulkan drivers disabled, the consumer observed
-`NoAdapter`. Translator support was simulated; no shader executed. RADV
-reported a nonconformant test implementation. These checks do not establish
-performance, hardware conformance or rendered pixel equivalence.
+Use a dedicated blocking worker. Select an `Adapter` from `Adapter::enumerate()`
+and call `open()` once. Require hardware unless software is a deliberate
+choice; virtual and unidentified devices are rejected. Opening checks
+64-bit shader integer support and requests a private device and queue.
+The renderer caches the pipeline and layout, not user buffers. Device
+selection, concurrency, admission, recovery and scheduling belong to the
+application. Do not select drivers or devices from request fields.
 
-The standalone provider graph **did not pass** the workspace policy:
-`libloading 0.8.9` declares ISC, outside the allowlist, and the graph
-contained multiple versions of `hashbrown` and `syn`. Neither wgpu nor its
-driver stack is admitted. No license or duplicate-version exception was
-added. The alpha.9 planner archive was approximately 13.4 KiB compressed;
-no registry packages were added to either lockfile.
+`Renderer::render` rechecks the prepared scene and the granted limits on
+every call. It does not accept a preflight decision, raw shader, command
+bytes or caller-supplied device profile. Checked little-endian packing
+writes the complete V1 stream. A fixed WGSL kernel runs one invocation
+per visible pixel, applies clips and opacity in order and composites using
+integer arithmetic. Wide product comparisons avoid floating-point rounding
+on ellipse and stroke boundaries. The host clears all output bytes, including
+padding, before dispatch. It waits for the submitted work and successful
+mapping, verifies length and zero padding, then returns only tight rows.
 
-## Execution gate
+- `Outcome::Rendered` owns public straight-alpha RGBA8. Its contract ID is
+  `hashavatar/gpu/vulkan-wgsl-rgba8/v1`. Never use a CPU pixel digest to
+  describe GPU bytes. Separate caches by backend, device/driver and build
+  or hash the actual output for exact byte identity.
+- Opening, scene and packing errors return directly. For negotiation or
+  execution failures, `Fallback::AllowCpu` gives `Outcome::UseCpu(reason)`;
+  `Deny` gives an error. Neither exposes partial data or starts CPU work.
+- Zero wait skips submission. A nonzero timeout applies to the completion
+  wait only. A timeout does not cancel work or bound driver calls, queue
+  submission, initialization or destruction. After an execution failure,
+  discard the retired renderer. Do not retry in an unbounded loop.
+- Fresh buffers prevent application-level reuse before completion. The
+  provider manages outstanding references and actual destruction. Host
+  upload and failed unpacking scratch are sanitized on drop. Returned
+  pixels, mapped memory, staging, driver caches and device memory have no
+  erasure guarantee. At maximum size allow another 16 MiB for tight host
+  pixels beyond the logical budget, plus staging and driver overhead.
 
-Before alpha.10 can execute work, review the selected provider's transitive
-dependencies, native calls, driver loading, internal unsafe code, target
-support and distribution policy. A safe Rust wrapper does not certify its
-driver. Restrict execution to validated commands and reviewed shaders.
-Initialize every output and padding byte before exposure, reject partial
-results on loss, timeout, submission or mapping failure, and never recycle
-resources before completion fences. Cancellation of a host request does
-not prove device completion or cleanup. Device memory, driver caches and
-physical erasure remain outside first-party guarantees. GPU output will
-be noncanonical unless differential evidence establishes otherwise.
+## Provider boundary
 
-Run `scripts/check_gpu.sh` for the isolated dependency and protocol checks.
-The normal suite exercises all 2,015 automatic family/background/frame
-combinations, extreme dimensions, exact and insufficient limits, unavailable
-devices and explicit fallback. CI cross-compiles the planner separately;
-it does not require a physical device.
+The feature uses wgpu 31.0.1 with defaults off and only `std`, `vulkan` and
+`wgsl`, pollster 1.0.3 to wait for setup, and sanitization with `alloc`.
+wgpu validates WGSL through Naga and manages native resources through its
+core/HAL. Vulkan calls through ash, dynamic loading and driver memory
+management involve third-party unsafe Rust and native code. Trust the OS
+loader, installed drivers, layers and process environment; isolate workers
+where needed. First-party Rust forbids unsafe code. This is not a guarantee
+against upstream panics, process failure, hardware faults or driver hangs.
+
+The pinned provider adds three version-specific exceptions in `deny.toml`:
+
+- `libloading 0.8.9` (via ash) uses ISC. Include the packaged
+  [upstream notice](../crates/hashavatar-gpu/THIRD_PARTY_NOTICES.md).
+- `gpu-allocator` needs `hashbrown 0.16.1` alongside the provider's 0.17.
+- Derive and Windows dependencies need `syn 2.0.119` alongside syn 3.
+
+No global license or duplicate allowance changes. Revisit these exceptions
+on updates. The alpha.10 GPU archive is about 32 KiB compressed, versus
+13.4 KiB for the alpha.9 planner. The planner still has no native dependency.
+Review the resolved target graph, SBOM, notices and native environment for
+each deployment. Independent provider review remains a stable-release gate.
+
+## Verification
+
+Run `scripts/check_gpu.sh` for feature isolation, preflight and native smoke
+tests. The following test requires at least one usable adapter and checks
+every supported adapter it finds. CI installs a Mesa software driver.
+
+```sh
+cargo test --locked -p hashavatar-gpu --features vulkan --release --test vulkan -- --ignored --nocapture
+```
+
+Per adapter the regression test requires exact CPU equality on 25,537
+images (507,450,049 pixels): 2,015 automatic catalog cases, 19,451 supported
+family/expression/layer combinations with rotating palettes, 93 extreme
+family sizes, both axes at every size 64 through 2048 with the other axis
+at 64, and eight extra fixtures. This is not the Cartesian product of all
+styles and dimensions. Separate tests exercise missing devices, software
+policy, budgets, device destruction, timeout and malformed readback.
+
+Local Linux release observations on a warmed pipeline, including upload
+and readback for a transparent circular Dragon fixture (one sample each):
+
+| Adapter | 256 square | 1024 square | 2048 square | Different bytes in corpus |
+| --- | ---: | ---: | ---: | ---: |
+| Radeon RX 9070 XT, RADV GFX1201 | 0.12 ms | 0.91 ms | 3.64 ms | 0 |
+| llvmpipe, LLVM 23.1.7 | 0.59 ms | 9.06 ms | 40.53 ms | 0 |
+
+RADV reported a nonconformant test implementation. Windows x86-64 was
+compile-checked only. These observations neither predict throughput nor
+establish bit identity for other inputs, drivers or devices.

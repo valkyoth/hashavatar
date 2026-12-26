@@ -40,8 +40,16 @@ jobs:
         with:
           tool: cargo-deny,cargo-audit
 
+      - name: Install software Vulkan for GPU comparisons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
+
       - name: Run project checks
         run: scripts/checks.sh
+
+      - name: Compare Vulkan and CPU catalog output
+        run: cargo test --locked -p hashavatar-gpu --features vulkan --release --test vulkan -- --ignored --nocapture
 
   portable-core:
     name: Core / ${{ matrix.target }}

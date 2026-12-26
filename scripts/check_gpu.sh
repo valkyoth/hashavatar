@@ -26,3 +26,18 @@ esac
 cargo test --locked -p hashavatar-core --no-default-features --features backend-v1 backend::v1
 cargo test --locked -p hashavatar-gpu
 echo "gpu: isolated preflight ok"
+
+case "$(rustc -vV)" in
+    *-linux-*|*-windows-*)
+        driver="$(cargo tree --locked -p hashavatar-gpu --features vulkan -e normal,features)"
+        case "$driver" in
+            *'wgpu feature "default"'*|*" hashavatar-formats v"*|*" image v"*)
+                echo "gpu: unexpected provider feature or codec" >&2
+                exit 1
+                ;;
+            *'wgpu feature "vulkan"'*) ;;
+            *) echo "gpu: missing Vulkan provider" >&2; exit 1 ;;
+        esac
+        cargo test --locked -p hashavatar-gpu --features vulkan --release
+        ;;
+esac

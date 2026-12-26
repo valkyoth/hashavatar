@@ -1,9 +1,9 @@
 [package]
 name = "hashavatar-gpu"
-version = "0.1.0-alpha.9"
+version = "0.1.0-alpha.10"
 edition.workspace = true
 rust-version.workspace = true
-description = "Device-independent GPU capability and resource checks for validated Hashavatar scenes"
+description = "GPU preflight and optional Vulkan rendering for validated Hashavatar scenes"
 license.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/hashavatar-gpu/latest/hashavatar_gpu/"
@@ -11,8 +11,21 @@ readme = "README.md"
 keywords = ["avatar", "gpu", "graphics", "no-std"]
 categories = ["graphics", "no-std"]
 
+[features]
+default = []
+vulkan = ["dep:wgpu", "dep:pollster", "dep:sanitization"]
+
 [dependencies]
-hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.9", default-features = false, features = ["backend-v1"] }
+hashavatar-core = { path = "../hashavatar-core", version = "0.1.0-alpha.10", default-features = false, features = ["backend-v1"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
+sanitization = { workspace = true, features = ["alloc"], optional = true }
+wgpu = { version = "=31.0.1", default-features = false, features = ["std", "vulkan", "wgsl"], optional = true }
+pollster = { version = "=1.0.3", default-features = false, optional = true }
+
+[[example]]
+name = "render"
+required-features = ["vulkan"]
 
 [lints]
 workspace = true

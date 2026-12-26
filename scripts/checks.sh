@@ -59,7 +59,7 @@ if command -v rustup >/dev/null 2>&1; then
     fi
     cargo +1.90.0 check --workspace --all-targets --all-features
     cargo +1.90.0 check --workspace --all-targets --no-default-features
-    cargo +1.90.0 test --locked -p hashavatar-gpu
+    cargo +1.90.0 test --locked -p hashavatar-gpu --all-features
     cargo +1.90.0 test --locked -p hashavatar-schema --all-features
     cargo +1.90.0 test --locked -p hashavatar-heapless --no-default-features
 else
