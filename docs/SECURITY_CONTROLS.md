@@ -7,7 +7,7 @@ supply-chain scope.
 
 ## Enforced Controls
 
-- `hashavatar-core` and the facade are `no_std`; all workspace libraries
+- `hashavatar-core`, `hashavatar-heapless` and the facade are `no_std`; all workspace libraries
   forbid first-party `unsafe`. Only `hashavatar-formats` requires `std`.
 - Public dimensions are validated as `64..=2048` before preparation.
 - Identity input is capped at 1024 bytes; tenant and style-version components
@@ -16,16 +16,19 @@ supply-chain scope.
 - Trait samples use separate domain-separated labels, so adding a trait cannot
   shift mutable RNG state or correlate fields by consuming adjacent bytes.
 - Request preparation does not retain raw identity or namespace input.
-- Temporary hash preimages use `sanitization::SecretVec`; derived digest
-  ownership uses `sanitization::Secret`.
-- SHA-512 runs through `sanitization-crypto-interop`, including its reviewed
-  upstream hasher cleanup path.
+- Identity and trait components stream directly into SHA-512; derived digest
+  ownership uses `sanitization::Secret`. Allocating builds use
+  `sanitization-crypto-interop`; allocator-free builds use the same `sha2`
+  with its upstream cleanup feature enabled directly.
+- [Caller storage](HEAPLESS_CONTRACT.md) has no allocation fallback. Slots,
+  scratch, output and external writers are caller-owned, not wiped.
 - Geometry uses checked signed Q16.16 values. No floating point is used.
 - The canonical scene is private and capped at 64 commands, eight paths, 48
   lowered points per path, and eight levels each of clip and opacity stacks.
   Validation rejects malformed commands, stack imbalance, invalid paint or
   geometry, degenerate shapes, bad path references, and arithmetic failure.
-- Both raster and SVG executors revalidate the scene before execution.
+- Both executors require validated scenes. A stored raster scene is validated
+  at preparation and remains exclusively borrowed through execution.
 - Raster allocation, stride, and visible-row lengths use checked arithmetic;
   owned allocations use fallible reservation.
 - Pixel writes use checked offsets and bounds-checked slices.
@@ -86,7 +89,7 @@ container after use.
 
 ## Accepted Limitations
 
-- Input length is visible through bounded allocation size. Callers needing
+- Input length is not hidden; hashing time can depend on component lengths. Callers needing
   length hiding must normalize or pad input before the crate boundary.
 - Rendering time varies with admitted geometry and dimensions. Identity and
   namespace values must not be treated as timing-protected secrets.
@@ -110,7 +113,7 @@ exploit path exists.
 
 The gate includes strict Clippy, debug/release KATs, parser-backed SVG tests,
 MSRV checks, cross-target core compilation, per-format feature isolation,
-codec round trips, fuzz-harness compilation, nine bounded Kani proofs, RustSec,
+codec round trips, fuzz-harness compilation, eleven bounded Kani proofs, RustSec,
 cargo-deny, package inspection, unsafe/panic policy checks, and reproducible
 core archive comparison plus companion file-list checks. Independent pentest
 digests are retained under

@@ -9,8 +9,11 @@ changes belong to 2.0.
 
 ## Development Line
 
-`main` implements `2.0.0-alpha.5`. This source-only prerelease assembles the
-portable core, established-format provider, and recommended facade workflow:
+`main` implements `2.0.0-alpha.6`. This source-only prerelease assembles the
+portable core, optional caller storage, formats provider, and facade:
+
+- [allocator-free storage](HEAPLESS_CONTRACT.md) with exact command, path,
+  and pixel sizing, streamed SVG, and isolated link and allocation checks;
 
 - stateless, label-separated SHA-512 trait derivation;
 - private checked Q16.16 geometry;
@@ -45,9 +48,9 @@ portable core, established-format provider, and recommended facade workflow:
 - ordered per-family and aggregate debug/release pixel KATs plus parser-backed
   SVG checks;
 - focused catalog, layout, surface, SVG-writer, and format/writer fuzz targets
-  plus nine Kani harnesses;
+  plus eleven Kani harnesses;
 - source-size enforcement at 500 lines per Rust file;
-- portable core CI for WASM, AArch64 Linux, and 32-bit x86 Linux.
+- portable core CI for Cortex-M, WASM, AArch64 Linux, and 32-bit x86 Linux.
 
 The [artwork is frozen](STABILITY.md#artwork-freeze) at `46be99e` through
 stable 2.0.0, using `hashavatar/render/v2-alpha5`. Family
@@ -59,7 +62,7 @@ single layers, and representative dense stacks.
 
 The [renderer review](../security/pentest/v2.0.0-alpha.5-renderer.md) covers
 `813aa0c..46be99e`, not all alpha.5 work since alpha.4. The local website
-trial passed with all three crates unpacked from workspace archives.
+trial for alpha.5 passed with all three crates unpacked from workspace archives.
 Closing alpha.5 still requires the full milestone record and green GitHub
 CI, CodeQL, and downstream checks on the final candidate.
 
@@ -81,10 +84,10 @@ digest under
 | Workspace resolver | Cargo resolver `3` |
 | CodeQL | GitHub default setup |
 | Unsafe Rust | Forbidden in first-party library code |
-| Alpha.5 identity mode | Domain-separated SHA-512 with owned redacted identity |
-| Alpha.5 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
-| Alpha.5 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10 |
-| Alpha.5 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
+| Alpha.6 identity mode | Domain-separated SHA-512 with owned redacted identity |
+| Alpha.6 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
+| Alpha.6 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10 |
+| Alpha.6 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
 
 Version details live in [release notes](../release-notes/) and the
 [changelog](../CHANGELOG.md).

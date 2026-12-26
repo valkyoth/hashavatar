@@ -52,6 +52,7 @@ jobs:
       matrix:
         target:
           - wasm32-unknown-unknown
+          - thumbv7em-none-eabihf
           - aarch64-unknown-linux-gnu
           - i686-unknown-linux-gnu
 
@@ -63,4 +64,10 @@ jobs:
         run: rustup target add ${{ matrix.target }}
 
       - name: Check portable core
-        run: cargo check -p hashavatar-core --target ${{ matrix.target }} --no-default-features
+        run: |
+          cargo check --locked -p hashavatar-core --target ${{ matrix.target }}
+          cargo check --locked -p hashavatar-heapless --target ${{ matrix.target }} --no-default-features
+
+      - name: Link without a global allocator
+        if: matrix.target == 'thumbv7em-none-eabihf' || matrix.target == 'wasm32-unknown-unknown'
+        run: scripts/check_heapless.sh ${{ matrix.target }}

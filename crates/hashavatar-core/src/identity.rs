@@ -1,5 +1,5 @@
-use sanitization::{Secret, SecretVec};
-use sanitization_crypto_interop::sha2::sha512_digest;
+use crate::keys::{SanitizedSha512, update_component};
+use sanitization::Secret;
 
 use crate::{
     AvatarError, DEFAULT_STYLE_VERSION, DEFAULT_TENANT, IdentityCacheKey, IdentityComponent,
@@ -44,19 +44,13 @@ impl AvatarIdentity {
             MAX_NAMESPACE_COMPONENT_BYTES,
         )?;
 
-        let capacity = component_size(IDENTITY_DOMAIN)?
-            .checked_add(component_size(tenant)?)
-            .and_then(|value| value.checked_add(component_size(style_version).ok()?))
-            .and_then(|value| value.checked_add(component_size(input).ok()?))
-            .ok_or(AvatarError::NumericRange)?;
-        let mut preimage =
-            SecretVec::try_with_capacity(capacity).map_err(|_| AvatarError::Allocation)?;
-        append_component(&mut preimage, IDENTITY_DOMAIN)?;
-        append_component(&mut preimage, tenant)?;
-        append_component(&mut preimage, style_version)?;
-        append_component(&mut preimage, input)?;
+        let mut hasher = SanitizedSha512::new();
+        update_component(&mut hasher, IDENTITY_DOMAIN)?;
+        update_component(&mut hasher, tenant)?;
+        update_component(&mut hasher, style_version)?;
+        update_component(&mut hasher, input)?;
         Ok(Self {
-            digest: Secret::new(preimage.with_secret(sha512_digest)),
+            digest: Secret::new(hasher.finalize()),
         })
     }
 
@@ -76,13 +70,13 @@ impl core::fmt::Debug for AvatarIdentity {
     }
 }
 
-pub(crate) struct TraitDeriver {
-    identity: AvatarIdentity,
+pub(crate) struct TraitDeriver<'a> {
+    identity: &'a AvatarIdentity,
     style_seed: u64,
 }
 
-impl TraitDeriver {
-    pub(crate) const fn new(identity: AvatarIdentity, style_seed: u64) -> Self {
+impl<'a> TraitDeriver<'a> {
+    pub(crate) const fn new(identity: &'a AvatarIdentity, style_seed: u64) -> Self {
         Self {
             identity,
             style_seed,
@@ -100,29 +94,17 @@ impl TraitDeriver {
     fn sample_components(&self, scope: Option<&[u8]>, label: &[u8]) -> Result<u16, AvatarError> {
         let seed = self.style_seed.to_le_bytes();
         let counter = 0_u32.to_le_bytes();
-        let mut capacity = component_size(TRAIT_DOMAIN)?
-            .checked_add(component_size(&[0_u8; 64])?)
-            .and_then(|value| value.checked_add(component_size(&seed).ok()?))
-            .and_then(|value| value.checked_add(component_size(label).ok()?))
-            .and_then(|value| value.checked_add(component_size(&counter).ok()?))
-            .ok_or(AvatarError::NumericRange)?;
-        if let Some(scope) = scope {
-            capacity = capacity
-                .checked_add(component_size(scope)?)
-                .ok_or(AvatarError::NumericRange)?;
-        }
-        let mut preimage =
-            SecretVec::try_with_capacity(capacity).map_err(|_| AvatarError::Allocation)?;
-        append_component(&mut preimage, TRAIT_DOMAIN)?;
+        let mut hasher = SanitizedSha512::new();
+        update_component(&mut hasher, TRAIT_DOMAIN)?;
         self.identity
-            .with_digest(|digest| append_component(&mut preimage, digest))?;
-        append_component(&mut preimage, &seed)?;
+            .with_digest(|digest| update_component(&mut hasher, digest))?;
+        update_component(&mut hasher, &seed)?;
         if let Some(scope) = scope {
-            append_component(&mut preimage, scope)?;
+            update_component(&mut hasher, scope)?;
         }
-        append_component(&mut preimage, label)?;
-        append_component(&mut preimage, &counter)?;
-        let digest = Secret::new(preimage.with_secret(sha512_digest));
+        update_component(&mut hasher, label)?;
+        update_component(&mut hasher, &counter)?;
+        let digest = Secret::new(hasher.finalize());
         digest.with_secret(|digest| {
             let first = digest.first().copied().ok_or(AvatarError::NumericRange)?;
             let second = digest.get(1).copied().ok_or(AvatarError::NumericRange)?;
@@ -131,7 +113,7 @@ impl TraitDeriver {
     }
 
     pub(crate) const fn identity(&self) -> &AvatarIdentity {
-        &self.identity
+        self.identity
     }
 }
 
@@ -147,29 +129,14 @@ fn validate_component(
     }
 }
 
-fn component_size(bytes: &[u8]) -> Result<usize, AvatarError> {
-    core::mem::size_of::<u64>()
-        .checked_add(bytes.len())
-        .ok_or(AvatarError::NumericRange)
-}
-
-fn append_component(preimage: &mut SecretVec, bytes: &[u8]) -> Result<(), AvatarError> {
-    let length = u64::try_from(bytes.len()).map_err(|_| AvatarError::NumericRange)?;
-    preimage.extend_from_slice(&length.to_le_bytes());
-    preimage.extend_from_slice(bytes);
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn labels_are_independent_and_stable() -> Result<(), AvatarError> {
-        let deriver = TraitDeriver::new(
-            AvatarIdentity::with_namespace(b"public", b"v2-alpha2", b"alpha-cat")?,
-            7,
-        );
+        let identity = AvatarIdentity::with_namespace(b"public", b"v2-alpha2", b"alpha-cat")?;
+        let deriver = TraitDeriver::new(&identity, 7);
         assert_eq!(deriver.sample(b"head-width"), deriver.sample(b"head-width"));
         assert_ne!(
             deriver.sample(b"head-width"),
@@ -180,8 +147,10 @@ mod tests {
 
     #[test]
     fn namespace_components_are_unambiguous() -> Result<(), AvatarError> {
-        let a = TraitDeriver::new(AvatarIdentity::with_namespace(b"a\0b", b"c", b"id")?, 0);
-        let b = TraitDeriver::new(AvatarIdentity::with_namespace(b"a", b"b\0c", b"id")?, 0);
+        let a = AvatarIdentity::with_namespace(b"a\0b", b"c", b"id")?;
+        let a = TraitDeriver::new(&a, 0);
+        let b = AvatarIdentity::with_namespace(b"a", b"b\0c", b"id")?;
+        let b = TraitDeriver::new(&b, 0);
         assert_ne!(a.sample(b"head-width"), b.sample(b"head-width"));
         Ok(())
     }

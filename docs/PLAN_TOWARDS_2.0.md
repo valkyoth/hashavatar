@@ -811,7 +811,8 @@ reported.
 
 **Status:** Artwork approved and frozen at `46be99e`. The renderer review
 and local packaged website trial passed. Full milestone evidence and green
-GitHub checks are still required before beginning alpha.6.
+GitHub checks remain outstanding for milestone sign-off. The maintainer
+requested that alpha.6 implementation proceed separately.
 
 **Goal:** Assemble the portable core, established formats baseline, and facade
 before adding the remaining isolated 2.0 components.
@@ -835,7 +836,8 @@ pixels.
 
 ### v2.0.0-alpha.6 - Heapless Caller Storage
 
-**Status:** Planned.
+**Status:** Implemented for local testing. See the [storage contract](HEAPLESS_CONTRACT.md).
+External checks and downstream approval remain pending.
 
 **Goal:** Support deterministic rendering without a global allocator while
 keeping scene authoring and storage layouts controlled by core.

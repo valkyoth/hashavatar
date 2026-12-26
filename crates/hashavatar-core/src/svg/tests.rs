@@ -3,6 +3,7 @@ use core::fmt::Write;
 use super::*;
 use crate::CatRequest;
 
+#[cfg(feature = "alloc")]
 #[test]
 fn square_fragment_contains_overhanging_pattern_strokes() -> Result<(), AvatarError> {
     use crate::{AvatarBackground, AvatarKind, AvatarRequest, AvatarShape, AvatarStyle};
@@ -35,6 +36,7 @@ fn square_fragment_contains_overhanging_pattern_strokes() -> Result<(), AvatarEr
     Ok(())
 }
 
+#[cfg(feature = "alloc")]
 #[test]
 fn document_and_fragment_are_well_formed() -> Result<(), AvatarError> {
     let prepared = CatRequest::new(128, 128, 0, b"svg-fixture")?.prepare()?;

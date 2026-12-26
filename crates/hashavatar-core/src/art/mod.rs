@@ -8,20 +8,18 @@ pub(crate) mod util;
 
 use self::{brush::Brush, rig::Rig};
 use crate::{
-    AvatarError, AvatarTraitVector, AvatarZBand, LayoutReport, ResolvedStyle, scene::Scene,
+    AvatarError, AvatarTraitVector, AvatarZBand, LayoutReport, ResolvedStyle, scene::SceneSink,
 };
 
 pub(crate) fn compile_avatar_scene(
-    width: u32,
-    height: u32,
+    scene: &mut dyn SceneSink,
     style: ResolvedStyle,
     layout: &LayoutReport,
     traits: AvatarTraitVector,
-) -> Result<Scene, AvatarError> {
-    let mut scene = Scene::new(width, height)?;
-    let frame = frame::begin(&mut scene, style.shape())?;
-    background::compile(&mut scene, style, traits)?;
-    let mut brush = Brush::new(&mut scene)?;
+) -> Result<(), AvatarError> {
+    let frame = frame::begin(scene, style.shape())?;
+    background::compile(scene, style, traits)?;
+    let mut brush = Brush::new(scene)?;
     let rig = Rig::new(style, traits);
     if let Some(anchors) = layout.anchors() {
         let face = anchors.into();
@@ -32,6 +30,5 @@ pub(crate) fn compile_avatar_scene(
     } else {
         families::object(&mut brush, rig)?;
     }
-    frame::finish(&mut scene, frame)?;
-    Ok(scene)
+    frame::finish(scene, frame)
 }

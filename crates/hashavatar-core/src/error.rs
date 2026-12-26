@@ -47,8 +47,26 @@ pub enum AvatarError {
     NumericRange,
     /// The private scene failed validation before execution.
     InvalidScene,
+    /// The caller's scene storage was too small. Both required counts are exact.
+    SceneCapacityExceeded {
+        /// Required command slots.
+        required_commands: usize,
+        /// Required path slots.
+        required_paths: usize,
+        /// Supplied command slots.
+        available_commands: usize,
+        /// Supplied path slots.
+        available_paths: usize,
+    },
     /// A caller-provided RGBA8 surface has an invalid stride or buffer length.
     InvalidSurface,
+    /// The caller's tightly packed pixel buffer is too short.
+    PixelCapacityExceeded {
+        /// Exact required byte count.
+        required: usize,
+        /// Supplied byte count.
+        available: usize,
+    },
     /// SVG document or fragment options failed validation.
     InvalidSvgOptions,
     /// Writing the internally bounded SVG string failed.
@@ -100,6 +118,22 @@ impl fmt::Display for AvatarError {
             Self::Allocation => formatter.write_str("bounded avatar allocation failed"),
             Self::NumericRange => formatter.write_str("avatar geometry exceeded numeric limits"),
             Self::InvalidScene => formatter.write_str("canonical avatar scene validation failed"),
+            Self::SceneCapacityExceeded {
+                required_commands,
+                required_paths,
+                available_commands,
+                available_paths,
+            } => write!(
+                formatter,
+                "scene needs {required_commands} command and {required_paths} path slots; supplied {available_commands} and {available_paths}"
+            ),
+            Self::PixelCapacityExceeded {
+                required,
+                available,
+            } => write!(
+                formatter,
+                "RGBA8 needs {required} bytes; supplied {available}"
+            ),
             Self::InvalidSurface => formatter.write_str("caller RGBA8 surface is invalid"),
             Self::InvalidSvgOptions => formatter.write_str("canonical SVG options are invalid"),
             Self::SvgWrite => formatter.write_str("canonical SVG construction failed"),

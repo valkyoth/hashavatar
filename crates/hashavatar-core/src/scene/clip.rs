@@ -1,9 +1,9 @@
-use super::{Clip, Scene, validate_point, validate_rect};
+use super::{Clip, SceneView, validate_point, validate_rect};
 use crate::{AvatarError, fixed::Fixed, geometry::Rect};
 
 pub(super) fn validate_clip(
     clip: Clip,
-    scene: &Scene,
+    scene: &SceneView<'_>,
     minimum: Fixed,
     maximum: Fixed,
 ) -> Result<(), AvatarError> {
@@ -41,7 +41,7 @@ pub(super) fn validate_clip(
     }
 }
 
-pub(super) fn clip_test_cost(clip: Clip, scene: &Scene) -> Result<u64, AvatarError> {
+pub(super) fn clip_test_cost(clip: Clip, scene: &SceneView<'_>) -> Result<u64, AvatarError> {
     match clip {
         Clip::Rect(_) | Clip::Ellipse { .. } => Ok(1),
         Clip::Path { path_index, .. } => u64::try_from(scene.path(path_index)?.point_count())

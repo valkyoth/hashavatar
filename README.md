@@ -28,14 +28,14 @@
 # hashavatar
 
 `hashavatar` is the recommended facade for deterministic avatar generation.
-The `2.0.0-alpha.5` source tree combines the portable canonical renderer with
+The `2.0.0-alpha.6` source tree combines the portable canonical renderer with
 an isolated established-format provider. All 31 families, 13 backgrounds, five
 frames, typed palettes, expressions, and multi-accessory stacks compile to one
 private validated Q16.16 scene used by CPU RGBA8 and SVG.
 
 Lossless WebP is enabled by default. PNG, JPEG, and GIF are explicit features
 owned by `hashavatar-formats`; `hashavatar-core` remains codec-free
-`no_std + alloc`. Hashavatar has no filesystem API, CLI, server, async runtime,
+`no_std` with optional `alloc`. Hashavatar has no filesystem API, CLI, server, async runtime,
 user-supplied SVG, or HTTP policy.
 
 ## Rust Version Support
@@ -54,7 +54,7 @@ The latest crates.io release is `1.3.1`, maintained on
 are tested through GitHub and `hashavatar-website`; prereleases are neither
 tagged nor uploaded to crates.io.
 
-To test alpha.5 from a local checkout:
+To test alpha.6 from a local checkout:
 
 ```toml
 [dependencies]
@@ -296,16 +296,43 @@ caller-supplied encoder build ID. See the
 admission and concurrency policy. A caller serving untrusted traffic must
 still enforce process-wide concurrency and rate limits.
 
+## Without A Global Allocator
+
+Use the separate `hashavatar-heapless` crate, not the facade with codecs disabled.
+It renders the same pixels into buffers you supply.
+
+```toml
+[dependencies]
+hashavatar-heapless = { path = "../hashavatar/crates/hashavatar-heapless" }
+```
+
+```rust
+use hashavatar_heapless::{AvatarRequest, AvatarStyle, Workspace};
+
+let request = AvatarRequest::new(64, 64, 7, b"example", AvatarStyle::default())?;
+let mut workspace = Workspace::new();
+let mut pixels = [0; 64 * 64 * 4];
+let rgba = workspace.render(&request, &mut pixels)?;
+assert_eq!(rgba.len(), 16_384);
+# Ok::<(), hashavatar_heapless::AvatarError>(())
+```
+
+The workspace can be reused. Size it with `Workspace::BYTES`, plus pixel
+storage and stack space. Short capacity returns a typed error before any pixel
+writes. For smaller workspaces, padded rows, SVG streaming, and Cargo feature
+isolation, see the [caller storage contract](docs/HEAPLESS_CONTRACT.md).
+
 ## Crates
 
-| Package | Alpha.5 role |
+| Package | Alpha.6 role |
 | --- | --- |
 | `hashavatar` | Recommended facade, default WebP workflow, and common import path |
-| `hashavatar-core` | `no_std + alloc` identity, catalog, keys, scene, CPU RGBA8, and SVG |
+| `hashavatar-core` | `no_std` identity, catalog, keys, scene, CPU RGBA8, and SVG |
+| `hashavatar-heapless` | Caller-owned scene slots, raster scratch, RGBA8 and streamed SVG without allocation |
 | `hashavatar-formats` | `std` writer/owned WebP, PNG, JPEG, and GIF encoding boundary |
 
 The private scene representation is not a general graphics API. Future schema,
-heapless, AVIF, and GPU packages will consume narrow reviewed boundaries
+AVIF, and GPU packages will consume narrow reviewed boundaries
 without making internal scene layout a compatibility promise.
 
 ## Security Boundaries
@@ -316,11 +343,11 @@ components but does not stop offline guessing of low-entropy identifiers.
 Applications handling sensitive email addresses, usernames, or internal IDs
 should pass a domain-separated keyed pseudonym rather than the original value.
 
-`sanitization` guards temporary preimages, derived digest storage, reusable
+Hash inputs are streamed. `sanitization` guards derived digest storage, reusable
 Hashavatar-owned RGBA storage, failed owned-encoding buffers, and JPEG
 conversion scratch. Successful RGBA, SVG, and encoded bytes are caller-owned
-public output. Codec-owned buffers cannot be wiped by Hashavatar. Allocation
-timing can reveal bounded input length, and render time can reveal visual
+public output. Codec-owned buffers cannot be wiped by Hashavatar. Hashing
+time can reveal bounded input length, and render time can reveal visual
 complexity. See [Security Controls](docs/SECURITY_CONTROLS.md) for exact
 guarantees and accepted limitations.
 

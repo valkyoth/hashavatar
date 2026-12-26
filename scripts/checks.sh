@@ -24,6 +24,9 @@ scripts/test-dependency-policy.sh
 echo "checks: format feature isolation"
 scripts/check_format_features.sh
 
+echo "checks: isolated caller storage"
+scripts/check_heapless.sh
+
 echo "checks: source size"
 scripts/validate-source-size.sh
 
@@ -50,6 +53,7 @@ if command -v rustup >/dev/null 2>&1; then
     fi
     cargo +1.90.0 check --workspace --all-targets --all-features
     cargo +1.90.0 check --workspace --all-targets --no-default-features
+    cargo +1.90.0 test --locked -p hashavatar-heapless --no-default-features
 else
     echo "checks: rustup is required for MSRV compatibility checks" >&2
     exit 1

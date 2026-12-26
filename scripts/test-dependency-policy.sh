@@ -5,7 +5,7 @@ root="$(pwd)"
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"
-for package in . crates/hashavatar-core crates/hashavatar-formats; do
+for package in . crates/hashavatar-core crates/hashavatar-formats crates/hashavatar-heapless; do
     mkdir -p "$package/src"
     cp "$root/$package/Cargo.toml" "$package/Cargo.toml"
     touch "$package/src/lib.rs"
@@ -30,7 +30,7 @@ for section in dependencies dev-dependencies build-dependencies; do
     printf '\n[target."cfg(windows)".%s]\nunreviewed = "1"\n' "$section" >> "$core"
     expect_rejection "extra $section entry"
 done
-sed 's/^sanitization.workspace = true/sanitizer = { package = "sanitization", version = "2" }/' "$root/$core" > "$core"
+sed -e 's|sanitization/alloc|sanitizer/alloc|' -e 's/^sanitization.workspace = true/sanitizer = { package = "sanitization", version = "2" }/' "$root/$core" > "$core"
 expect_rejection "renamed dependency"
 sed 's/^\[dev-dependencies\]$/[build-dependencies]/' "$root/$core" > "$core"
 expect_rejection "changed dependency kind"

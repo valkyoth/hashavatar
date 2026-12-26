@@ -1,13 +1,13 @@
 //! Canonical rendering core for the Hashavatar 2.0 development line.
 //!
-//! Alpha.5 adds owned prepared requests, public cache keys, resource budgets,
-//! and reusable caller-controlled raster storage to the complete canonical
-//! renderer. Identity-derived traits are stateless, geometry and scene layouts
-//! stay private, and CPU RGBA8 and SVG execute the same validated scene.
+//! Owned output uses the default `alloc` feature. With defaults disabled,
+//! callers can render into existing surfaces and stream SVG without an
+//! allocator. The optional `heapless` feature admits caller-owned scene storage.
 
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(any(feature = "alloc", test))]
 extern crate alloc;
 
 mod art;
@@ -18,6 +18,8 @@ mod catalog;
 mod error;
 mod fixed;
 mod geometry;
+#[cfg(feature = "heapless")]
+pub mod heapless;
 mod identity;
 mod keys;
 mod layout;
@@ -25,6 +27,7 @@ mod paint;
 mod raster;
 mod rasterize;
 mod scene;
+#[cfg(feature = "alloc")]
 mod scratch;
 mod style;
 mod svg;
@@ -45,8 +48,11 @@ pub use self::layout::{
     AccessoryLayoutDecision, AvatarAnchorPoint, AvatarAnchorSet, AvatarZBand,
     ExpressionLayoutDecision, LayoutDisposition, LayoutReport, ResolvedStyle,
 };
-pub use self::raster::{CanonicalRgbaImage, PixelDigest, RgbaSurfaceMut};
+#[cfg(feature = "alloc")]
+pub use self::raster::CanonicalRgbaImage;
+pub use self::raster::{PixelDigest, RgbaSurfaceMut};
 pub use self::scene::SceneReport;
+#[cfg(feature = "alloc")]
 pub use self::scratch::ReusableRgbaBuffer;
 pub use self::style::{
     AccessoryStack, AvatarAccessory, AvatarAccessorySlot, AvatarColorRoles, AvatarExpression,

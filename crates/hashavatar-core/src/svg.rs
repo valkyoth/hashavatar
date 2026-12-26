@@ -1,3 +1,4 @@
+#[cfg(feature = "alloc")]
 use alloc::string::String;
 use core::fmt::Write;
 
@@ -11,17 +12,20 @@ use crate::{
     fixed::{Fixed, write_decimal},
     geometry::{FillRule, Path, Point, Rect},
     paint::{Color, Paint, div_255_round},
-    scene::{Command, MAX_STACK_DEPTH, Scene, Stroke},
+    scene::{Command, MAX_STACK_DEPTH, SceneView, Stroke},
 };
 
+#[cfg(feature = "alloc")]
 const SVG_CAPACITY: usize = crate::MAX_SVG_OUTPUT_BYTES;
 
-pub(crate) fn render_scene_svg(scene: &Scene) -> Result<String, AvatarError> {
+#[cfg(feature = "alloc")]
+pub(crate) fn render_scene_svg(scene: &SceneView<'_>) -> Result<String, AvatarError> {
     render_scene_svg_with(scene, SvgOptions::default())
 }
 
+#[cfg(feature = "alloc")]
 pub(crate) fn render_scene_svg_with(
-    scene: &Scene,
+    scene: &SceneView<'_>,
     options: SvgOptions<'_>,
 ) -> Result<String, AvatarError> {
     let mut output = SvgBuffer::new()?;
@@ -30,7 +34,7 @@ pub(crate) fn render_scene_svg_with(
 }
 
 pub(crate) fn write_scene_svg(
-    scene: &Scene,
+    scene: &SceneView<'_>,
     output: &mut impl Write,
     options: SvgOptions<'_>,
 ) -> Result<(), AvatarError> {
@@ -40,7 +44,7 @@ pub(crate) fn write_scene_svg(
     let mut opacity_stack = [u8::MAX; MAX_STACK_DEPTH];
     let mut opacity_depth = 0_usize;
     let mut opacity = u8::MAX;
-    for (index, command) in scene.commands()?.iter().enumerate() {
+    for (index, command) in scene.commands()?.enumerate() {
         match *command {
             Command::PushOpacity(value) => {
                 let slot = opacity_stack
@@ -72,7 +76,7 @@ pub(crate) fn write_scene_svg(
 
 fn write_opening(
     output: &mut impl Write,
-    scene: &Scene,
+    scene: &SceneView<'_>,
     options: SvgOptions<'_>,
 ) -> Result<(), AvatarError> {
     match options.mode {
@@ -109,7 +113,7 @@ fn write_opening(
 
 fn write_command(
     output: &mut impl Write,
-    scene: &Scene,
+    scene: &SceneView<'_>,
     prefix: &str,
     index: usize,
     command: Command,
@@ -440,10 +444,12 @@ fn write_escaped(output: &mut impl Write, value: &str) -> Result<(), AvatarError
     Ok(())
 }
 
+#[cfg(feature = "alloc")]
 struct SvgBuffer {
     inner: String,
 }
 
+#[cfg(feature = "alloc")]
 impl SvgBuffer {
     fn new() -> Result<Self, AvatarError> {
         let mut inner = String::new();
@@ -458,6 +464,7 @@ impl SvgBuffer {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Write for SvgBuffer {
     fn write_str(&mut self, value: &str) -> core::fmt::Result {
         let length = self

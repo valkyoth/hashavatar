@@ -10,6 +10,16 @@ format boundaries. Pixels intentionally differ from 1.x, while family-aware
 colors and defining silhouettes preserve the recognizable subject and visual
 intent of each 1.3 family.
 
+## Alpha.6 Trial
+
+Update exact alpha.5 dependency pins to `=2.0.0-alpha.6` for the local facade
+and `=0.1.0-alpha.6` for direct companions. Applications using the facade
+need no storage changes. Direct core consumers disabling defaults must
+enable `alloc` for owned images, SVG strings, reusable buffers and `to_hex`.
+For a binary without a global allocator, use the
+[caller storage adapter](HEAPLESS_CONTRACT.md) alone. No asset-key or
+artwork migration is required from the approved alpha.5 baseline.
+
 ## Alpha.5 Trial
 
 Replace the 1.x builder or free function with one prepared request:

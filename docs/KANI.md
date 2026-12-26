@@ -5,7 +5,7 @@ contracts in `hashavatar-core`. These proofs complement tests and fuzzing; they
 are not whole-crate formal verification and do not prove SHA-512 internals.
 
 - Source: `crates/hashavatar-core/src/kani_proofs.rs`
-- Current admitted harness count: `9`.
+- Current admitted harness count: `11`.
 - Pinned tool: `cargo-kani 0.69.0`
 - Toolchain: Rust `1.90.0-x86_64-unknown-linux-gnu`
 
@@ -13,6 +13,10 @@ The harnesses cover exact dimension admission, Q16.16 unit conversion,
 bounded fixed-point interpolation, pixel-center rounding, exact RGBA resource
 accounting, source-over canonicalization, opacity multiplication bounds,
 catalog byte-selection bounds, and fail-closed accessory-stack capacity.
+The heapless harnesses check exact slot admission for zero to two available
+slots with byte-sized required counts, and bounded path-index advancement
+with an arbitrary starting count. They run with core defaults disabled and
+`heapless` enabled.
 
 The proof script prefers the workspace installation in `target/tools` and
 falls back to `cargo kani`. To install the pinned verifier alongside the

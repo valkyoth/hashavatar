@@ -9,11 +9,15 @@ import json, sys
 expected = {
     "hashavatar": {
         "normal": ["hashavatar-core", "hashavatar-formats"],
-        "dev": ["roxmltree", "sanitization-crypto-interop"],
+        "dev": ["hashavatar-heapless", "roxmltree", "sanitization-crypto-interop"],
     },
     "hashavatar-core": {
-        "normal": ["sanitization", "sanitization-crypto-interop"],
+        "normal": ["sanitization", "sanitization-crypto-interop", "sha2"],
         "dev": ["roxmltree"],
+    },
+    "hashavatar-heapless": {
+        "normal": ["hashavatar-core"],
+        "dev": ["stats_alloc"],
     },
     "hashavatar-formats": {
         "normal": ["hashavatar-core", "image", "sanitization", "sanitization-crypto-interop"],

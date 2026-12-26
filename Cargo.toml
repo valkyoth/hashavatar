@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/hashavatar-core", "crates/hashavatar-formats"]
+members = [".", "crates/hashavatar-core", "crates/hashavatar-formats", "crates/hashavatar-heapless"]
 default-members = ["."]
 exclude = ["fuzz"]
 resolver = "3"
@@ -12,7 +12,7 @@ repository = "https://github.com/valkyoth/hashavatar"
 
 [workspace.dependencies]
 roxmltree = "0.21.3"
-sanitization = { version = "2.2.2", default-features = false, features = ["alloc"] }
+sanitization = { version = "2.2.2", default-features = false }
 sanitization-crypto-interop = { version = "2.2.2", default-features = false, features = ["sha2"] }
 
 [workspace.lints.rust]
@@ -37,7 +37,7 @@ panic = "abort"
 
 [package]
 name = "hashavatar"
-version = "2.0.0-alpha.5"
+version = "2.0.0-alpha.6"
 edition.workspace = true
 rust-version.workspace = true
 description = "Security-oriented deterministic procedural avatar rendering facade"
@@ -56,8 +56,8 @@ exclude = [
 ]
 
 [dependencies]
-hashavatar-core = { path = "crates/hashavatar-core", version = "0.1.0-alpha.5" }
-hashavatar-formats = { path = "crates/hashavatar-formats", version = "0.1.0-alpha.5", default-features = false, optional = true }
+hashavatar-core = { path = "crates/hashavatar-core", version = "0.1.0-alpha.6" }
+hashavatar-formats = { path = "crates/hashavatar-formats", version = "0.1.0-alpha.6", default-features = false, optional = true }
 
 [features]
 default = ["webp"]
@@ -68,6 +68,7 @@ gif = ["dep:hashavatar-formats", "hashavatar-formats/gif"]
 all-formats = ["webp", "png", "jpeg", "gif"]
 
 [dev-dependencies]
+hashavatar-heapless = { path = "crates/hashavatar-heapless", version = "0.1.0-alpha.6" }
 roxmltree.workspace = true
 sanitization-crypto-interop.workspace = true
 

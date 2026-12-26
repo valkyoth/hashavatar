@@ -1,13 +1,17 @@
 mod compiler;
 
 use self::compiler::compile_scene;
+#[cfg(feature = "alloc")]
 use crate::{
-    AvatarError, AvatarIdentity, CanonicalRgbaImage, MAX_IDENTITY_BYTES,
-    MAX_NAMESPACE_COMPONENT_BYTES, RgbaSurfaceMut, SceneReport, SvgOptions,
-    identity::TraitDeriver,
-    raster::{render_scene, render_scene_into},
-    scene::Scene,
-    svg::{render_scene_svg, render_scene_svg_with, write_scene_svg},
+    CanonicalRgbaImage,
+    raster::render_scene,
+    svg::{render_scene_svg, render_scene_svg_with},
+};
+
+use crate::{
+    AvatarError, AvatarIdentity, MAX_IDENTITY_BYTES, MAX_NAMESPACE_COMPONENT_BYTES, RgbaSurfaceMut,
+    SceneReport, SvgOptions, identity::TraitDeriver, raster::render_scene_into, scene::Scene,
+    svg::write_scene_svg,
 };
 
 const DEFAULT_TENANT: &[u8] = b"public";
@@ -69,7 +73,7 @@ impl<'a> CatRequest<'a> {
     /// Derives stateless traits and compiles one validated Cat scene.
     pub fn prepare(self) -> Result<PreparedCat, AvatarError> {
         let identity = AvatarIdentity::with_namespace(self.tenant, self.style_version, self.input)?;
-        let deriver = TraitDeriver::new(identity, self.style_seed);
+        let deriver = TraitDeriver::new(&identity, self.style_seed);
         let traits = CatTraitVector::derive(&deriver)?;
         let scene = compile_scene(self.width, self.height, traits)?;
         let report = scene.validate()?;
@@ -211,8 +215,9 @@ impl PreparedCat {
     }
 
     /// Executes the canonical safe-Rust CPU rasterizer as straight-alpha RGBA8.
+    #[cfg(feature = "alloc")]
     pub fn render_rgba(&self) -> Result<CanonicalRgbaImage, AvatarError> {
-        render_scene(&self.scene)
+        render_scene(&self.scene.view())
     }
 
     /// Executes into a validated caller-owned RGBA8 surface.
@@ -220,20 +225,22 @@ impl PreparedCat {
     /// Validation occurs before visible bytes are changed. An execution error
     /// may leave visible pixels partially modified; row padding is preserved.
     pub fn render_into(&self, surface: &mut RgbaSurfaceMut<'_>) -> Result<(), AvatarError> {
-        render_scene_into(&self.scene, surface)
+        render_scene_into(&self.scene.view(), surface)
     }
 
     /// Serializes the same canonical scene as deterministic SVG.
+    #[cfg(feature = "alloc")]
     pub fn render_svg(&self) -> Result<alloc::string::String, AvatarError> {
-        render_scene_svg(&self.scene)
+        render_scene_svg(&self.scene.view())
     }
 
     /// Serializes the scene using validated document or fragment options.
+    #[cfg(feature = "alloc")]
     pub fn render_svg_with(
         &self,
         options: SvgOptions<'_>,
     ) -> Result<alloc::string::String, AvatarError> {
-        render_scene_svg_with(&self.scene, options)
+        render_scene_svg_with(&self.scene.view(), options)
     }
 
     /// Streams SVG to a [`core::fmt::Write`] destination.
@@ -245,7 +252,7 @@ impl PreparedCat {
         writer: &mut impl core::fmt::Write,
         options: SvgOptions<'_>,
     ) -> Result<(), AvatarError> {
-        write_scene_svg(&self.scene, writer, options)
+        write_scene_svg(&self.scene.view(), writer, options)
     }
 }
 
@@ -256,7 +263,7 @@ fn validate_request(
     style_version: &[u8],
     input: &[u8],
 ) -> Result<(), AvatarError> {
-    let _ = Scene::new(width, height)?;
+    crate::scene::validate_dimensions(width, height)?;
     if input.len() > MAX_IDENTITY_BYTES {
         return Err(AvatarError::IdentityComponentTooLong {
             component: crate::IdentityComponent::Input,

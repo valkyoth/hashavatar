@@ -114,3 +114,59 @@ fn alpha_multiplication_stays_bounded() {
     let output = color.with_opacity(kani::any::<u8>());
     assert!(output.alpha <= color.alpha);
 }
+
+#[cfg(feature = "heapless")]
+#[kani::proof]
+fn borrowed_scene_rejects_insufficient_slots() {
+    use crate::scene::storage::{BorrowedScene, CommandSlot, PathSlot};
+    let mut commands = [CommandSlot::EMPTY; 2];
+    let mut paths = [PathSlot::EMPTY; 2];
+    let c = usize::from(kani::any::<u8>() % 3);
+    let p = usize::from(kani::any::<u8>() % 3);
+    let required_commands = usize::from(kani::any::<u8>());
+    let required_paths = usize::from(kani::any::<u8>());
+    let mut scene = BorrowedScene::with_slots(
+        64,
+        64,
+        commands.get_mut(..c).unwrap_or_default(),
+        paths.get_mut(..p).unwrap_or_default(),
+    )
+    .unwrap_or_else(|_| unreachable!());
+    scene.command_count = required_commands;
+    scene.path_count = required_paths;
+    let result = scene.finish();
+    if required_commands <= c && required_paths <= p {
+        assert!(result.is_ok());
+    } else {
+        assert_eq!(
+            result.err(),
+            Some(crate::AvatarError::SceneCapacityExceeded {
+                required_commands,
+                required_paths,
+                available_commands: c,
+                available_paths: p,
+            })
+        );
+    }
+}
+
+#[cfg(feature = "heapless")]
+#[kani::proof]
+fn borrowed_path_index_stays_bounded() {
+    use crate::{
+        geometry::{MAX_PATHS, Path},
+        scene::{SceneSink, storage::BorrowedScene},
+    };
+    let mut scene =
+        BorrowedScene::with_slots(64, 64, &mut [], &mut []).unwrap_or_else(|_| unreachable!());
+    let index = kani::any::<usize>();
+    scene.path_count = index;
+    let result = scene.push_path(Path::EMPTY);
+    if index < MAX_PATHS {
+        assert_eq!(result.map(usize::from), Ok(index));
+        assert_eq!(scene.path_count, index + 1);
+    } else {
+        assert!(result.is_err());
+        assert_eq!(scene.path_count, index);
+    }
+}

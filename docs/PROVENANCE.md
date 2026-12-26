@@ -9,8 +9,10 @@ are implemented in `hashavatar-core`. The repository image under
 `.github/images/` is documentation artwork only and is excluded from package
 archives.
 
-Runtime dependencies provide secret-container cleanup and SHA-512 hashing;
-they do not provide avatar art. `roxmltree` is test/fuzz-only. Dependency
+Runtime dependencies provide secret-container cleanup, SHA-512 hashing and
+optional output codecs;
+they do not provide avatar art. `roxmltree` is test/fuzz-only and
+`stats_alloc` is test-only. Dependency
 licenses and notices are reviewed through `cargo-deny` and documented in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

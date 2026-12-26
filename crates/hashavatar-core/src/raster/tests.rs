@@ -1,4 +1,5 @@
 use super::*;
+use crate::scene::{Scene, SceneSink};
 
 #[test]
 fn surfaces_reject_short_stride_and_short_buffers() {
@@ -37,7 +38,7 @@ fn row_fills_match_point_sampling_without_writing_padding() -> Result<(), Avatar
         for trailing in [0, 3, 19] {
             let mut storage = alloc::vec![0xaa; 63 * stride + visible + trailing];
             let mut surface = RgbaSurfaceMut::new(&mut storage, 64, 64, stride)?;
-            render_scene_into(&scene, &mut surface)?;
+            render_scene_into(&scene.view(), &mut surface)?;
             for (y, row) in (0..64).zip(storage.chunks(stride)) {
                 let (pixels, padding) = row.split_at(visible);
                 for (x, pixel) in (0..64).zip(pixels.as_chunks::<4>().0) {

@@ -19,6 +19,11 @@ destination. `encode_to_writer_with_scratch` may leave caller-owned RGBA
 scratch containing complete or partially modified public pixels. Codec-owned
 temporary state is outside Hashavatar's cleanup control.
 
+Alpha.6 [caller storage](HEAPLESS_CONTRACT.md) failures never change output
+pixels. Scene slots can be partially populated on failure; only successful
+preparation yields an executable borrow. `StoredAvatar::write_svg` follows
+the same streaming contract as owned preparation.
+
 Once canonical raster execution begins, a later arithmetic or internal scene
 error may leave visible bytes partially modified. Row padding is never part of
 the renderer's write range. Retry with a fresh or intentionally reset surface.

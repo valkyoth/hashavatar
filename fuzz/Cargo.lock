@@ -159,7 +159,7 @@ dependencies = [
 
 [[package]]
 name = "hashavatar"
-version = "2.0.0-alpha.5"
+version = "2.0.0-alpha.6"
 dependencies = [
  "hashavatar-core",
  "hashavatar-formats",
@@ -167,15 +167,16 @@ dependencies = [
 
 [[package]]
 name = "hashavatar-core"
-version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 dependencies = [
  "sanitization",
  "sanitization-crypto-interop",
+ "sha2",
 ]
 
 [[package]]
 name = "hashavatar-formats"
-version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 dependencies = [
  "hashavatar-core",
  "image",
@@ -188,8 +189,16 @@ name = "hashavatar-fuzz"
 version = "0.0.0"
 dependencies = [
  "hashavatar",
+ "hashavatar-heapless",
  "libfuzzer-sys",
  "roxmltree",
+]
+
+[[package]]
+name = "hashavatar-heapless"
+version = "0.1.0-alpha.6"
+dependencies = [
+ "hashavatar-core",
 ]
 
 [[package]]

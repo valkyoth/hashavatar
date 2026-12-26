@@ -3,12 +3,12 @@ use crate::{
     AvatarError, AvatarShape,
     geometry::{FillRule, Path, Point},
     paint::{Color, Paint},
-    scene::{Clip, Command, Scene},
+    scene::{Clip, Command, SceneSink},
 };
 
 pub(super) struct Frame(bool);
 
-pub(super) fn begin(scene: &mut Scene, shape: AvatarShape) -> Result<Frame, AvatarError> {
+pub(super) fn begin(scene: &mut dyn SceneSink, shape: AvatarShape) -> Result<Frame, AvatarError> {
     let canvas = Canvas::new(scene)?;
     scene.push(Command::Fill(Paint::solid(Color::TRANSPARENT)))?;
     let clip = match shape {
@@ -52,14 +52,14 @@ pub(super) fn begin(scene: &mut Scene, shape: AvatarShape) -> Result<Frame, Avat
     Ok(Frame(true))
 }
 
-pub(super) fn finish(scene: &mut Scene, frame: Frame) -> Result<(), AvatarError> {
+pub(super) fn finish(scene: &mut dyn SceneSink, frame: Frame) -> Result<(), AvatarError> {
     if frame.0 {
         scene.push(Command::PopClip)?;
     }
     Ok(())
 }
 
-fn push_squircle(scene: &mut Scene, canvas: Canvas) -> Result<u8, AvatarError> {
+fn push_squircle(scene: &mut dyn SceneSink, canvas: Canvas) -> Result<u8, AvatarError> {
     let left = canvas.x(3)?;
     let right = canvas.x(97)?;
     let top = canvas.y(3)?;
@@ -91,7 +91,7 @@ fn push_squircle(scene: &mut Scene, canvas: Canvas) -> Result<u8, AvatarError> {
 }
 
 fn push_polygon(
-    scene: &mut Scene,
+    scene: &mut dyn SceneSink,
     canvas: Canvas,
     points: &[(i32, i32)],
 ) -> Result<u8, AvatarError> {

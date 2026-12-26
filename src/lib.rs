@@ -1,7 +1,8 @@
 //! Security-oriented facade for canonical Hashavatar rendering.
 //!
-//! `2.0.0-alpha.5` is a source-only development release. It adds the isolated
-//! established-format boundary and recommended prepared-request workflow.
+//! `2.0.0-alpha.6` is a source-only development release. This facade
+//! uses allocation even without codecs. For caller storage without a
+//! global allocator, use the separate `hashavatar-heapless` crate.
 //! The maintained crates.io line remains `1.3.x`.
 //!
 //! # Example
@@ -47,7 +48,7 @@ pub mod formats {
     pub use hashavatar_formats::*;
 }
 
-/// Common alpha.5 facade imports.
+/// Common facade imports.
 pub mod prelude {
     pub use crate::{
         AccessoryStack, AvatarAccessory, AvatarBackground, AvatarError, AvatarExpression,

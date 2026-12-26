@@ -18,7 +18,8 @@ Alpha.2 freezes evidence for one complete canonical renderer. Alpha.3 adds
 evidence for the existing 31-family, 13-background, five-frame catalog.
 Alpha.4 adds typed layered composition. Alpha.5 adds the prepared-request,
 resource, reusable-raster, key, established-format, and facade boundaries.
-Neither milestone is the final 2.0 public surface. The
+Alpha.6 adds optional caller storage and allocator-free execution.
+These are not the final 2.0 public surface. The
 following are intentional current contracts:
 
 - checked request bounds and typed failures;

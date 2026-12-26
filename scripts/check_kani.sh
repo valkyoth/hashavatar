@@ -67,12 +67,14 @@ pixel_center_is_inside_its_pixel
 validated_scene_report_has_exact_rgba_size
 source_over_channels_remain_canonical_bytes
 alpha_multiplication_stays_bounded
+borrowed_scene_rejects_insufficient_slots
+borrowed_path_index_stays_bounded
 "
 
 status=0
 for harness in $harnesses; do
     echo "Kani checks: harness $harness" >>"$log"
-    if cargo_kani -p hashavatar-core --harness "$harness" --no-default-features >>"$log" 2>&1; then
+    if cargo_kani -p hashavatar-core --harness "$harness" --no-default-features --features heapless >>"$log" 2>&1; then
         :
     else
         status="$?"

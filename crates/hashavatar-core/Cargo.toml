@@ -1,6 +1,6 @@
 [package]
 name = "hashavatar-core"
-version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 edition.workspace = true
 rust-version.workspace = true
 description = "Bounded canonical fixed-point rendering core for Hashavatar 2.0 alpha"
@@ -12,12 +12,15 @@ keywords = ["avatar", "graphics", "no-std", "svg"]
 categories = ["multimedia::images", "graphics", "no-std"]
 
 [features]
-default = []
+default = ["alloc"]
+alloc = ["sanitization/alloc", "dep:sanitization-crypto-interop"]
+heapless = []
 kani = []
 
 [dependencies]
 sanitization.workspace = true
-sanitization-crypto-interop.workspace = true
+sanitization-crypto-interop = { workspace = true, optional = true }
+sha2 = { version = "0.11.3", default-features = false, features = ["zeroize"] }
 
 [dev-dependencies]
 roxmltree.workspace = true

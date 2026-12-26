@@ -23,7 +23,7 @@ pub(crate) fn resolve_style(
     };
     requested
         .as_mut_slice()
-        .sort_by_key(|accessory| (accessory.slot().catalog_id(), accessory.catalog_id()));
+        .sort_unstable_by_key(|accessory| (accessory.slot().catalog_id(), accessory.catalog_id()));
 
     let palette = if automatically_derived {
         crate::AvatarPalette::from_sample(traits.accent_hue())
@@ -77,7 +77,7 @@ pub(crate) fn resolve_style(
     decisions
         .get_mut(..decision_count)
         .ok_or(AvatarError::InvalidScene)?
-        .sort_by_key(|decision| decision_sort_key(*decision));
+        .sort_unstable_by_key(|decision| decision_sort_key(*decision));
 
     let mut effective_accessories = AccessoryStack::new();
     for decision in decisions.iter().filter_map(|decision| *decision) {

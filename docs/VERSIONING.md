@@ -50,6 +50,12 @@ order, family anchor profiles, and complete decision reporting. Layer-free
 alpha.3 KATs remain unchanged; layered pixels remain prerelease evidence rather
 than a stable compatibility promise.
 
+## Alpha.6 Storage
+
+The new caller-owned storage mode is a separate package, not a new artwork
+or key domain. It must match the alpha.5 baseline. Slot representation and
+byte sizes are target-dependent implementation details, not a stable ABI.
+
 ## Alpha.5 Contract
 
 Alpha.5 records deterministic evidence for the prepared-request and

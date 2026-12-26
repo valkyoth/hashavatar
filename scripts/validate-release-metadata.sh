@@ -14,19 +14,24 @@ print(next(package["version"] for package in data["packages"] if package["name"]
 
 facade_version="$(package_version hashavatar)"
 core_version="$(package_version hashavatar-core)"
+heapless_version="$(package_version hashavatar-heapless)"
 formats_version="$(package_version hashavatar-formats)"
 toolchain_version="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml | sed -n '1p')"
 
-if [ "$facade_version" != "2.0.0-alpha.5" ]; then
-    echo "release metadata: facade must be 2.0.0-alpha.5, got $facade_version" >&2
+if [ "$facade_version" != "2.0.0-alpha.6" ]; then
+    echo "release metadata: facade must be 2.0.0-alpha.6, got $facade_version" >&2
     exit 1
 fi
-if [ "$core_version" != "0.1.0-alpha.5" ]; then
-    echo "release metadata: core must be 0.1.0-alpha.5, got $core_version" >&2
+if [ "$core_version" != "0.1.0-alpha.6" ]; then
+    echo "release metadata: core must be 0.1.0-alpha.6, got $core_version" >&2
     exit 1
 fi
-if [ "$formats_version" != "0.1.0-alpha.5" ]; then
-    echo "release metadata: formats must be 0.1.0-alpha.5, got $formats_version" >&2
+if [ "$formats_version" != "0.1.0-alpha.6" ]; then
+    echo "release metadata: formats must be 0.1.0-alpha.6, got $formats_version" >&2
+    exit 1
+fi
+if [ "$heapless_version" != "0.1.0-alpha.6" ]; then
+    echo "release metadata: heapless must be 0.1.0-alpha.6, got $heapless_version" >&2
     exit 1
 fi
 if [ "$toolchain_version" != "1.101.0" ]; then
@@ -58,6 +63,9 @@ for required_file in \
     crates/hashavatar-core/README.md \
     crates/hashavatar-formats/Cargo.toml \
     crates/hashavatar-formats/README.md \
+    crates/hashavatar-heapless/Cargo.toml \
+    crates/hashavatar-heapless/README.md \
+    docs/HEAPLESS_CONTRACT.md \
     deny.toml \
     docs/CONTRIBUTING.md \
     docs/CRATE_VERSION_MATRIX.md \
@@ -83,7 +91,7 @@ for required_file in \
     docs/VERSIONING.md \
     release-crates.toml \
     docs/FORMAT_CONTRACT.md \
-    release-notes/RELEASE_NOTES_2.0.0-alpha.5.md \
+    release-notes/RELEASE_NOTES_2.0.0-alpha.6.md \
     rust-toolchain.toml \
     security/pentest/README.md
 do
@@ -94,12 +102,12 @@ if [ -e PENTEST.md ]; then
     echo "release metadata: root PENTEST.md is temporary and must be removed" >&2
     exit 1
 fi
-if ! grep -q '^## 2.0.0-alpha.5$' CHANGELOG.md; then
-    echo "release metadata: changelog is missing alpha.5" >&2
+if ! grep -q '^## 2.0.0-alpha.6$' CHANGELOG.md; then
+    echo "release metadata: changelog is missing alpha.6" >&2
     exit 1
 fi
-if ! grep -q 'version = "2.0.0-alpha.5"' release-crates.toml; then
-    echo "release metadata: release plan is not alpha.5" >&2
+if ! grep -q 'version = "2.0.0-alpha.6"' release-crates.toml; then
+    echo "release metadata: release plan is not alpha.6" >&2
     exit 1
 fi
 if grep -q '^publish = true$' release-crates.toml; then
@@ -120,6 +128,7 @@ for script in \
     scripts/check_doc_links.sh \
     scripts/check_fuzz.sh \
     scripts/check_format_features.sh \
+    scripts/check_heapless.sh \
     scripts/check_kani.sh \
     scripts/checks.sh \
     scripts/generate-sbom.sh \
@@ -154,6 +163,7 @@ fi
 
 facade_files="$(cargo package -p hashavatar --locked --allow-dirty --list)"
 core_files="$(cargo package -p hashavatar-core --locked --allow-dirty --list)"
+heapless_files="$(cargo package -p hashavatar-heapless --locked --allow-dirty --list)"
 formats_files="$(cargo package -p hashavatar-formats --locked --allow-dirty --list)"
 for file in Cargo.toml README.md src/lib.rs scripts/test-dependency-policy.sh scripts/validate-dependencies.sh; do
     if ! printf '%s\n' "$facade_files" | grep -Fqx "$file"; then
@@ -161,7 +171,7 @@ for file in Cargo.toml README.md src/lib.rs scripts/test-dependency-policy.sh sc
         exit 1
     fi
 done
-for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/cat.rs src/raster.rs src/scene.rs src/svg.rs; do
+for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/cat.rs src/heapless.rs src/scene/storage.rs src/raster.rs src/scene.rs src/svg.rs; do
     if ! printf '%s\n' "$core_files" | grep -qx "$file"; then
         echo "release metadata: core archive is missing $file" >&2
         exit 1
@@ -173,7 +183,13 @@ for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/encod
         exit 1
     fi
 done
-if printf '%s\n%s\n%s\n' "$facade_files" "$core_files" "$formats_files" | grep -q '^fuzz/'; then
+for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs; do
+    if ! printf '%s\n' "$heapless_files" | grep -Fqx "$file"; then
+        echo "release metadata: heapless archive is missing $file" >&2
+        exit 1
+    fi
+done
+if printf '%s\n' "$heapless_files" "$facade_files" "$core_files" "$formats_files" | grep -q '^fuzz/'; then
     echo "release metadata: fuzz files must not ship in crate archives" >&2
     exit 1
 fi

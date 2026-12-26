@@ -1,6 +1,7 @@
 # Heapless Storage Roadmap
 
-Status: required for `v2.0.0-alpha.6` and Hashavatar 2.0
+Status: implemented in `v2.0.0-alpha.6` for milestone testing. See the
+[caller storage contract](../HEAPLESS_CONTRACT.md) for sizing and verification.
 
 Hashavatar 2.0 targets both `no_std + alloc` and a no-allocator caller-storage
 profile. Heapless rendering must not force mutable scene authoring or internal
@@ -13,7 +14,7 @@ arena layouts into the stable public API.
 - Representative embedded and WASM32 targets define realistic memory and
   maximum-art constraints.
 
-## Candidate Direction
+## Implementation
 
 - caller-provided preinitialized command/path/point/paint storage;
 - typed `SceneCapacityExceeded` errors with required or conservative capacities;

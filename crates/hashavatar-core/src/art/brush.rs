@@ -7,19 +7,19 @@ use crate::{
     fixed::Fixed,
     geometry::{FillRule, Path, Point, Rect},
     paint::{Color, Paint},
-    scene::{Command, Scene, Stroke},
+    scene::{Command, SceneSink, Stroke},
 };
 
 type Position = (i32, i32);
 pub(super) type Draw = Result<(), AvatarError>;
 
 pub(super) struct Brush<'a> {
-    scene: &'a mut Scene,
+    scene: &'a mut dyn SceneSink,
     canvas: Canvas,
 }
 
 impl<'a> Brush<'a> {
-    pub(super) fn new(scene: &'a mut Scene) -> Result<Self, AvatarError> {
+    pub(super) fn new(scene: &'a mut dyn SceneSink) -> Result<Self, AvatarError> {
         Ok(Self {
             canvas: Canvas::new(scene)?,
             scene,

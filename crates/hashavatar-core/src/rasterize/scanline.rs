@@ -51,6 +51,13 @@ pub(crate) struct ClipScanline {
 }
 
 impl ClipScanline {
+    pub(crate) const fn new() -> Self {
+        Self {
+            key: None,
+            crossings: Crossings::Empty,
+        }
+    }
+
     pub(super) fn contains(
         &mut self,
         path_index: u8,

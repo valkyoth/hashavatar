@@ -8,7 +8,7 @@ use crate::{
     geometry::{FillRule, Path, Point, Rect},
     paint::Paint,
     raster::SurfaceWriter,
-    scene::{Clip, Scene, Stroke, triangle_area},
+    scene::{Clip, SceneView, Stroke, triangle_area},
 };
 
 pub(crate) fn draw_rect(
@@ -224,7 +224,7 @@ fn point_distance_squared(first: Point, second: Point) -> Result<i128, AvatarErr
 }
 
 pub(crate) fn clip_contains(
-    scene: &Scene,
+    scene: &SceneView<'_>,
     clip: Clip,
     sample: Point,
     cache: &mut ClipScanline,

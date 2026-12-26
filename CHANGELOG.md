@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0-alpha.6
+
+- Added optional `hashavatar-heapless` with reusable initialized scene slots,
+  raster scratch, exact sizing, padded RGBA8 surfaces, and streamed SVG.
+- Made core allocation optional and streamed identity and trait inputs.
+  Preserved facade defaults, canonical output, artwork, and cache keys.
+- Added per-family budgets, allocator instrumentation, embedded/Wasm link
+  probes, two Kani harnesses, and owned-versus-borrowed catalog checks.
+
 ## 2.0.0-alpha.5
 
 - Refresh workspace and fuzz dependencies, GitHub Actions, and Kani. Use Rust

@@ -3,7 +3,7 @@ use crate::{
     fixed::Fixed,
     geometry::{Point, Rect},
     paint::Color,
-    scene::Scene,
+    scene::SceneSink,
 };
 
 #[derive(Clone, Copy)]
@@ -14,7 +14,7 @@ pub(super) struct Canvas {
 }
 
 impl Canvas {
-    pub(super) fn new(scene: &Scene) -> Result<Self, AvatarError> {
+    pub(super) fn new(scene: &dyn SceneSink) -> Result<Self, AvatarError> {
         let width = Fixed::from_integer(
             i32::try_from(scene.width()).map_err(|_| AvatarError::NumericRange)?,
         )?;

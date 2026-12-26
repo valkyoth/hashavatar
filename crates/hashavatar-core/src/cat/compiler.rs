@@ -4,7 +4,7 @@ use crate::{
     fixed::Fixed,
     geometry::{FillRule, Path, Point, Rect},
     paint::{Color, Paint},
-    scene::{Clip, Command, Scene, Stroke},
+    scene::{Clip, Command, Scene, SceneSink, Stroke},
 };
 
 pub(super) fn compile_scene(

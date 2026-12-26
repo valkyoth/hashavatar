@@ -1,24 +1,31 @@
 [release]
-version = "2.0.0-alpha.5"
-publish_order = ["hashavatar-core", "hashavatar-formats", "hashavatar"]
+version = "2.0.0-alpha.6"
+publish_order = ["hashavatar-core", "hashavatar-formats", "hashavatar-heapless", "hashavatar"]
 
 [crates.hashavatar-core]
-previous_version = "0.1.0-alpha.4"
-version = "0.1.0-alpha.5"
+previous_version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 change = "code"
 publish = false
-reason = "Add owned identity preparation, public asset keys, resource budgets, and reusable canonical RGBA storage; prerelease publication is prohibited."
+reason = "Share the compiler and executors across owned and caller-supplied storage; make alloc optional."
 
 [crates.hashavatar-formats]
+previous_version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
+change = "dependency"
+publish = false
+reason = "Track the alpha.6 core and select allocating cleanup explicitly; no codec changes."
+
+[crates.hashavatar-heapless]
 previous_version = "0.0.0"
-version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 change = "code"
 publish = false
-reason = "Introduce the isolated feature-gated WebP, PNG, JPEG, and GIF provider; prerelease publication is prohibited."
+reason = "Introduce the optional caller-owned no-allocator workspace."
 
 [crates.hashavatar]
-previous_version = "2.0.0-alpha.4"
-version = "2.0.0-alpha.5"
-change = "code"
+previous_version = "2.0.0-alpha.5"
+version = "2.0.0-alpha.6"
+change = "dependency"
 publish = false
-reason = "Expose the alpha.5 prepared-request and established-format workflow through the recommended facade; prerelease publication is prohibited."
+reason = "Track alpha.6 companions and compare both storage paths in catalog tests."

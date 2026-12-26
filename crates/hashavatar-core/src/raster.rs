@@ -1,6 +1,7 @@
+#[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 
-use sanitization_crypto_interop::sha2::SanitizedSha512;
+use crate::keys::SanitizedSha512;
 
 use crate::{
     AvatarError, PIXEL_CONTRACT_ID, RGBA8_BYTES_PER_PIXEL,
@@ -9,9 +10,10 @@ use crate::{
     rasterize::{
         ClipScanline, clip_contains, draw_ellipse, draw_line, draw_path, draw_rect, draw_triangle,
     },
-    scene::{Clip, Command, MAX_STACK_DEPTH, Scene, validate_dimensions},
+    scene::{Clip, Command, MAX_STACK_DEPTH, SceneView, validate_dimensions},
 };
 
+#[cfg(feature = "alloc")]
 /// Tightly packed canonical straight-alpha RGBA8 output.
 #[must_use = "use or explicitly discard the rendered pixel buffer"]
 pub struct CanonicalRgbaImage {
@@ -20,6 +22,7 @@ pub struct CanonicalRgbaImage {
     pixels: Vec<u8>,
 }
 
+#[cfg(feature = "alloc")]
 impl CanonicalRgbaImage {
     /// Returns the image width.
     pub const fn width(&self) -> u32 {
@@ -176,7 +179,8 @@ impl core::fmt::Debug for PixelDigest {
     }
 }
 
-pub(crate) fn render_scene(scene: &Scene) -> Result<CanonicalRgbaImage, AvatarError> {
+#[cfg(feature = "alloc")]
+pub(crate) fn render_scene(scene: &SceneView<'_>) -> Result<CanonicalRgbaImage, AvatarError> {
     let report = scene.validate()?;
     let mut pixels = Vec::new();
     pixels
@@ -189,7 +193,7 @@ pub(crate) fn render_scene(scene: &Scene) -> Result<CanonicalRgbaImage, AvatarEr
         .ok_or(AvatarError::NumericRange)?;
     {
         let mut surface = RgbaSurfaceMut::new(&mut pixels, scene.width(), scene.height(), stride)?;
-        render_validated_into(scene, &mut surface)?;
+        render_validated_into(scene, &mut surface, &mut RasterScratch::new())?;
     }
     Ok(CanonicalRgbaImage {
         width: scene.width(),
@@ -199,21 +203,26 @@ pub(crate) fn render_scene(scene: &Scene) -> Result<CanonicalRgbaImage, AvatarEr
 }
 
 pub(crate) fn render_scene_into(
-    scene: &Scene,
+    scene: &SceneView<'_>,
     surface: &mut RgbaSurfaceMut<'_>,
 ) -> Result<(), AvatarError> {
     let _ = scene.validate()?;
-    render_validated_into(scene, surface)
+    render_validated_into(scene, surface, &mut RasterScratch::new())
 }
 
-fn render_validated_into(
-    scene: &Scene,
+pub(crate) fn render_validated_into(
+    scene: &SceneView<'_>,
     surface: &mut RgbaSurfaceMut<'_>,
+    scratch: &mut RasterScratch,
 ) -> Result<(), AvatarError> {
     if surface.dimensions() != (scene.width(), scene.height()) {
         return Err(AvatarError::InvalidSurface);
     }
-    let mut writer = SurfaceWriter::new(surface, scene);
+    let mut writer = SurfaceWriter {
+        surface,
+        scene,
+        scratch,
+    };
     for command in scene.commands()? {
         match *command {
             Command::Empty => return Err(AvatarError::InvalidScene),
@@ -239,18 +248,23 @@ fn render_validated_into(
                 fill,
                 stroke,
             )?,
-            Command::PushClip(rect) => writer.push_clip(rect)?,
-            Command::PopClip => writer.pop_clip()?,
-            Command::PushOpacity(opacity) => writer.push_opacity(opacity)?,
-            Command::PopOpacity => writer.pop_opacity()?,
+            Command::PushClip(rect) => writer.scratch.push_clip(rect)?,
+            Command::PopClip => writer.scratch.pop_clip()?,
+            Command::PushOpacity(opacity) => writer.scratch.push_opacity(opacity)?,
+            Command::PopOpacity => writer.scratch.pop_opacity()?,
         }
     }
     Ok(())
 }
 
 pub(crate) struct SurfaceWriter<'scene, 'surface, 'pixels> {
-    scene: &'scene Scene,
+    scene: &'scene SceneView<'scene>,
     surface: &'surface mut RgbaSurfaceMut<'pixels>,
+    scratch: &'surface mut RasterScratch,
+}
+
+/// Fixed clip, scanline and opacity workspace. Contains no output pixels.
+pub struct RasterScratch {
     clips: [Option<Clip>; MAX_STACK_DEPTH],
     scanline: ClipScanline,
     clip_depth: usize,
@@ -259,20 +273,27 @@ pub(crate) struct SurfaceWriter<'scene, 'surface, 'pixels> {
     opacity: u8,
 }
 
-impl<'scene, 'surface, 'pixels> SurfaceWriter<'scene, 'surface, 'pixels> {
-    fn new(surface: &'surface mut RgbaSurfaceMut<'pixels>, scene: &'scene Scene) -> Self {
+impl Default for RasterScratch {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl RasterScratch {
+    /// Returns initialized storage ready for the first render.
+    pub const fn new() -> Self {
         Self {
-            scene,
-            surface,
             clips: [None; MAX_STACK_DEPTH],
-            scanline: ClipScanline::default(),
+            scanline: ClipScanline::new(),
             clip_depth: 0,
             opacities: [u8::MAX; MAX_STACK_DEPTH],
             opacity_depth: 0,
             opacity: u8::MAX,
         }
     }
+}
 
+impl<'scene, 'surface, 'pixels> SurfaceWriter<'scene, 'surface, 'pixels> {
     pub(crate) const fn width(&self) -> u32 {
         self.surface.width
     }
@@ -314,26 +335,29 @@ impl<'scene, 'surface, 'pixels> SurfaceWriter<'scene, 'surface, 'pixels> {
         source: Color,
     ) -> Result<(), AvatarError> {
         for clip in self
+            .scratch
             .clips
-            .get(..self.clip_depth)
+            .get(..self.scratch.clip_depth)
             .ok_or(AvatarError::InvalidScene)?
         {
             if !clip_contains(
                 self.scene,
                 clip.ok_or(AvatarError::InvalidScene)?,
                 sample,
-                &mut self.scanline,
+                &mut self.scratch.scanline,
             )? {
                 return Ok(());
             }
         }
-        let source = source.with_opacity(self.opacity);
+        let source = source.with_opacity(self.scratch.opacity);
         let pixel = self.surface.pixel_mut(x, y)?;
         let destination = <[u8; 4]>::try_from(&*pixel).map_err(|_| AvatarError::InvalidSurface)?;
         pixel.copy_from_slice(&source_over(destination, source));
         Ok(())
     }
+}
 
+impl RasterScratch {
     fn push_clip(&mut self, clip: Clip) -> Result<(), AvatarError> {
         let slot = self
             .clips

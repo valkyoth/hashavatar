@@ -1,20 +1,22 @@
+#[cfg(feature = "alloc")]
 use crate::{
-    AvatarAssetKey, AvatarError, AvatarIdentity, AvatarKind, AvatarStyle, CanonicalRgbaImage,
-    CatalogVersion, IdentityCacheKey, LayoutReport, RenderContractId, ResolvedStyle,
-    ResourceBudget, ReusableRgbaBuffer, RgbaSurfaceMut, SceneReport, SvgOptions,
-    art::compile_avatar_scene,
-    identity::TraitDeriver,
-    layout::resolve_style,
-    raster::{render_scene, render_scene_into},
-    scene::Scene,
-    svg::{render_scene_svg, render_scene_svg_with, write_scene_svg},
+    CanonicalRgbaImage, ReusableRgbaBuffer,
+    raster::render_scene,
+    svg::{render_scene_svg, render_scene_svg_with},
+};
+
+use crate::{
+    AvatarAssetKey, AvatarError, AvatarIdentity, AvatarKind, AvatarStyle, CatalogVersion,
+    IdentityCacheKey, LayoutReport, RenderContractId, ResolvedStyle, ResourceBudget,
+    RgbaSurfaceMut, SceneReport, SvgOptions, art::compile_avatar_scene, identity::TraitDeriver,
+    layout::resolve_style, raster::render_scene_into, scene::Scene, svg::write_scene_svg,
 };
 
 /// Owned validated inputs for one canonical alpha.5 avatar.
 #[must_use = "prepare and render the validated avatar request"]
 pub struct AvatarRequest {
-    width: u32,
-    height: u32,
+    pub(crate) width: u32,
+    pub(crate) height: u32,
     style_seed: u64,
     style: AvatarStyle,
     identity: AvatarIdentity,
@@ -66,7 +68,7 @@ impl AvatarRequest {
         identity: AvatarIdentity,
         style: AvatarStyle,
     ) -> Result<Self, AvatarError> {
-        let _ = Scene::new(width, height)?;
+        crate::scene::validate_dimensions(width, height)?;
         Ok(Self {
             width,
             height,
@@ -83,7 +85,21 @@ impl AvatarRequest {
 
     /// Derives stateless traits and compiles one validated private scene.
     pub fn prepare(self) -> Result<PreparedAvatar, AvatarError> {
-        let deriver = TraitDeriver::new(self.identity, self.style_seed);
+        let mut scene = Scene::new(self.width, self.height)?;
+        let info = self.compile(&mut scene)?;
+        let report = scene.validate()?;
+        Ok(PreparedAvatar {
+            scene,
+            info,
+            report,
+        })
+    }
+
+    pub(crate) fn compile(
+        &self,
+        scene: &mut dyn crate::scene::SceneSink,
+    ) -> Result<PreparedInfo, AvatarError> {
+        let deriver = TraitDeriver::new(&self.identity, self.style_seed);
         let traits = AvatarTraitVector::derive(&deriver, self.style.kind())?;
         let (resolved_style, layout_report) = resolve_style(self.style, traits)?;
         let identity_cache_key = deriver.identity().cache_key()?;
@@ -94,21 +110,12 @@ impl AvatarRequest {
             self.style_seed,
             resolved_style,
         )?;
-        let scene = compile_avatar_scene(
-            self.width,
-            self.height,
-            resolved_style,
-            &layout_report,
-            traits,
-        )?;
-        let report = scene.validate()?;
-        Ok(PreparedAvatar {
-            scene,
+        compile_avatar_scene(scene, resolved_style, &layout_report, traits)?;
+        Ok(PreparedInfo {
             requested_style: self.style,
             resolved_style,
             layout_report,
             traits,
-            report,
             identity_cache_key,
             asset_key,
         })
@@ -253,13 +260,17 @@ impl AvatarTraitVector {
 #[must_use = "render or inspect the prepared avatar scene"]
 pub struct PreparedAvatar {
     scene: Scene,
-    requested_style: AvatarStyle,
-    resolved_style: ResolvedStyle,
-    layout_report: LayoutReport,
-    traits: AvatarTraitVector,
+    info: PreparedInfo,
     report: SceneReport,
-    identity_cache_key: IdentityCacheKey,
-    asset_key: AvatarAssetKey,
+}
+
+pub(crate) struct PreparedInfo {
+    pub(crate) requested_style: AvatarStyle,
+    pub(crate) resolved_style: ResolvedStyle,
+    pub(crate) layout_report: LayoutReport,
+    pub(crate) traits: AvatarTraitVector,
+    pub(crate) identity_cache_key: IdentityCacheKey,
+    pub(crate) asset_key: AvatarAssetKey,
 }
 
 impl PreparedAvatar {
@@ -273,21 +284,21 @@ impl PreparedAvatar {
     }
     /// Returns the caller-requested style before compatibility resolution.
     pub const fn style(&self) -> AvatarStyle {
-        self.requested_style
+        self.info.requested_style
     }
 
     /// Returns the immutable effective style consumed by scene compilation.
     pub const fn resolved_style(&self) -> ResolvedStyle {
-        self.resolved_style
+        self.info.resolved_style
     }
 
     /// Returns deterministic compatibility and placement decisions.
     pub const fn layout_report(&self) -> LayoutReport {
-        self.layout_report
+        self.info.layout_report
     }
     /// Returns the named stateless trait samples.
     pub const fn trait_vector(&self) -> AvatarTraitVector {
-        self.traits
+        self.info.traits
     }
     /// Returns the validated scene resource estimate.
     pub const fn scene_report(&self) -> SceneReport {
@@ -301,12 +312,12 @@ impl PreparedAvatar {
 
     /// Returns the public correlatable identity cache key bound at preparation.
     pub const fn identity_cache_key(&self) -> IdentityCacheKey {
-        self.identity_cache_key
+        self.info.identity_cache_key
     }
 
     /// Returns the public key for this complete canonical render tuple.
     pub const fn asset_key(&self) -> AvatarAssetKey {
-        self.asset_key
+        self.info.asset_key
     }
 
     /// Returns the catalog contract bound into style resolution and asset keys.
@@ -320,32 +331,36 @@ impl PreparedAvatar {
     }
 
     /// Executes the canonical safe-Rust CPU rasterizer.
+    #[cfg(feature = "alloc")]
     pub fn render_rgba(&self) -> Result<CanonicalRgbaImage, AvatarError> {
-        render_scene(&self.scene)
+        render_scene(&self.scene.view())
     }
 
     /// Executes into a validated caller-owned RGBA8 surface.
     pub fn render_into(&self, surface: &mut RgbaSurfaceMut<'_>) -> Result<(), AvatarError> {
-        render_scene_into(&self.scene, surface)
+        render_scene_into(&self.scene.view(), surface)
     }
 
     /// Executes into allocation-reusing Hashavatar-owned RGBA8 storage.
+    #[cfg(feature = "alloc")]
     pub fn render_reusing(&self, scratch: &mut ReusableRgbaBuffer) -> Result<(), AvatarError> {
         scratch.prepare(self.width(), self.height())?;
         self.render_into(&mut scratch.surface_mut()?)
     }
 
     /// Serializes the canonical scene as deterministic SVG.
+    #[cfg(feature = "alloc")]
     pub fn render_svg(&self) -> Result<alloc::string::String, AvatarError> {
-        render_scene_svg(&self.scene)
+        render_scene_svg(&self.scene.view())
     }
 
     /// Serializes the scene with document or fragment options.
+    #[cfg(feature = "alloc")]
     pub fn render_svg_with(
         &self,
         options: SvgOptions<'_>,
     ) -> Result<alloc::string::String, AvatarError> {
-        render_scene_svg_with(&self.scene, options)
+        render_scene_svg_with(&self.scene.view(), options)
     }
 
     /// Streams SVG to a [`core::fmt::Write`] destination.
@@ -354,6 +369,6 @@ impl PreparedAvatar {
         writer: &mut impl core::fmt::Write,
         options: SvgOptions<'_>,
     ) -> Result<(), AvatarError> {
-        write_scene_svg(&self.scene, writer, options)
+        write_scene_svg(&self.scene.view(), writer, options)
     }
 }

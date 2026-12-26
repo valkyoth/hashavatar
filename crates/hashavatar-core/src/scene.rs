@@ -1,5 +1,7 @@
 mod clip;
+pub(crate) mod storage;
 mod work;
+pub(crate) use storage::{Scene, SceneSink, SceneView};
 
 use self::{
     clip::{clip_test_cost, validate_clip},
@@ -70,62 +72,16 @@ pub(crate) enum Command {
     PopOpacity,
 }
 
-#[derive(Debug)]
-pub(crate) struct Scene {
-    width: u32,
-    height: u32,
-    commands: [Command; MAX_SCENE_COMMANDS],
-    command_count: usize,
-    paths: [Path; MAX_PATHS],
-    path_count: usize,
-}
-
-impl Scene {
-    pub(crate) fn new(width: u32, height: u32) -> Result<Self, AvatarError> {
-        validate_dimensions(width, height)?;
-        Ok(Self {
-            width,
-            height,
-            commands: [Command::Empty; MAX_SCENE_COMMANDS],
-            command_count: 0,
-            paths: [Path::EMPTY; MAX_PATHS],
-            path_count: 0,
-        })
-    }
-
-    pub(crate) fn push(&mut self, command: Command) -> Result<(), AvatarError> {
-        let slot = self
-            .commands
-            .get_mut(self.command_count)
-            .ok_or(AvatarError::InvalidScene)?;
-        *slot = command;
-        self.command_count = self
-            .command_count
-            .checked_add(1)
-            .ok_or(AvatarError::NumericRange)?;
-        Ok(())
-    }
-
-    pub(crate) fn push_path(&mut self, path: Path) -> Result<u8, AvatarError> {
-        let index = self.path_count;
-        let slot = self.paths.get_mut(index).ok_or(AvatarError::InvalidScene)?;
-        *slot = path;
-        self.path_count = self
-            .path_count
-            .checked_add(1)
-            .ok_or(AvatarError::NumericRange)?;
-        u8::try_from(index).map_err(|_| AvatarError::NumericRange)
-    }
-
+impl SceneView<'_> {
     pub(crate) fn validate(&self) -> Result<SceneReport, AvatarError> {
         validate_dimensions(self.width, self.height)?;
         if self.command_count == 0 || self.command_count > MAX_SCENE_COMMANDS {
             return Err(AvatarError::InvalidScene);
         }
         let commands = self.commands()?;
-        if !matches!(commands.first(), Some(Command::Fill(_)))
+        if !matches!(commands.clone().next(), Some(Command::Fill(_)))
             || commands
-                .iter()
+                .clone()
                 .skip(1)
                 .any(|command| matches!(command, Command::Fill(_)))
         {
@@ -188,7 +144,6 @@ impl Scene {
             path_count: self.path_count,
             path_point_count: self
                 .paths()?
-                .iter()
                 .try_fold(0_usize, |total, path| total.checked_add(path.point_count()))
                 .ok_or(AvatarError::NumericRange)?,
             maximum_clip_depth,
@@ -198,37 +153,28 @@ impl Scene {
         })
     }
 
-    pub(crate) const fn width(&self) -> u32 {
-        self.width
-    }
-
-    pub(crate) const fn height(&self) -> u32 {
-        self.height
-    }
-
-    pub(crate) fn commands(&self) -> Result<&[Command], AvatarError> {
-        self.commands
+    pub(crate) fn commands(&self) -> Result<impl Iterator<Item = &Command> + Clone, AvatarError> {
+        Ok(self
+            .commands
             .get(..self.command_count)
-            .ok_or(AvatarError::InvalidScene)
+            .ok_or(AvatarError::InvalidScene)?
+            .iter()
+            .map(|slot| &slot.0))
     }
 
-    pub(crate) fn paths(&self) -> Result<&[Path], AvatarError> {
-        self.paths
+    fn paths(&self) -> Result<impl Iterator<Item = &Path>, AvatarError> {
+        Ok(self
+            .paths
             .get(..self.path_count)
-            .ok_or(AvatarError::InvalidScene)
+            .ok_or(AvatarError::InvalidScene)?
+            .iter()
+            .map(|slot| &slot.0))
     }
 
     pub(crate) fn path(&self, index: u8) -> Result<&Path, AvatarError> {
         self.paths()?
-            .get(usize::from(index))
+            .nth(usize::from(index))
             .ok_or(AvatarError::InvalidScene)
-    }
-
-    #[cfg(test)]
-    pub(crate) fn corrupt_first_command(&mut self) {
-        if let Some(command) = self.commands.first_mut() {
-            *command = Command::Empty;
-        }
     }
 }
 
@@ -294,7 +240,7 @@ pub(crate) fn validate_dimensions(width: u32, height: u32) -> Result<(), AvatarE
 
 fn validate_command(
     command: Command,
-    scene: &Scene,
+    scene: &SceneView<'_>,
     minimum: Fixed,
     maximum: Fixed,
 ) -> Result<(), AvatarError> {

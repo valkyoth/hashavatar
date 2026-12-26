@@ -4,11 +4,11 @@ use crate::{
     fixed::Fixed,
     geometry::Point,
     paint::{Color, Paint},
-    scene::{Command, Scene, Stroke},
+    scene::{Command, SceneSink, Stroke},
 };
 
 pub(super) fn compile(
-    scene: &mut Scene,
+    scene: &mut dyn SceneSink,
     style: ResolvedStyle,
     traits: AvatarTraitVector,
 ) -> Result<(), AvatarError> {
@@ -74,7 +74,7 @@ fn pastel(sample: u16) -> Color {
     }
 }
 
-fn push_solid(scene: &mut Scene, canvas: Canvas, color: Color) -> Result<(), AvatarError> {
+fn push_solid(scene: &mut dyn SceneSink, canvas: Canvas, color: Color) -> Result<(), AvatarError> {
     scene.push(Command::Rect {
         rect: canvas.bounds,
         paint: Paint::solid(color),
@@ -82,7 +82,7 @@ fn push_solid(scene: &mut Scene, canvas: Canvas, color: Color) -> Result<(), Ava
 }
 
 fn push_gradient(
-    scene: &mut Scene,
+    scene: &mut dyn SceneSink,
     canvas: Canvas,
     top: Color,
     bottom: Color,
@@ -99,7 +99,7 @@ fn push_gradient(
 }
 
 fn push_polka(
-    scene: &mut Scene,
+    scene: &mut dyn SceneSink,
     canvas: Canvas,
     traits: AvatarTraitVector,
 ) -> Result<(), AvatarError> {
@@ -122,7 +122,7 @@ fn push_polka(
 }
 
 fn push_stripes(
-    scene: &mut Scene,
+    scene: &mut dyn SceneSink,
     canvas: Canvas,
     traits: AvatarTraitVector,
 ) -> Result<(), AvatarError> {
@@ -141,7 +141,7 @@ fn push_stripes(
     Ok(())
 }
 
-fn push_checkerboard(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarError> {
+fn push_checkerboard(scene: &mut dyn SceneSink, canvas: Canvas) -> Result<(), AvatarError> {
     push_solid(scene, canvas, Color::rgb(248, 250, 247))?;
     for row in 0_i32..5 {
         for column in 0_i32..5 {
@@ -161,7 +161,7 @@ fn push_checkerboard(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarErro
     Ok(())
 }
 
-fn push_grid(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarError> {
+fn push_grid(scene: &mut dyn SceneSink, canvas: Canvas) -> Result<(), AvatarError> {
     push_solid(scene, canvas, Color::rgb(248, 250, 247))?;
     let stroke = Stroke {
         width: canvas.s(1)?.max(Fixed::from_integer(1)?),
@@ -184,7 +184,7 @@ fn push_grid(scene: &mut Scene, canvas: Canvas) -> Result<(), AvatarError> {
     Ok(())
 }
 
-fn push_stars(scene: &mut Scene, canvas: Canvas, seed: u16) -> Result<(), AvatarError> {
+fn push_stars(scene: &mut dyn SceneSink, canvas: Canvas, seed: u16) -> Result<(), AvatarError> {
     push_solid(scene, canvas, Color::rgb(17, 24, 39))?;
     let mut state = u32::from(seed) ^ 0x9e37_79b9;
     // Jitter half the stars in the margins shared by all frame shapes.

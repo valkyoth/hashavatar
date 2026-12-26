@@ -3,12 +3,12 @@ use core::fmt::Write;
 use super::{fill_rule_name, write_number, write_path_data, write_rect_values, write_text};
 use crate::{
     AvatarError,
-    scene::{Clip, Scene},
+    scene::{Clip, SceneView},
 };
 
 pub(super) fn write_clip(
     output: &mut impl Write,
-    scene: &Scene,
+    scene: &SceneView<'_>,
     prefix: &str,
     index: usize,
     clip: Clip,

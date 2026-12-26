@@ -96,8 +96,11 @@ assert_eq!(prepared.style(), style);
 - Returned pixels and SVG belong to the caller and are not secret containers.
 
 Codecs and `std::io::Write` live only in `hashavatar-formats`; this crate has no
-`image` dependency. Alpha.5 APIs and pixels remain explicitly unstable until
-the 2.0 beta freeze.
+`image` dependency. The default `alloc` feature enables owned images, strings and
+reusable buffers. Disable defaults for surfaces and streamed SVG; enable
+`heapless` for explicit scene storage or use the
+[workspace adapter](https://github.com/valkyoth/hashavatar/tree/main/crates/hashavatar-heapless).
+APIs are provisional; artwork is frozen through 2.0.0.
 
 See the workspace [security controls](https://github.com/valkyoth/hashavatar/blob/main/docs/SECURITY_CONTROLS.md),
 [current status](https://github.com/valkyoth/hashavatar/blob/main/docs/CURRENT_STATUS.md),

@@ -13,6 +13,8 @@ use std::thread;
 
 #[path = "catalog_matrix/freeze.rs"]
 mod freeze;
+#[path = "catalog_matrix/storage.rs"]
+mod storage;
 
 type Layers = (AvatarExpression, AccessoryStack);
 
@@ -92,6 +94,7 @@ fn every_supported_layer_set_fits_the_scene_budget() -> Result<(), AvatarError> 
     let mut count = 0;
     for kind in AvatarKind::ALL {
         let base = AvatarStyle::new(kind, AvatarBackground::PolkaDot, AvatarShape::Squircle);
+        let mut peak = (0, 0);
         for &set in &layers {
             if !compatible(kind.capabilities().has_face_anchors(), set) {
                 continue;
@@ -103,8 +106,13 @@ fn every_supported_layer_set_fits_the_scene_budget() -> Result<(), AvatarError> 
             assert_eq!(scene.resolved_style().accessories().len(), set.1.len());
             assert!(scene.scene_report().command_count() <= 64);
             assert!(scene.scene_report().path_count() <= 8);
+            let report = scene.scene_report();
+            peak.0 = peak.0.max(report.command_count());
+            peak.1 = peak.1.max(report.path_count());
+            storage::check_slots(style, &scene)?;
             count += 1;
         }
+        assert_eq!(peak, hashavatar_heapless::family_capacity(kind), "{kind:?}");
     }
     assert_eq!(count, 19_451);
     Ok(())
@@ -177,6 +185,9 @@ fn render_group(
 ) -> Result<usize, AvatarError> {
     let mut outputs = HashMap::new();
     let mut keys = HashSet::new();
+    let mut workspace = hashavatar_heapless::Workspace::new();
+    let mut bytes = [0; 64 * 64 * 4];
+    let mut streamed = String::new();
     for &set in layers {
         if !compatible(base.kind().capabilities().has_face_anchors(), set) {
             continue;
@@ -203,6 +214,19 @@ fn render_group(
             "duplicate asset key: {style:?}"
         );
         let svg = prepared.render_svg()?;
+        let request = AvatarRequest::new(64, 64, 7, b"catalog-matrix", style)?;
+        let mut stored = workspace.prepare(&request)?;
+        let (commands, paths) = hashavatar_heapless::family_capacity(base.kind());
+        assert!(stored.scene_report().command_count() <= commands);
+        assert!(stored.scene_report().path_count() <= paths);
+        assert_eq!(stored.asset_key(), prepared.asset_key());
+        assert!(
+            stored.render_rgba_into(&mut bytes)? == image.pixels(),
+            "{style:?}: RGBA mismatch"
+        );
+        streamed.clear();
+        stored.write_svg(&mut streamed, hashavatar::SvgOptions::default())?;
+        assert!(streamed == svg, "{style:?}: SVG mismatch");
         output.record(image.pixels());
         output.record(svg.as_bytes());
         assert!(
@@ -356,6 +380,16 @@ fn extreme_sizes_render_on_dirty_padded_surfaces() -> Result<(), AvatarError> {
             for row in bytes.chunks_exact(stride) {
                 assert!(row.ends_with(&[0xAA; 19]));
             }
+            bytes.fill(0xAA);
+            let request = AvatarRequest::new(width, height, 7, b"catalog-matrix", style)?;
+            let mut surface = hashavatar::RgbaSurfaceMut::new(&mut bytes, width, height, stride)?;
+            hashavatar_heapless::Workspace::new().render_into(&request, &mut surface)?;
+            assert_eq!(surface.pixel_digest()?, digest, "{kind:?} {width}x{height}");
+            assert!(
+                bytes
+                    .chunks_exact(stride)
+                    .all(|row| row.ends_with(&[0xAA; 19]))
+            );
             assert!(roxmltree::Document::parse(&prepared.render_svg()?).is_ok());
         }
     }

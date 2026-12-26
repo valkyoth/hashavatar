@@ -39,6 +39,32 @@ impl Fingerprint {
     }
 }
 
+fn compare_storage(
+    request: AvatarRequest,
+    output: &mut Fingerprint,
+    fragment: bool,
+) -> Result<(), AvatarError> {
+    let mut workspace = hashavatar_heapless::Workspace::new();
+    let mut stored = workspace.prepare(&request)?;
+    let prepared = request.prepare()?;
+    let image = prepared.render_rgba()?;
+    let mut bytes = vec![0; image.pixels().len()];
+    assert!(stored.render_rgba_into(&mut bytes)? == image.pixels());
+    output.record(&bytes);
+    let mut check_svg = |options| -> Result<(), AvatarError> {
+        let mut streamed = String::new();
+        stored.write_svg(&mut streamed, options)?;
+        assert_eq!(streamed, prepared.render_svg_with(options)?);
+        output.record(streamed.as_bytes());
+        Ok(())
+    };
+    check_svg(SvgOptions::default())?;
+    if fragment {
+        check_svg(SvgOptions::fragment("fixture")?)?;
+    }
+    Ok(())
+}
+
 #[test]
 fn approved_automatic_and_stacked_artwork() -> Result<(), AvatarError> {
     use AvatarAccessory::*;
@@ -56,14 +82,11 @@ fn approved_automatic_and_stacked_artwork() -> Result<(), AvatarError> {
                     shape.catalog_id().to_le_bytes(),
                 ]
                 .concat();
-                let prepared = AvatarRequest::new(89, 73, 11, id, style)?.prepare()?;
-                output.record(prepared.render_rgba()?.pixels());
-                output.record(prepared.render_svg()?.as_bytes());
-                output.record(
-                    prepared
-                        .render_svg_with(SvgOptions::fragment("fixture")?)?
-                        .as_bytes(),
-                );
+                compare_storage(
+                    AvatarRequest::new(89, 73, 11, id, style)?,
+                    &mut output,
+                    true,
+                )?;
             }
         }
         if kind.capabilities().has_face_anchors() {
@@ -81,9 +104,11 @@ fn approved_automatic_and_stacked_artwork() -> Result<(), AvatarError> {
                 let style = AvatarStyle::new(kind, AvatarBackground::Starry, AvatarShape::Circle)
                     .with_expression(expression)
                     .with_accessories(AccessoryStack::from_slice(&items)?);
-                let prepared = prepare(style, 81, 127)?;
-                output.record(prepared.render_rgba()?.pixels());
-                output.record(prepared.render_svg()?.as_bytes());
+                compare_storage(
+                    AvatarRequest::new(81, 127, 7, b"catalog-matrix", style)?,
+                    &mut output,
+                    false,
+                )?;
             }
         }
         output.verify(kind, ROUTINE);

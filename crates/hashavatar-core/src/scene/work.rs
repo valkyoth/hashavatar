@@ -1,11 +1,11 @@
-use super::{Command, Scene};
+use super::{Command, SceneView};
 use crate::{
     AvatarError,
     fixed::Fixed,
     geometry::{Point, Rect},
 };
 
-pub(super) fn command_work(command: Command, scene: &Scene) -> Result<u64, AvatarError> {
+pub(super) fn command_work(command: Command, scene: &SceneView<'_>) -> Result<u64, AvatarError> {
     match command {
         Command::Empty => Err(AvatarError::InvalidScene),
         Command::Fill(_) => full_work(scene),
@@ -42,13 +42,13 @@ pub(super) fn command_work(command: Command, scene: &Scene) -> Result<u64, Avata
     }
 }
 
-fn full_work(scene: &Scene) -> Result<u64, AvatarError> {
+fn full_work(scene: &SceneView<'_>) -> Result<u64, AvatarError> {
     u64::from(scene.width)
         .checked_mul(u64::from(scene.height))
         .ok_or(AvatarError::NumericRange)
 }
 
-fn points_work(points: &[Point], scene: &Scene) -> Result<u64, AvatarError> {
+fn points_work(points: &[Point], scene: &SceneView<'_>) -> Result<u64, AvatarError> {
     let first = points.first().ok_or(AvatarError::InvalidScene)?;
     let mut rect = Rect::new(first.x, first.y, first.x, first.y);
     for point in points.iter().skip(1) {
@@ -66,7 +66,7 @@ fn points_work(points: &[Point], scene: &Scene) -> Result<u64, AvatarError> {
     rect_work(rect, scene)
 }
 
-fn rect_work(rect: Rect, scene: &Scene) -> Result<u64, AvatarError> {
+fn rect_work(rect: Rect, scene: &SceneView<'_>) -> Result<u64, AvatarError> {
     let width = i32::try_from(scene.width).map_err(|_| AvatarError::NumericRange)?;
     let height = i32::try_from(scene.height).map_err(|_| AvatarError::NumericRange)?;
     let span_x = rect
