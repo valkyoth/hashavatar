@@ -24,6 +24,12 @@ pixels. Scene slots can be partially populated on failure; only successful
 preparation yields an executable borrow. `StoredAvatar::write_svg` follows
 the same streaming contract as owned preparation.
 
+Alpha.7 `AvatarRequestDocumentV1::from_json` returns `JsonError::TooLarge`
+before parsing oversized bytes and `JsonError::InvalidDocument` for rejected
+JSON or fields. Serialization failure returns `JsonError::Serialization`.
+Successful decoding does not resolve layers; `prepare()` returns the same
+typed compatibility errors as a direct request. See the [V1 contract](SCHEMA_CONTRACT.md).
+
 Once canonical raster execution begins, a later arithmetic or internal scene
 error may leave visible bytes partially modified. Row padding is never part of
 the renderer's write range. Retry with a fresh or intentionally reset surface.

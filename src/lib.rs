@@ -1,8 +1,9 @@
 //! Security-oriented facade for canonical Hashavatar rendering.
 //!
-//! `2.0.0-alpha.6` is a source-only development release. This facade
+//! `2.0.0-alpha.7` is a source-only development release. This facade
 //! uses allocation even without codecs. For caller storage without a
 //! global allocator, use the separate `hashavatar-heapless` crate.
+//! For versioned rendering documents, use `hashavatar-schema`.
 //! The maintained crates.io line remains `1.3.x`.
 //!
 //! # Example

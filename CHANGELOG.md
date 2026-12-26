@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0-alpha.7
+
+- Add `hashavatar-schema` for bounded V1 rendering documents, with opt-in
+  Serde/JSON and standalone JSON Schema support.
+- Expose `AvatarStyle::is_automatic()` to preserve automatic versus explicit
+  layer choices. Keep all rendering, asset keys and codec defaults unchanged.
+- Add a packaged example, schema snapshots, parser and parity tests, and CI
+  checks for adapter feature and dependency isolation.
+- Clarify that heapless sizing does not perform final scene validation.
+
 ## 2.0.0-alpha.6
 
 - Added optional `hashavatar-heapless` with reusable initialized scene slots,

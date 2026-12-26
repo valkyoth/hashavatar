@@ -9,7 +9,6 @@ pub(crate) use self::{
 use crate::{
     AccessoryStack, AvatarAccessory, AvatarAccessorySlot, AvatarBackground, AvatarColorRoles,
     AvatarExpression, AvatarKind, AvatarPalette, AvatarShape, StyleResolutionPolicy,
-    style::LayerSelection,
 };
 
 /// One family-calibrated point in the centered square of the shorter output
@@ -269,8 +268,4 @@ pub(crate) const fn slots_collide(first: AvatarAccessorySlot, second: AvatarAcce
         (AvatarAccessorySlot::Facewear, AvatarAccessorySlot::Eyewear)
             | (AvatarAccessorySlot::Eyewear, AvatarAccessorySlot::Facewear)
     )
-}
-
-pub(crate) const fn is_automatic(selection: LayerSelection) -> bool {
-    matches!(selection, LayerSelection::Automatic)
 }

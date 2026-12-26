@@ -1,6 +1,7 @@
 # Schema Companion Roadmap
 
-Status: required for `v2.0.0-alpha.7` and Hashavatar 2.0
+Status: implemented for `v2.0.0-alpha.7` testing. See the
+[V1 rendering contract](../SCHEMA_CONTRACT.md).
 
 A versioned JSON request document is a long-term wire-compatibility commitment.
 It belongs in an independently versioned `hashavatar-schema` crate, not in core.
@@ -15,7 +16,7 @@ It belongs in an independently versioned `hashavatar-schema` crate, not in core.
 
 ## Scope
 
-The crate may provide a bounded `AvatarRequestDocumentV1`, strict conversion to
+The crate provides a bounded `AvatarRequestDocumentV1`, strict conversion to
 core `AvatarRequest`, and optional Serde/JSON Schema support. It must reject
 unknown and duplicate fields where the parser supports that distinction and
 must not add serialization dependencies to core.

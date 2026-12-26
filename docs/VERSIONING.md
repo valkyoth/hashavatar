@@ -50,6 +50,13 @@ order, family anchor profiles, and complete decision reporting. Layer-free
 alpha.3 KATs remain unchanged; layered pixels remain prerelease evidence rather
 than a stable compatibility promise.
 
+## Alpha.7 Rendering Documents
+
+The [V1 contract](SCHEMA_CONTRACT.md) is independent of package SemVer.
+The adapter preserves catalog, render and style IDs. Future fields or
+changed interpretation require a distinct document version, not a silent
+change to V1. HTTP and output codec selection remain outside the document.
+
 ## Alpha.6 Storage
 
 The new caller-owned storage mode is a separate package, not a new artwork

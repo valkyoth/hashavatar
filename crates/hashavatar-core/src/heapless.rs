@@ -37,7 +37,9 @@ pub struct Requirements {
 
 impl AvatarRequest {
     /// Counts the same commands and paths as preparation without storing them.
-    /// This optional sizing pass does not consume the request.
+    /// This optional sizing pass does not consume the request or validate
+    /// the final scene. Even with enough storage, handle errors from
+    /// [`Self::prepare_in`] before rendering.
     pub fn storage_requirements(&self) -> Result<Requirements, AvatarError> {
         let mut scene = BorrowedScene::with_slots(self.width, self.height, &mut [], &mut [])?;
         self.compile(&mut scene)?;

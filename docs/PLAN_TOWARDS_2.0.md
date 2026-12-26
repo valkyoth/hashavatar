@@ -836,8 +836,9 @@ pixels.
 
 ### v2.0.0-alpha.6 - Heapless Caller Storage
 
-**Status:** Implemented for local testing. See the [storage contract](HEAPLESS_CONTRACT.md).
-External checks and downstream approval remain pending.
+**Status:** Implemented at `47dcfc9`. The [changed-code review](../security/pentest/v2.0.0-alpha.6.md)
+reported no findings, the packaged website trial passed and the maintainer
+confirmed green GitHub checks. See the [storage contract](HEAPLESS_CONTRACT.md).
 
 **Goal:** Support deterministic rendering without a global allocator while
 keeping scene authoring and storage layouts controlled by core.
@@ -861,7 +862,9 @@ and unchanged visible pixels.
 
 ### v2.0.0-alpha.7 - Versioned Request Schema
 
-**Status:** Planned.
+**Status:** Implemented for testing. See the [V1 contract](SCHEMA_CONTRACT.md).
+Local packaged website and independent consumer trials passed. External
+validation remains pending.
 
 **Goal:** Provide reusable service-building data contracts without importing
 HTTP or deployment policy into Hashavatar.

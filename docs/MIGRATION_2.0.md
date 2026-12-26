@@ -10,6 +10,15 @@ format boundaries. Pixels intentionally differ from 1.x, while family-aware
 colors and defining silhouettes preserve the recognizable subject and visual
 intent of each 1.3 family.
 
+## Alpha.7 Trial
+
+Update exact local pins to `=2.0.0-alpha.7` for the facade and
+`=0.1.0-alpha.7` for any direct companions. Existing renderers need no
+document conversion or cache migration. To exchange rendering requests,
+add `hashavatar-schema` with `features = ["serde"]` and use the
+[V1 adapter](SCHEMA_CONTRACT.md). Continue to select formats, constrain
+dimensions and enforce namespace policy in the application.
+
 ## Alpha.6 Trial
 
 Update exact alpha.5 dependency pins to `=2.0.0-alpha.6` for the local facade

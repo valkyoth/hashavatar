@@ -26,7 +26,9 @@ for the frozen catalog. The catalog matrix checks each admitted layer set
 with a maximum-cost background and path frame, then checks these bounds
 across the full explicit-style render matrix. For dynamic sizes,
 `request.storage_requirements()` counts the exact slots and tight pixel bytes
-in an optional extra compiler pass. A full workspace needs no sizing pass.
+in an optional extra compiler pass. It does not validate the final scene;
+handle the result of `prepare_in()` even with enough capacity. A full
+workspace needs no sizing pass.
 
 | Family | Commands | Paths |
 | --- | ---: | ---: |

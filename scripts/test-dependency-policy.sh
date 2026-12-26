@@ -5,11 +5,13 @@ root="$(pwd)"
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"
-for package in . crates/hashavatar-core crates/hashavatar-formats crates/hashavatar-heapless; do
+for package in . crates/hashavatar-core crates/hashavatar-formats crates/hashavatar-heapless crates/hashavatar-schema; do
     mkdir -p "$package/src"
     cp "$root/$package/Cargo.toml" "$package/Cargo.toml"
     touch "$package/src/lib.rs"
 done
+mkdir crates/hashavatar-schema/examples
+touch crates/hashavatar-schema/examples/service.rs
 cp "$root/Cargo.lock" .
 mkdir examples
 touch examples/encoded_webp.rs

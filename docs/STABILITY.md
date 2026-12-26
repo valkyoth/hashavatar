@@ -19,6 +19,7 @@ evidence for the existing 31-family, 13-background, five-frame catalog.
 Alpha.4 adds typed layered composition. Alpha.5 adds the prepared-request,
 resource, reusable-raster, key, established-format, and facade boundaries.
 Alpha.6 adds optional caller storage and allocator-free execution.
+Alpha.7 adds a closed V1 rendering document with optional serialization.
 These are not the final 2.0 public surface. The
 following are intentional current contracts:
 

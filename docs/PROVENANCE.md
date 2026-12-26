@@ -10,7 +10,7 @@ are implemented in `hashavatar-core`. The repository image under
 archives.
 
 Runtime dependencies provide secret-container cleanup, SHA-512 hashing and
-optional output codecs;
+optional output codecs and document serialization;
 they do not provide avatar art. `roxmltree` is test/fuzz-only and
 `stats_alloc` is test-only. Dependency
 licenses and notices are reviewed through `cargo-deny` and documented in

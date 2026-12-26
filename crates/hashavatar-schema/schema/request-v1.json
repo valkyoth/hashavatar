@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AvatarRequestDocumentV1",
+  "description": "Rendering inputs only. Parse the original JSON bytes to enforce the 12288-byte limit, unique keys, integer spelling, UTF-8 bounds and u64 range. Prepare through Hashavatar to validate layer combinations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "catalog",
+    "renderer",
+    "identity",
+    "tenant",
+    "style_version",
+    "width",
+    "height",
+    "style_seed",
+    "kind",
+    "background",
+    "shape",
+    "policy",
+    "layers"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "catalog": {
+      "const": "hashavatar/catalog/v2-alpha4"
+    },
+    "renderer": {
+      "const": "hashavatar/render/v2-alpha5"
+    },
+    "identity": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "At most 1024 decoded UTF-8 bytes (checked by the adapter)."
+    },
+    "tenant": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "At most 128 decoded UTF-8 bytes (checked by the adapter)."
+    },
+    "style_version": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "At most 128 decoded UTF-8 bytes (checked by the adapter)."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 2048
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 2048
+    },
+    "style_seed": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "description": "Unsigned decimal integer up to 18446744073709551615."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "cat",
+        "dog",
+        "robot",
+        "fox",
+        "alien",
+        "monster",
+        "ghost",
+        "slime",
+        "bird",
+        "wizard",
+        "skull",
+        "paws",
+        "planet",
+        "rocket",
+        "mushroom",
+        "cactus",
+        "frog",
+        "panda",
+        "cupcake",
+        "pizza",
+        "icecream",
+        "octopus",
+        "knight",
+        "bear",
+        "penguin",
+        "dragon",
+        "ninja",
+        "astronaut",
+        "diamond",
+        "coffee-cup",
+        "shield"
+      ]
+    },
+    "background": {
+      "type": "string",
+      "enum": [
+        "themed",
+        "white",
+        "black",
+        "dark",
+        "light",
+        "transparent",
+        "polka-dot",
+        "striped",
+        "checkerboard",
+        "grid",
+        "sunrise",
+        "ocean",
+        "starry"
+      ]
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "square",
+        "circle",
+        "squircle",
+        "hexagon",
+        "octagon"
+      ]
+    },
+    "policy": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "automatic-fallback"
+      ]
+    },
+    "layers": {
+      "oneOf": [
+        {
+          "const": "automatic"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "palette",
+            "expression",
+            "accessories"
+          ],
+          "properties": {
+            "palette": {
+              "type": "string",
+              "enum": [
+                "default",
+                "neon-mint",
+                "pastel-pink",
+                "crimson",
+                "gold",
+                "deep-sea-blue"
+              ]
+            },
+            "expression": {
+              "type": "string",
+              "enum": [
+                "default",
+                "happy",
+                "grumpy",
+                "surprised",
+                "sleepy",
+                "winking",
+                "cool",
+                "crying"
+              ]
+            },
+            "accessories": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "glasses",
+                  "hat",
+                  "headphones",
+                  "crown",
+                  "bowtie",
+                  "eyepatch",
+                  "scarf",
+                  "halo",
+                  "horns"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

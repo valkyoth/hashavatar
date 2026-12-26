@@ -28,7 +28,7 @@
 # hashavatar
 
 `hashavatar` is the recommended facade for deterministic avatar generation.
-The `2.0.0-alpha.6` source tree combines the portable canonical renderer with
+The `2.0.0-alpha.7` source tree combines the portable canonical renderer with
 an isolated established-format provider. All 31 families, 13 backgrounds, five
 frames, typed palettes, expressions, and multi-accessory stacks compile to one
 private validated Q16.16 scene used by CPU RGBA8 and SVG.
@@ -54,7 +54,7 @@ The latest crates.io release is `1.3.1`, maintained on
 are tested through GitHub and `hashavatar-website`; prereleases are neither
 tagged nor uploaded to crates.io.
 
-To test alpha.6 from a local checkout:
+To test alpha.7 from a local checkout:
 
 ```toml
 [dependencies]
@@ -322,17 +322,44 @@ storage and stack space. Short capacity returns a typed error before any pixel
 writes. For smaller workspaces, padded rows, SVG streaming, and Cargo feature
 isolation, see the [caller storage contract](docs/HEAPLESS_CONTRACT.md).
 
+## Share A Rendering Request
+
+Use `hashavatar-schema` only when applications need to exchange rendering
+inputs. The facade and core have no serialization dependency.
+
+```toml
+[dependencies]
+hashavatar-schema = { path = "../hashavatar/crates/hashavatar-schema", features = ["serde"] }
+```
+
+```rust
+use hashavatar_schema::{AvatarRequestDocumentV1, AvatarStyle};
+
+let doc = AvatarRequestDocumentV1::new(96, 96, 7, "public-user", AvatarStyle::default())?;
+let json = doc.to_json()?;
+let request = AvatarRequestDocumentV1::from_json(json.as_bytes())?;
+let prepared = request.prepare()?;
+assert_eq!(prepared.scene_report().rgba_bytes(), 96 * 96 * 4);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+JSON contains the identifier and namespace. Use a public pseudonym, limit
+incoming bytes before buffering, and pass the original bytes to `from_json`
+so duplicate keys remain detectable. See the [V1 contract](docs/SCHEMA_CONTRACT.md)
+and [example document](https://github.com/valkyoth/hashavatar/blob/main/crates/hashavatar-schema/schema/example-v1.json).
+
 ## Crates
 
-| Package | Alpha.6 role |
+| Package | Alpha.7 role |
 | --- | --- |
 | `hashavatar` | Recommended facade, default WebP workflow, and common import path |
 | `hashavatar-core` | `no_std` identity, catalog, keys, scene, CPU RGBA8, and SVG |
 | `hashavatar-heapless` | Caller-owned scene slots, raster scratch, RGBA8 and streamed SVG without allocation |
+| `hashavatar-schema` | Bounded V1 rendering requests with optional Serde and JSON Schema |
 | `hashavatar-formats` | `std` writer/owned WebP, PNG, JPEG, and GIF encoding boundary |
 
-The private scene representation is not a general graphics API. Future schema,
-AVIF, and GPU packages will consume narrow reviewed boundaries
+The private scene representation is not a general graphics API. Future AVIF
+and GPU support will consume narrow reviewed boundaries
 without making internal scene layout a compatibility promise.
 
 ## Security Boundaries

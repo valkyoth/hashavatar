@@ -1,7 +1,8 @@
 # Third-Party Notices
 
-Hashavatar alpha.6 uses third-party Rust crates for sensitive-memory cleanup,
-SHA-512 hashing, established image encoding, and development-only XML parsing
+Hashavatar alpha.7 uses third-party Rust crates for sensitive-memory cleanup,
+SHA-512 hashing, established image encoding, optional Serde/JSON request
+conversion, and development-only XML parsing
 and allocation instrumentation (`stats_alloc`).
 The optional `image` dependency is isolated in `hashavatar-formats`, has
 default features disabled, and admits only the selected WebP, PNG, JPEG, and

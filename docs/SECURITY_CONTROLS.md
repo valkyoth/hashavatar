@@ -7,7 +7,8 @@ supply-chain scope.
 
 ## Enforced Controls
 
-- `hashavatar-core`, `hashavatar-heapless` and the facade are `no_std`; all workspace libraries
+- `hashavatar-core`, `hashavatar-heapless`, `hashavatar-schema` and the
+  facade are `no_std`; all workspace libraries
   forbid first-party `unsafe`. Only `hashavatar-formats` requires `std`.
 - Public dimensions are validated as `64..=2048` before preparation.
 - Identity input is capped at 1024 bytes; tenant and style-version components
@@ -15,7 +16,11 @@ supply-chain scope.
 - Identity components are length-prefixed and SHA-512 domain separated.
 - Trait samples use separate domain-separated labels, so adding a trait cannot
   shift mutable RNG state or correlate fields by consuming adjacent bytes.
-- Request preparation does not retain raw identity or namespace input.
+- The core request does not retain raw identity or namespace input.
+- The optional [V1 document](SCHEMA_CONTRACT.md) retains text in bounded,
+  drop-cleared secret strings until conversion or drop. Debug is redacted;
+  serialization deliberately exports the text. `from_json` enforces 12 KiB
+  before parsing and rejects duplicate, unknown and missing fields.
 - Identity and trait components stream directly into SHA-512; derived digest
   ownership uses `sanitization::Secret`. Allocating builds use
   `sanitization-crypto-interop`; allocator-free builds use the same `sha2`
@@ -68,6 +73,11 @@ supply-chain scope.
 - Rust source files are capped at 500 lines to keep review boundaries small.
 
 ## Application Responsibilities
+
+Limit source bytes before buffering and parse original JSON, not an
+intermediate map. Generic Serde, third-party diagnostics, parser scratch
+and serialized output are outside the adapter's input-limit and cleanup
+guarantees. Authorize tenant choices independently of document validation.
 
 A valid 2048 by 2048 raster returns 16 MiB. Hashavatar bounds one request but
 cannot control process-wide concurrency. Servers must use a semaphore or an

@@ -1,7 +1,6 @@
 use super::{
     AccessoryLayoutDecision, ExpressionLayoutDecision, LayoutDisposition, LayoutReport,
-    ResolvedStyle, accessory_offset_basis_points, accessory_z_band, anchors_for, is_automatic,
-    slots_collide,
+    ResolvedStyle, accessory_offset_basis_points, accessory_z_band, anchors_for, slots_collide,
 };
 use crate::{
     AccessoryStack, AvatarAccessory, AvatarError, AvatarExpression, AvatarStyle, AvatarTraitVector,
@@ -12,7 +11,7 @@ pub(crate) fn resolve_style(
     style: AvatarStyle,
     traits: AvatarTraitVector,
 ) -> Result<(ResolvedStyle, LayoutReport), AvatarError> {
-    let automatically_derived = is_automatic(style.selection());
+    let automatically_derived = style.is_automatic();
     let mut requested = if automatically_derived {
         let mut stack = AccessoryStack::new();
         stack.try_push(AvatarAccessory::from_sample(traits.detail_a()))?;

@@ -85,7 +85,7 @@ pub enum StyleResolutionPolicy {
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub(crate) enum LayerSelection {
+enum LayerSelection {
     #[default]
     Explicit,
     Automatic,
@@ -203,8 +203,9 @@ impl AvatarStyle {
         self.policy
     }
 
-    pub(crate) const fn selection(self) -> LayerSelection {
-        self.selection
+    /// Whether optional layers are derived from identity traits rather than explicit.
+    pub const fn is_automatic(self) -> bool {
+        matches!(self.selection, LayerSelection::Automatic)
     }
 }
 

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "catalog": "hashavatar/catalog/v2-alpha4",
+  "renderer": "hashavatar/render/v2-alpha5",
+  "identity": "public-user",
+  "tenant": "public",
+  "style_version": "v2-alpha3",
+  "width": 64,
+  "height": 80,
+  "style_seed": "18446744073709551615",
+  "kind": "robot",
+  "background": "ocean",
+  "shape": "circle",
+  "policy": "strict",
+  "layers": {
+    "palette": "neon-mint",
+    "expression": "happy",
+    "accessories": [
+      "hat",
+      "glasses"
+    ]
+  }
+}

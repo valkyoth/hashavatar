@@ -9,12 +9,14 @@ changes belong to 2.0.
 
 ## Development Line
 
-`main` implements `2.0.0-alpha.6`. This source-only prerelease assembles the
-portable core, optional caller storage, formats provider, and facade:
+`main` implements `2.0.0-alpha.7`. This source-only prerelease assembles the
+portable core, caller storage, formats provider, schema and facade:
+
+- optional [V1 rendering documents](SCHEMA_CONTRACT.md), bounded JSON
+  conversion and a standalone structural schema;
 
 - [allocator-free storage](HEAPLESS_CONTRACT.md) with exact command, path,
   and pixel sizing, streamed SVG, and isolated link and allocation checks;
-
 - stateless, label-separated SHA-512 trait derivation;
 - private checked Q16.16 geometry;
 - a bounded validated private scene with primitives, paths, clips, opacity,
@@ -66,6 +68,11 @@ trial for alpha.5 passed with all three crates unpacked from workspace archives.
 Closing alpha.5 still requires the full milestone record and green GitHub
 CI, CodeQL, and downstream checks on the final candidate.
 
+The [alpha.6 review](../security/pentest/v2.0.0-alpha.6.md) covers
+`9544fcd..47dcfc9`. The maintainer confirmed green GitHub checks.
+Alpha.7 has been exercised in a temporary website copy and a minimal
+consumer using local package archives. External checks remain pending.
+
 ## Prerelease Policy
 
 Alpha, beta, and release-candidate milestones are named commits, not tags or
@@ -84,10 +91,10 @@ digest under
 | Workspace resolver | Cargo resolver `3` |
 | CodeQL | GitHub default setup |
 | Unsafe Rust | Forbidden in first-party library code |
-| Alpha.6 identity mode | Domain-separated SHA-512 with owned redacted identity |
-| Alpha.6 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
-| Alpha.6 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10 |
-| Alpha.6 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
+| Alpha.7 identity mode | Domain-separated SHA-512 with owned redacted identity |
+| Alpha.7 core outputs | Canonical RGBA8, pixel digest, and semantic SVG |
+| Alpha.7 formats | Default WebP; optional PNG, JPEG, and GIF through image 0.25.10 |
+| Alpha.7 catalog | 31 families, 13 backgrounds, 5 frames, 9 accessories, 8 expressions, 6 palettes |
 
 Version details live in [release notes](../release-notes/) and the
 [changelog](../CHANGELOG.md).

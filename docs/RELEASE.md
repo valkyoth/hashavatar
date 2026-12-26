@@ -71,6 +71,7 @@ fuzz targets, generated output, temporary pentest input, repository
 administration files, and archived design drafts.
 
 The planned stable 2.0 publication order begins with `hashavatar-core`, then
-`hashavatar-formats`, `hashavatar-heapless`, then the `hashavatar` facade. Later companion packages
+`hashavatar-formats`, `hashavatar-heapless`, `hashavatar-schema`, then the
+`hashavatar` facade. Later companion packages
 must be inserted only after their dependency edges are represented in
 `release-crates.toml` and validated by `scripts/release_crates.py --check`.
