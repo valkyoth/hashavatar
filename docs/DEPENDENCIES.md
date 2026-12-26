@@ -44,8 +44,8 @@ verifier configuration and adds no runtime dependency. `hashavatar-formats`
 and the facade default to WebP only; every other established format is opt-in.
 AVIF is included in `all-formats`, never the defaults. The optional
 `hashavatar-gpu` planner depends only on core with `backend-v1`. The native
-`vulkan` feature adds wgpu `=31.0.1`, pollster `=1.0.3` and sanitization
-with alloc on Linux and Windows. See the [provider boundary](GPU_CONTRACT.md#provider-boundary)
+`metal` (macOS) and `vulkan` (Linux and Windows) features add wgpu `=31.0.1`, pollster `=1.0.3` and sanitization
+with alloc. See the [provider boundary](GPU_CONTRACT.md#provider-boundary)
 for unsafe and driver scope, package growth, the ISC notice and the two
 additional version-specific duplicate exceptions.
 

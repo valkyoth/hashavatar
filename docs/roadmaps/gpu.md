@@ -1,6 +1,6 @@
 # GPU Companion Roadmap
 
-Status: [V1 preflight and optional Vulkan execution](../GPU_CONTRACT.md)
+Status: [V1 preflight and optional Metal and Vulkan execution](../GPU_CONTRACT.md)
 implemented for `v2.0.0-alpha.10` testing. External review remains pending.
 
 GPU acceleration belongs in an independently versioned `hashavatar-gpu` crate.

@@ -24,7 +24,7 @@
 # hashavatar-gpu
 
 The default `no_std` planner needs no graphics library, device or allocator.
-Enable `vulkan` separately for blocking native compute on Linux or Windows.
+For blocking compute, enable `metal` on macOS or `vulkan` on Linux or Windows.
 Neither feature is enabled through the Hashavatar facade.
 
 ```toml
@@ -60,12 +60,17 @@ graphics adapter is a separate opt-in, not CPU fallback.
 
 ## Render on hardware
 
-Add `features = ["vulkan"]` to the GPU dependency above. Choose a trusted
-adapter once, then reuse the renderer on a dedicated worker:
+Add `features = ["metal"]` to the GPU dependency above on macOS, or
+`features = ["vulkan"]` on Linux and Windows. A cross-platform application
+can enable both. The `native` module selects only the host backend. It is
+also available as `metal` on macOS or `vulkan` on Linux and Windows.
+
+Choose a trusted adapter with 64-bit shader integers once, then reuse the
+renderer on a dedicated worker:
 
 ```rust,no_run
 use hashavatar_core::{AvatarRequest, AvatarStyle, AvatarKind, AvatarBackground, AvatarShape};
-use hashavatar_gpu::{AdapterKind, Fallback, GpuError, Policy, vulkan::{Adapter, Outcome}};
+use hashavatar_gpu::{AdapterKind, Fallback, GpuError, Policy, native::{Adapter, Outcome}};
 use std::time::Duration;
 
 let adapter = Adapter::enumerate().into_iter()
@@ -92,9 +97,12 @@ match renderer.render(&avatar, policy, Duration::from_secs(5))? {
 The timeout limits the completion wait, not driver calls or cancellation.
 Reopen after execution failure. The tightly packed RGBA8 result is public
 and noncanonical. Keep it separate from CPU cache entries. To try the
-packaged example, which also permits a software Vulkan implementation:
+packaged example, which prefers hardware but permits software adapters:
 
 ```sh
+# macOS
+cargo run --locked --release -p hashavatar-gpu --features metal --example render
+# Linux or Windows
 cargo run --locked --release -p hashavatar-gpu --features vulkan --example render
 ```
 

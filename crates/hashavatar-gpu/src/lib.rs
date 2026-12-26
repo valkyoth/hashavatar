@@ -1,14 +1,26 @@
-//! Allocation-free GPU preflight by default. On Linux and Windows the
-//! optional `vulkan` feature adds a blocking, noncanonical RGBA8 renderer.
+//! Allocation-free GPU preflight by default. The optional `metal` (macOS)
+//! and `vulkan` (Linux and Windows) features add native RGBA8 rendering.
 
 #![no_std]
 #![forbid(unsafe_code)]
 
-#[cfg(all(feature = "vulkan", any(target_os = "linux", target_os = "windows")))]
+#[cfg(any(
+    all(feature = "metal", target_os = "macos"),
+    all(feature = "vulkan", any(target_os = "linux", target_os = "windows"))
+))]
 extern crate std;
 
+#[cfg(any(
+    all(feature = "metal", target_os = "macos"),
+    all(feature = "vulkan", any(target_os = "linux", target_os = "windows"))
+))]
+pub mod native;
+
+#[cfg(all(feature = "metal", target_os = "macos"))]
+pub use native as metal;
+
 #[cfg(all(feature = "vulkan", any(target_os = "linux", target_os = "windows")))]
-pub mod vulkan;
+pub use native as vulkan;
 
 mod requirements;
 
@@ -153,7 +165,7 @@ pub enum GpuError {
     Pipeline,
     /// The device rejected work or failed to complete a submission.
     Submission,
-    /// The configured wait expired. Retire this renderer.
+    /// Completion timed out, or a zero timeout prevented submission.
     Timeout,
     /// Readback mapping or layout validation failed.
     Mapping,

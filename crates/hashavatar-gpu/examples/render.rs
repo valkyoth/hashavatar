@@ -1,12 +1,15 @@
-//! Run with --features vulkan. Software is deliberately allowed for this example.
+//! Use --features metal on macOS or --features vulkan on Linux and Windows.
 #![forbid(unsafe_code)]
 
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(
+    all(feature = "metal", target_os = "macos"),
+    all(feature = "vulkan", any(target_os = "linux", target_os = "windows"))
+))]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use hashavatar_core::{AvatarBackground, AvatarKind, AvatarRequest, AvatarShape, AvatarStyle};
     use hashavatar_gpu::{
         AdapterKind, Fallback, GpuError, Policy,
-        vulkan::{Adapter, Outcome},
+        native::{Adapter, Outcome},
     };
     use std::time::Duration;
 
@@ -36,7 +39,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+#[cfg(not(any(
+    all(feature = "metal", target_os = "macos"),
+    all(feature = "vulkan", any(target_os = "linux", target_os = "windows"))
+)))]
 fn main() -> Result<(), &'static str> {
-    Err("native Vulkan execution requires Linux or Windows")
+    Err("enable metal on macOS or vulkan on Linux or Windows")
 }

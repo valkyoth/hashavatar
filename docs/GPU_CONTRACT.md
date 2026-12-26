@@ -3,7 +3,8 @@
 The [hashavatar-gpu](../crates/hashavatar-gpu/README.md) crate depends
 on core with defaults off and `backend-v1` enabled. Its default planner
 is allocation-free and never loads a driver. Alpha.10 adds native execution
-only through the companion's `vulkan` feature on Linux and Windows. No
+only through the companion's `metal` feature on macOS or `vulkan` on Linux
+and Windows. Both can be enabled in a portable application. No
 facade or codec feature selects it. Only CPU pixels are canonical.
 
 ## Read-only V1
@@ -72,7 +73,13 @@ separately for simultaneous requests, staging, host copies, driver resources,
 alignment between allocations, pipelines, and synchronization. Zero or
 insufficient effective limits cannot authorize work.
 
-## Vulkan execution
+## Native execution
+
+Import `hashavatar_gpu::native` on supported targets. The macOS build uses
+Metal directly, not a Vulkan translation layer. Linux and Windows use Vulkan.
+Both compile the same WGSL kernel and use the same scene packing and readback
+code. There is no runtime switch between backends. `Image::backend()` reports
+`Backend::Metal` or `Backend::Vulkan`.
 
 Use a dedicated blocking worker. Select an `Adapter` from `Adapter::enumerate()`
 and call `open()` once. Require hardware unless software is a deliberate
@@ -93,7 +100,8 @@ padding, before dispatch. It waits for the submitted work and successful
 mapping, verifies length and zero padding, then returns only tight rows.
 
 - `Outcome::Rendered` owns public straight-alpha RGBA8. Its contract ID is
-  `hashavatar/gpu/vulkan-wgsl-rgba8/v1`. Never use a CPU pixel digest to
+  `hashavatar/gpu/metal-wgsl-rgba8/v1` or `hashavatar/gpu/vulkan-wgsl-rgba8/v1`.
+  Never use a CPU pixel digest to
   describe GPU bytes. Separate caches by backend, device/driver and build
   or hash the actual output for exact byte identity.
 - Opening, scene and packing errors return directly. For negotiation or
@@ -112,10 +120,11 @@ mapping, verifies length and zero padding, then returns only tight rows.
 
 ## Provider boundary
 
-The feature uses wgpu 31.0.1 with defaults off and only `std`, `vulkan` and
-`wgsl`, pollster 1.0.3 to wait for setup, and sanitization with `alloc`.
-wgpu validates WGSL through Naga and manages native resources through its
-core/HAL. Vulkan calls through ash, dynamic loading and driver memory
+The native path uses wgpu 31.0.1 with defaults off, `std`, `wgsl` and the
+selected backend, pollster 1.0.3 to wait for setup, and sanitization with
+`alloc`. wgpu validates WGSL through Naga and manages native resources
+through its core/HAL. Metal calls through objc2-metal and Apple's native
+frameworks, Vulkan calls through ash, dynamic loading and driver memory
 management involve third-party unsafe Rust and native code. Trust the OS
 loader, installed drivers, layers and process environment; isolate workers
 where needed. First-party Rust forbids unsafe code. This is not a guarantee
@@ -123,7 +132,7 @@ against upstream panics, process failure, hardware faults or driver hangs.
 
 The pinned provider adds three version-specific exceptions in `deny.toml`:
 
-- `libloading 0.8.9` (via ash) uses ISC. Include the packaged
+- `libloading 0.8.9` (via wgpu-hal and, for Vulkan, ash) uses ISC. Include the packaged
   [upstream notice](../crates/hashavatar-gpu/THIRD_PARTY_NOTICES.md).
 - `gpu-allocator` needs `hashbrown 0.16.1` alongside the provider's 0.17.
 - Derive and Windows dependencies need `syn 2.0.119` alongside syn 3.
@@ -138,10 +147,14 @@ each deployment. Independent provider review remains a stable-release gate.
 
 Run `scripts/check_gpu.sh` for feature isolation, preflight and native smoke
 tests. The following test requires at least one usable adapter and checks
-every supported adapter it finds. CI installs a Mesa software driver.
+every supported adapter it finds. CI installs Mesa for Vulkan and cross-checks
+Metal compilation. Run the Metal corpus on physical Mac hardware.
 
 ```sh
-cargo test --locked -p hashavatar-gpu --features vulkan --release --test vulkan -- --ignored --nocapture
+# macOS
+cargo test --locked -p hashavatar-gpu --features metal --release --test native -- --ignored --nocapture
+# Linux or Windows
+cargo test --locked -p hashavatar-gpu --features vulkan --release --test native -- --ignored --nocapture
 ```
 
 Per adapter the regression test requires exact CPU equality on 25,537
@@ -152,11 +165,12 @@ at 64, and eight extra fixtures. This is not the Cartesian product of all
 styles and dimensions. Separate tests exercise missing devices, software
 policy, budgets, device destruction, timeout and malformed readback.
 
-Local Linux release observations on a warmed pipeline, including upload
+Local release observations on a warmed pipeline, including upload
 and readback for a transparent circular Dragon fixture (one sample each):
 
 | Adapter | 256 square | 1024 square | 2048 square | Different bytes in corpus |
 | --- | ---: | ---: | ---: | ---: |
+| Apple M2 Pro, Metal, macOS 27.2.1 | 0.60 ms | 3.90 ms | 13.77 ms | 0 |
 | Radeon RX 9070 XT, RADV GFX1201 | 0.12 ms | 0.91 ms | 3.64 ms | 0 |
 | llvmpipe, LLVM 23.1.7 | 0.59 ms | 9.06 ms | 40.53 ms | 0 |
 

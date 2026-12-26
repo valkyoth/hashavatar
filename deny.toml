@@ -52,7 +52,7 @@ allow = [
 name = "libloading"
 version = "=0.8.9"
 allow = ["ISC"]
-# Vulkan loader via ash. See crates/hashavatar-gpu/THIRD_PARTY_NOTICES.md.
+# Native GPU backends via wgpu-hal and Vulkan via ash. See crates/hashavatar-gpu/THIRD_PARTY_NOTICES.md.
 
 [licenses.private]
 ignore = false

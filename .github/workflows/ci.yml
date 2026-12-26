@@ -49,7 +49,7 @@ jobs:
         run: scripts/checks.sh
 
       - name: Compare Vulkan and CPU catalog output
-        run: cargo test --locked -p hashavatar-gpu --features vulkan --release --test vulkan -- --ignored --nocapture
+        run: cargo test --locked -p hashavatar-gpu --features vulkan --release --test native -- --ignored --nocapture
 
   portable-core:
     name: Core / ${{ matrix.target }}
@@ -62,6 +62,7 @@ jobs:
           - wasm32-unknown-unknown
           - thumbv7em-none-eabihf
           - aarch64-unknown-linux-gnu
+          - aarch64-apple-darwin
           - i686-unknown-linux-gnu
 
     steps:
@@ -77,6 +78,10 @@ jobs:
           cargo check --locked -p hashavatar-schema --target ${{ matrix.target }} --all-features
           cargo check --locked -p hashavatar-core --target ${{ matrix.target }}
           cargo check --locked -p hashavatar-heapless --target ${{ matrix.target }} --no-default-features
+
+      - name: Compile Metal backend, example and tests
+        if: matrix.target == 'aarch64-apple-darwin'
+        run: cargo check --locked -p hashavatar-gpu --target aarch64-apple-darwin --features metal --all-targets
 
       - name: Check standalone AVIF on targets with std
         if: matrix.target != 'thumbv7em-none-eabihf'

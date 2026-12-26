@@ -1,13 +1,16 @@
-//! Run the ignored corpus on a Vulkan host. CI can still validate a headless build.
-#![cfg(all(feature = "vulkan", any(target_os = "linux", target_os = "windows")))]
+//! The ignored corpus requires a native device. Smoke tests allow headless builds.
+#![cfg(any(
+    all(feature = "metal", target_os = "macos"),
+    all(feature = "vulkan", any(target_os = "linux", target_os = "windows"))
+))]
 
 use hashavatar_core::{
     AvatarBackground, AvatarKind, AvatarRequest, AvatarShape, AvatarStyle, PreparedAvatar,
     RgbaSurfaceMut,
 };
 use hashavatar_gpu::{
-    AdapterKind, Fallback, GpuError, Policy,
-    vulkan::{Adapter, Outcome, Renderer},
+    AdapterKind, Backend, Fallback, GpuError, Policy,
+    native::{Adapter, Outcome, Renderer},
 };
 use std::time::{Duration, Instant};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -39,7 +42,16 @@ fn render(renderer: &mut Renderer, avatar: &PreparedAvatar) -> Result<Vec<u8>> {
     };
     assert_eq!(image.dimensions(), (avatar.width(), avatar.height()));
     assert_eq!(image.pixels().len(), avatar.scene_report().rgba_bytes());
-    assert_eq!(image.contract_id(), "hashavatar/gpu/vulkan-wgsl-rgba8/v1");
+    #[cfg(target_os = "macos")]
+    {
+        assert_eq!(image.backend(), Backend::Metal);
+        assert_eq!(image.contract_id(), "hashavatar/gpu/metal-wgsl-rgba8/v1");
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        assert_eq!(image.backend(), Backend::Vulkan);
+        assert_eq!(image.contract_id(), "hashavatar/gpu/vulkan-wgsl-rgba8/v1");
+    }
     Ok(image.into_pixels())
 }
 
@@ -144,7 +156,7 @@ fn headless_or_real_device_smoke() -> Result<()> {
 }
 
 #[test]
-#[ignore = "requires an available Vulkan device; compares all adapters"]
+#[ignore = "requires an available native device; compares all adapters"]
 fn differential_catalog() -> Result<()> {
     let mut devices = 0;
     for adapter in Adapter::enumerate() {
@@ -152,6 +164,8 @@ fn differential_catalog() -> Result<()> {
             continue;
         }
         println!("adapter: {} {:?}", adapter.name(), adapter.kind());
+        #[cfg(target_os = "macos")]
+        assert_eq!(adapter.kind(), AdapterKind::Hardware);
         let mut renderer = adapter.open()?;
         devices += 1;
         let mut stats = Comparison::default();
@@ -223,7 +237,7 @@ fn differential_catalog() -> Result<()> {
     }
     assert!(
         devices > 0,
-        "no Vulkan adapter available for differential testing"
+        "no native adapter available for differential testing"
     );
     Ok(())
 }

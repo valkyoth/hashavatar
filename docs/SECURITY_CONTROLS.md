@@ -9,7 +9,7 @@ supply-chain scope.
 
 - `hashavatar-core`, `hashavatar-heapless`, `hashavatar-schema`,
   the GPU planner and the facade support `no_std`. The formats crate and
-  optional native Vulkan runtime need `std`. All workspace libraries forbid
+  optional native GPU runtime need `std`. All workspace libraries forbid
   first-party `unsafe`.
 - Public dimensions are validated as `64..=2048` before preparation.
 - Identity input is capped at 1024 bytes; tenant and style-version components
@@ -59,7 +59,7 @@ supply-chain scope.
   Application-supplied device limits and capability claims are not trusted
   execution tokens. A fallback decision never bypasses CPU admission.
   Logical buffers exclude host copies, driver overhead and concurrent work.
-- The [Vulkan renderer](GPU_CONTRACT.md#vulkan-execution) checks granted
+- The [native GPU renderer](GPU_CONTRACT.md#native-execution) checks granted
   limits and uses a fixed shader and private queue. Only complete mapped
   rows are returned. Execution failures retire the renderer. A timeout does
   not cancel submitted work. Trust the native loader, layers and driver;

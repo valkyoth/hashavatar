@@ -14,7 +14,8 @@ intent of each 1.3 family.
 
 Update exact local pins to `=2.0.0-alpha.10` and `=0.1.0-alpha.10` for direct
 companions. Existing CPU applications need no other changes. GPU consumers
-should review new `GpuError` variants. Enable `hashavatar-gpu/vulkan` directly
+should review new `GpuError` variants. Enable `hashavatar-gpu/metal` on macOS
+or `hashavatar-gpu/vulkan` on Linux and Windows
 for [native execution](GPU_CONTRACT.md); keep GPU images out of CPU caches.
 
 ## Alpha.9 Trial

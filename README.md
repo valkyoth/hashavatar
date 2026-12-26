@@ -363,16 +363,19 @@ and [example document](https://github.com/valkyoth/hashavatar/blob/main/crates/h
 | `hashavatar-heapless` | Caller-owned scene slots, raster scratch, RGBA8 and streamed SVG without allocation |
 | `hashavatar-schema` | Bounded V1 rendering requests with optional Serde and JSON Schema |
 | `hashavatar-formats` | `std` writer/owned WebP, PNG, JPEG, GIF, and AVIF encoding boundary |
-| `hashavatar-gpu` | Portable preflight and optional native Vulkan execution |
+| `hashavatar-gpu` | Portable preflight and optional Metal and Vulkan execution |
 
 ### GPU Rendering
 
 The facade never enables GPU support. Add [hashavatar-gpu](crates/hashavatar-gpu/README.md)
-directly for portable preflight. Its optional `vulkan` feature renders a
-prepared avatar on a caller-selected Linux or Windows adapter with 64-bit
-shader integers. The example prefers hardware and permits software:
+directly for portable preflight. Use the `metal` feature on macOS and
+`vulkan` on Linux or Windows. Both require 64-bit shader integers and expose
+the same `hashavatar_gpu::native` API. Run the example for your platform:
 
 ```sh
+# macOS
+cargo run --locked --release -p hashavatar-gpu --features metal --example render
+# Linux or Windows
 cargo run --locked --release -p hashavatar-gpu --features vulkan --example render
 ```
 

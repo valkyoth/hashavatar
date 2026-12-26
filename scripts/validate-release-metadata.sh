@@ -219,7 +219,7 @@ for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/wire.
         exit 1
     fi
 done
-for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/requirements.rs src/vulkan.rs src/vulkan/pack.rs src/vulkan/render.wgsl src/vulkan/submit.rs examples/render.rs THIRD_PARTY_NOTICES.md; do
+for file in Cargo.toml LICENSE-APACHE LICENSE-MIT README.md src/lib.rs src/requirements.rs src/native.rs src/native/pack.rs src/native/render.wgsl src/native/submit.rs examples/render.rs THIRD_PARTY_NOTICES.md; do
     if ! printf '%s\n' "$gpu_files" | grep -Fqx "$file"; then
         echo "release metadata: GPU archive is missing $file" >&2
         exit 1

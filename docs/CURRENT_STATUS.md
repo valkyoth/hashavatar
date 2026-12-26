@@ -12,7 +12,7 @@ changes belong to 2.0.
 `main` implements `2.0.0-alpha.10`. This source-only prerelease assembles the
 portable core, caller storage, formats provider, schema, GPU companion and facade:
 
-- [GPU preflight and optional Vulkan rendering](GPU_CONTRACT.md) with
+- [GPU preflight and optional Metal and Vulkan rendering](GPU_CONTRACT.md) with
   explicit device selection, resource limits and fallback decisions;
 - optional [V1 rendering documents](SCHEMA_CONTRACT.md), bounded JSON
   conversion and a standalone structural schema;

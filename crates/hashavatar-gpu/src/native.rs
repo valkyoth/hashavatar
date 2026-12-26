@@ -1,4 +1,4 @@
-//! Blocking native Vulkan compute. Call from an application-owned worker.
+//! Blocking native Metal or Vulkan compute. Call from an application-owned worker.
 //! GPU results are not authoritative for pixel digests or CPU cache identity.
 
 mod pack;
@@ -15,22 +15,35 @@ use core::{
 use hashavatar_core::PreparedAvatar;
 use std::{sync::Arc, vec::Vec};
 
-/// Pixel contract for this noncanonical execution path.
+#[cfg(target_os = "macos")]
+const DRIVER: wgpu::Backends = wgpu::Backends::METAL;
+#[cfg(target_os = "macos")]
+const BACKEND: Backend = Backend::Metal;
+/// Pixel contract for the noncanonical Metal path.
+#[cfg(target_os = "macos")]
+pub const CONTRACT_ID: &str = "hashavatar/gpu/metal-wgsl-rgba8/v1";
+
+#[cfg(not(target_os = "macos"))]
+const DRIVER: wgpu::Backends = wgpu::Backends::VULKAN;
+#[cfg(not(target_os = "macos"))]
+const BACKEND: Backend = Backend::Vulkan;
+/// Pixel contract for the noncanonical Vulkan path.
+#[cfg(not(target_os = "macos"))]
 pub const CONTRACT_ID: &str = "hashavatar/gpu/vulkan-wgsl-rgba8/v1";
 
-/// A real Vulkan adapter. Applications choose one explicitly before opening a queue.
+/// A native graphics adapter. Applications choose one explicitly before opening a queue.
 pub struct Adapter {
     inner: wgpu::Adapter,
     info: wgpu::AdapterInfo,
 }
 
 impl Adapter {
-    /// Enumerate headless Vulkan adapters. An empty list means no device was found.
+    /// Enumerate headless adapters on the selected backend. An empty list means no device was found.
     pub fn enumerate() -> Vec<Self> {
         let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
-        descriptor.backends = wgpu::Backends::VULKAN;
+        descriptor.backends = DRIVER;
         let instance = wgpu::Instance::new(descriptor);
-        pollster::block_on(instance.enumerate_adapters(wgpu::Backends::VULKAN))
+        pollster::block_on(instance.enumerate_adapters(DRIVER))
             .into_iter()
             .map(|inner| Self {
                 info: inner.get_info(),
@@ -79,7 +92,7 @@ impl Adapter {
         let health = Health::install(&device);
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Hashavatar V1"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("vulkan/render.wgsl").into()),
+            source: wgpu::ShaderSource::Wgsl(include_str!("native/render.wgsl").into()),
         });
         health.check(GpuError::Pipeline)?;
         let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
@@ -95,7 +108,7 @@ impl Adapter {
         health.check(GpuError::Pipeline)?;
         let limits = device.limits();
         let profile = DeviceProfile {
-            backend: Backend::Vulkan,
+            backend: BACKEND,
             adapter: kind,
             protocol_version: PROTOCOL_VERSION,
             features: Features::ALL,
@@ -206,7 +219,11 @@ impl Image {
     pub const fn dimensions(&self) -> (u32, u32) {
         self.dimensions
     }
-    /// Physical or explicitly authorized software Vulkan adapter.
+    /// Native backend that produced these pixels.
+    pub const fn backend(&self) -> Backend {
+        BACKEND
+    }
+    /// Physical or explicitly authorized software adapter.
     pub const fn adapter(&self) -> AdapterKind {
         self.adapter
     }

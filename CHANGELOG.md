@@ -2,7 +2,7 @@
 
 ## 2.0.0-alpha.10
 
-- Add opt-in Vulkan rendering to `hashavatar-gpu`, with explicit device
+- Add opt-in Metal and Vulkan rendering to `hashavatar-gpu`, with explicit device
   selection, logical budgets, timeouts and typed fallback decisions.
 - Compare complete readback against CPU pixels and test device failures.
   GPU pixels stay noncanonical. Artwork, CPU keys and defaults are unchanged.

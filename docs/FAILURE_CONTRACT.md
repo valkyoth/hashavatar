@@ -29,7 +29,7 @@ fallback. Device negotiation returns a typed `GpuError` unless the caller
 explicitly selects `Fallback::AllowCpu`, which retains the error in
 `Decision::UseCpu`. Neither result submits work or modifies output.
 
-The optional [Vulkan renderer](GPU_CONTRACT.md#vulkan-execution) returns
+The optional [native GPU renderer](GPU_CONTRACT.md#native-execution) returns
 setup, scene and packing errors directly. Negotiation and execution errors
 can instead produce `Outcome::UseCpu(reason)` under explicit fallback.
 Neither failure path exposes pixels. Zero timeout skips dispatch; a failure

@@ -27,17 +27,25 @@ cargo test --locked -p hashavatar-core --no-default-features --features backend-
 cargo test --locked -p hashavatar-gpu
 echo "gpu: isolated preflight ok"
 
+# Check both provider graphs even on a host that can execute only one.
+check_driver() {
+    driver="$(cargo tree --locked -p hashavatar-gpu --target "$1" --features "$2" -e normal -f '{p} [{f}]')"
+    case "$driver" in
+        *" hashavatar-formats v"*|*" image v"*|*"$4"*)
+            echo "gpu: unexpected driver or codec in $2" >&2
+            exit 1
+            ;;
+        *" wgpu v"*"[$3]"*) ;;
+        *) echo "gpu: unexpected wgpu features for $2" >&2; exit 1 ;;
+    esac
+}
+check_driver aarch64-apple-darwin metal metal,std,wgsl " ash v"
+check_driver x86_64-unknown-linux-gnu vulkan std,vulkan,wgsl " objc2-metal v"
+check_driver x86_64-pc-windows-msvc vulkan std,vulkan,wgsl " objc2-metal v"
+
 case "$(rustc -vV)" in
-    *-linux-*|*-windows-*)
-        driver="$(cargo tree --locked -p hashavatar-gpu --features vulkan -e normal,features)"
-        case "$driver" in
-            *'wgpu feature "default"'*|*" hashavatar-formats v"*|*" image v"*)
-                echo "gpu: unexpected provider feature or codec" >&2
-                exit 1
-                ;;
-            *'wgpu feature "vulkan"'*) ;;
-            *) echo "gpu: missing Vulkan provider" >&2; exit 1 ;;
-        esac
-        cargo test --locked -p hashavatar-gpu --features vulkan --release
-        ;;
+    *-linux-*|*-windows-*) backend=vulkan ;;
+    *-apple-darwin*) backend=metal ;;
+    *) exit 0 ;;
 esac
+cargo test --locked -p hashavatar-gpu --features "$backend" --release

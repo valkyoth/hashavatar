@@ -937,7 +937,7 @@ minimal/default builds.
 
 ### v2.0.0-alpha.10 - GPU Scene Execution
 
-**Status:** [Optional Vulkan execution](GPU_CONTRACT.md) implemented for
+**Status:** [Optional Metal and Vulkan execution](GPU_CONTRACT.md) implemented for
 testing. GPU results remain noncanonical. External validation pending.
 
 **Goal:** Render the complete supported scene through the optional GPU backend

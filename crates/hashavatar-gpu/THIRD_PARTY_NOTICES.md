@@ -1,6 +1,7 @@
-# Vulkan dependency notices
+# Native GPU dependency notices
 
-The optional Vulkan feature includes libloading 0.8.9 (ISC) through ash.
+Both optional backends include libloading 0.8.9 (ISC) through wgpu-hal.
+Vulkan also includes it through ash.
 Retain its notice when distributing copies. This notice supplements, not
 replaces, the licenses and notices of all dependencies in the final build.
 

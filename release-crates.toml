@@ -35,7 +35,7 @@ previous_version = "0.1.0-alpha.9"
 version = "0.1.0-alpha.10"
 change = "code"
 publish = false
-reason = "Add optional native Vulkan execution, strict readback and differential verification."
+reason = "Add optional native Metal and Vulkan execution, strict readback and differential verification."
 
 [crates.hashavatar]
 previous_version = "2.0.0-alpha.9"
