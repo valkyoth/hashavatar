@@ -242,6 +242,34 @@ def test_rate_limit_rechecks_registry_before_retry() -> None:
         verify.assert_called_once_with(name, plan["version"])
 
 
+def test_version_mismatch_stops_before_subprocesses() -> None:
+    with patch("sys.argv", ["release_crates.py", "--version", "0.0.0", "--require-tag"]), \
+         patch.object(subprocess, "run") as invoke:
+        assert_fails("does not match release plan", release_crates.main)
+        invoke.assert_not_called()
+
+
+def test_tag_verification_uses_plan_with_or_without_version_check() -> None:
+    plan = release_crates.load_release_plan()
+    plan["version"] = "2.0.0"
+    packages = []
+    for name, entry in plan["crates"].items():
+        entry.update(version="2.0.0", publish=True)
+        packages.append(dict(package(name, "2.0.0"), id=name))
+    metadata = {"workspace_members": plan["publish_order"], "packages": packages}
+    for options in ([], ["--version", "2.0.0"]):
+        with patch("sys.argv", ["release_crates.py", "--require-tag", *options]), \
+             patch.object(release_crates, "load_release_plan", return_value=plan), \
+             patch.object(release_crates, "cargo_metadata", return_value=metadata), \
+             patch.object(release_crates, "verify_pentest_report") as report, \
+             patch.object(release_crates, "capture", return_value="abc"), \
+             patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "abc")), \
+             patch.object(release_crates, "run", side_effect=RuntimeError("stop at tag")) as run:
+            assert_fails("stop at tag", release_crates.main)
+            report.assert_called_once_with("2.0.0")
+            run.assert_called_once_with(["git", "verify-tag", "refs/tags/v2.0.0"], dry_run=False)
+
+
 def test_candidate_never_publishes() -> None:
     if not release_crates.is_prerelease(release_crates.load_release_plan()["version"]):
         return

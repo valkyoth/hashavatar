@@ -245,7 +245,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Validate or publish Hashavatar workspace crates in dependency order."
     )
-    parser.add_argument("--version", default=None)
+    parser.add_argument("--version", dest="expected_version", metavar="VERSION",
+                        help="require the release plan to match this version")
     parser.add_argument("--start-at", default=None)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="validate workspace and release plan offline")
@@ -262,17 +263,17 @@ def main() -> int:
     if args.start_at and (args.prepare_only or args.check):
         parser.error("--start-at applies only to the release sequence")
     plan = load_release_plan()
-    if args.version is not None and args.version != plan["version"]:
+    version = plan["version"]
+    if args.expected_version is not None and args.expected_version != version:
         raise RuntimeError(
-            f"--version {args.version} does not match release plan {plan['version']}"
+            f"--version {args.expected_version} does not match release plan {version}"
         )
-    args.version = plan["version"]
     packages = workspace_packages(cargo_metadata())
     verify_workspace(packages, plan)
     verify_no_scratch_pentest()
 
     if args.check:
-        print(f"release plan {args.version}: workspace versions and order are valid")
+        print(f"release plan {version}: workspace versions and order are valid")
         return 0
 
     order = plan["publish_order"]
@@ -288,17 +289,17 @@ def main() -> int:
     if args.dry_run:
         for name in order:
             action = "verify existing" if name not in steps else "publish" if name in selected else "prepare only"
-            print(f"[dry-run] {action}: {name} {args.version}")
+            print(f"[dry-run] {action}: {name} {version}")
         return 0
 
-    prerelease = is_prerelease(args.version)
+    prerelease = is_prerelease(version)
     if not args.prepare_only:
         if prerelease or not selected:
             raise RuntimeError("publication disabled for this release plan")
         if not args.require_tag:
             raise RuntimeError("stable publication requires explicit --require-tag")
-        verify_pentest_report(args.version)
-        verify_tag_at_head(args.version)
+        verify_pentest_report(version)
+        verify_tag_at_head(version)
     require_clean_tree()
     if not args.skip_checks:
         run_preflight(stable=not prerelease, dry_run=False)
@@ -309,7 +310,7 @@ def main() -> int:
 
     require_clean_tree()
     print("Publish sequence:", ", ".join(steps))
-    if not args.yes and input("Type the stable release version to publish: ") != args.version:
+    if not args.yes and input("Type the stable release version to publish: ") != version:
         raise RuntimeError("version confirmation did not match")
     registry_sequence.sequence(plan, selected, steps, lambda name: publish_checked(name, plan))
     print("Stable crates.io publish sequence completed.")
