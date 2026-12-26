@@ -12,8 +12,8 @@ and cleanup, while codec dependencies live behind the formats boundary:
   dependencies only of `hashavatar-schema`. Both disable default features.
   The typed adapter uses core without defaults and `sanitization` with alloc.
   The static `json-schema` snapshot adds no dependency.
-- `stats_alloc` `0.1.10` is dev-only allocator instrumentation in the
-  heapless companion. It is not linked by library consumers.
+- `stats_alloc` `0.1.10` checks reusable buffer growth in core and allocation
+  counts in the heapless companion. It is not linked by library consumers.
 - `roxmltree` `0.21.3` is dev-only in `hashavatar-core` for parser-backed SVG
   tests and is also used by the separate fuzz package.
 - `heifer` `=1.10.0` is optional in `hashavatar-formats`, with defaults off
@@ -33,6 +33,10 @@ execution are first-party safe Rust.
 - Verify maintenance state, docs, advisories, default features, transitive
   growth, MSRV, and license compatibility before admission.
 - Keep optional capabilities in the package that owns their policy boundary.
+- Direct workspace dependencies must use their local member paths and
+  external dependencies must use crates.io. Both the main and fuzz policies
+  reject unknown registries, Git sources and yanked versions. Unmaintained
+  and unsound advisory checks include transitive dependencies.
 - Do not add web or service infrastructure to reusable crates.
 - Run `cargo update`, `cargo audit`, `cargo deny check`, and `cargo outdated`
   when available before stable releases.

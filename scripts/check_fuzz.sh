@@ -20,7 +20,7 @@ if cargo deny --version >/dev/null 2>&1 && [ -s fuzz/deny.toml ]; then
     echo "fuzz checks: dependency policy"
     (
         cd fuzz
-        cargo deny check licenses
+        cargo deny --locked check advisories sources licenses
     )
 else
     echo "fuzz checks: skipping dependency policy; cargo-deny or fuzz/deny.toml unavailable"

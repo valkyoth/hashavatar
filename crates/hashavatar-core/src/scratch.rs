@@ -11,7 +11,8 @@ use crate::{
 ///
 /// Preparation uses fallible allocation, clears prior visible bytes, and does
 /// not change the buffer if validation or reservation fails. The allocation is
-/// sanitized on drop because Hashavatar owns this scratch container.
+/// sanitized before replacement and on drop. Growth briefly requires both
+/// the old and new allocations.
 #[must_use = "reuse the buffer across canonical renders or call clear"]
 pub struct ReusableRgbaBuffer {
     pixels: Vec<u8>,
@@ -63,17 +64,25 @@ impl ReusableRgbaBuffer {
 
     pub(crate) fn prepare(&mut self, width: u32, height: u32) -> Result<(), AvatarError> {
         validate_dimensions(width, height)?;
-        let required = required_len(width, height)?;
-        if required > self.pixels.capacity() {
-            let additional = required.saturating_sub(self.pixels.len());
-            self.pixels
-                .try_reserve_exact(additional)
-                .map_err(|_| AvatarError::Allocation)?;
-        }
-        wipe::bytes(&mut self.pixels);
-        self.pixels.resize(required, 0);
+        self.resize_cleared(required_len(width, height)?)?;
         self.width = width;
         self.height = height;
+        Ok(())
+    }
+
+    fn resize_cleared(&mut self, required: usize) -> Result<(), AvatarError> {
+        if required > self.pixels.capacity() {
+            // Growing in place could free the previous block before we can wipe it.
+            let mut replacement = Vec::new();
+            replacement
+                .try_reserve_exact(required)
+                .map_err(|_| AvatarError::Allocation)?;
+            wipe::vec(&mut self.pixels);
+            self.pixels = replacement;
+        } else {
+            wipe::bytes(&mut self.pixels);
+        }
+        self.pixels.resize(required, 0);
         Ok(())
     }
 
@@ -117,4 +126,21 @@ fn required_len(width: u32, height: u32) -> Result<usize, AvatarError> {
     width_stride(width)?
         .checked_mul(usize::try_from(height).map_err(|_| AvatarError::NumericRange)?)
         .ok_or(AvatarError::NumericRange)
+}
+
+#[cfg(test)]
+#[test]
+fn failed_growth_preserves_previous_pixels() -> Result<(), AvatarError> {
+    let mut buffer = ReusableRgbaBuffer::new();
+    buffer.prepare(64, 64)?;
+    buffer.pixels.fill(42);
+    let capacity = buffer.capacity();
+    assert_eq!(
+        buffer.resize_cleared(usize::MAX),
+        Err(AvatarError::Allocation)
+    );
+    assert_eq!(buffer.dimensions(), (64, 64));
+    assert_eq!(buffer.capacity(), capacity);
+    assert_eq!(buffer.pixels(), &[42; 64 * 64 * 4]);
+    Ok(())
 }

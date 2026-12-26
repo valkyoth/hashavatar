@@ -52,9 +52,11 @@ supply-chain scope.
 - Identity, canonical asset, semantic encoded, and build-bound encoded keys use
   independent length-prefixed SHA-512 domains. They are public correlatable
   cache identifiers, not authentication secrets.
-- Reusable Hashavatar-owned RGBA allocations, failed owned encoding buffers,
-  and JPEG conversion scratch are sanitized on drop. Successful output belongs
-  to the caller.
+- Reusable RGBA storage is wiped before replacement and on drop. Growth
+  reserves a separate allocation first, so a failed reservation preserves
+  the old pixels. Budget both allocations during growth. Failed or replaced
+  encoding buffers and JPEG conversion scratch are sanitized. Successful
+  output belongs to the caller.
 - [GPU preflight](GPU_CONTRACT.md) is read-only and runs no device code.
   Application-supplied device limits and capability claims are not trusted
   execution tokens. A fallback decision never bypasses CPU admission.

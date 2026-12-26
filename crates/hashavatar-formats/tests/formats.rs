@@ -39,6 +39,8 @@ fn format_metadata_and_keys_are_typed_and_deterministic() -> Result<(), Box<dyn 
             .metadata()
             .build_key(EncoderBuildId::from_bytes([2_u8; 32]))?;
         assert_ne!(build_a, build_b);
+        let bytes = first.into_bytes();
+        assert_eq!(bytes.capacity(), bytes.len(), "{format:?}");
     }
     Ok(())
 }

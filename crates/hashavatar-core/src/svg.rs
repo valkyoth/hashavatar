@@ -30,7 +30,7 @@ pub(crate) fn render_scene_svg_with(
 ) -> Result<String, AvatarError> {
     let mut output = SvgBuffer::new()?;
     write_scene_svg(scene, &mut output, options)?;
-    Ok(output.finish())
+    output.finish()
 }
 
 pub(crate) fn write_scene_svg(
@@ -459,8 +459,16 @@ impl SvgBuffer {
         Ok(Self { inner })
     }
 
-    fn finish(self) -> String {
-        self.inner
+    fn finish(self) -> Result<String, AvatarError> {
+        if self.inner.capacity() == self.inner.len() {
+            return Ok(self.inner);
+        }
+        let mut compact = String::new();
+        compact
+            .try_reserve_exact(self.inner.len())
+            .map_err(|_| AvatarError::Allocation)?;
+        compact.push_str(&self.inner);
+        Ok(compact)
     }
 }
 

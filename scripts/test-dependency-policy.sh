@@ -2,6 +2,19 @@
 set -eu
 
 root="$(pwd)"
+python3 -c '
+import sys, tomllib
+for path in ("deny.toml", "fuzz/deny.toml"):
+    with open(path, "rb") as file:
+        policy = tomllib.load(file)
+    if policy["sources"] != {
+        "unknown-registry": "deny", "unknown-git": "deny",
+        "allow-registry": ["https://github.com/rust-lang/crates.io-index"], "allow-git": [],
+    } or policy["advisories"] != {
+        "version": 2, "ignore": [], "yanked": "deny", "unmaintained": "all", "unsound": "all",
+    }:
+        sys.exit(f"dependency policy: review source or advisory changes in {path}")
+'
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"
@@ -38,4 +51,6 @@ sed -e 's|sanitization/alloc|sanitizer/alloc|' -e 's/^sanitization.workspace = t
 expect_rejection "renamed dependency"
 sed 's/^\[dev-dependencies\]$/[build-dependencies]/' "$root/$core" > "$core"
 expect_rejection "changed dependency kind"
+sed 's|^sanitization.workspace = true|sanitization = { git = "https://example.invalid/sanitization" }|' "$root/$core" > "$core"
+expect_rejection "git source for an admitted dependency"
 echo "dependency policy regression tests: ok"

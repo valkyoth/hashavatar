@@ -69,8 +69,13 @@ Hashavatar-owned JPEG RGB conversion bytes. Neither provider exposes complete
 codec scratch bounds, so `codec_scratch_is_bounded()` is false. Applications
 must include conservative codec and output overhead in concurrency policy.
 
-For AVIF, `buffers_encoded_file()` is true. Owned encoding transfers the
-complete file directly. Writer encoding holds that file until copying
+When a staging vector has spare capacity, owned encoding copies the result
+into storage requested for the actual encoded length. If the vector is already
+full, it is transferred without copying. Allow temporary space for both
+allocations during compaction. When caching, account for actual capacity
+and allocator overhead, not just `encoded_len()`.
+
+For AVIF, `buffers_encoded_file()` is true. Writer encoding holds the file until copying
 finishes or fails, then sanitizes it on drop. A writer cannot cancel
 compression. A false value makes no claim about internal codec buffering.
 

@@ -33,7 +33,8 @@ checks, including a fuzz-only dependency. No policy exception was added.
 - One AV1 image, lossless 8-bit full-range identity GBR (4:4:4), sRGB,
   fast preset, no lossy quality setting. Non-opaque images get a lossless
   monochrome auxiliary alpha plane. Tolerance: zero for every RGBA byte.
-- Owned output takes the codec's vector without duplicating it. Writer
+- Owned output reuses a full codec vector or copies the file into a compact
+  allocation when the codec returned excess capacity. Writer
   output holds the entire file before writing. Hashavatar sanitizes the
   temporary encoded vector on drop, including writer error and unwinding.
   The caller owns successful output, reusable scratch and any written prefix.

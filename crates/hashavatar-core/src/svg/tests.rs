@@ -46,10 +46,12 @@ fn document_and_fragment_are_well_formed() -> Result<(), AvatarError> {
         "A <deterministic> avatar",
     )?)?;
     assert!(roxmltree::Document::parse(&document).is_ok());
+    assert_eq!(document.capacity(), document.len());
     assert!(document.contains("Cat &amp; owner"));
     assert!(document.contains("fill-opacity=\"0.1411764705882353\""));
     let fragment = prepared.render_svg_with(SvgOptions::fragment("fixture")?)?;
     assert!(roxmltree::Document::parse(&fragment).is_ok());
+    assert_eq!(fragment.capacity(), fragment.len());
     assert!(fragment.starts_with("<g id=\"fixture-scene\">"));
     Ok(())
 }

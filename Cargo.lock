@@ -331,6 +331,7 @@ dependencies = [
  "sanitization",
  "sanitization-crypto-interop",
  "sha2",
+ "stats_alloc",
 ]
 
 [[package]]

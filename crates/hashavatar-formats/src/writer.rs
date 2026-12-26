@@ -78,8 +78,17 @@ impl SanitizingWriter {
         Ok(Self { bytes })
     }
 
-    pub(crate) fn into_inner(mut self) -> Vec<u8> {
-        core::mem::take(&mut self.bytes)
+    pub(crate) fn into_inner(mut self) -> Result<Vec<u8>, FormatError> {
+        if self.bytes.capacity() == self.bytes.len() {
+            return Ok(core::mem::take(&mut self.bytes));
+        }
+        // Drop wipes the staging allocation on both success and failure.
+        let mut compact = Vec::new();
+        compact
+            .try_reserve_exact(self.bytes.len())
+            .map_err(|_| FormatError::Allocation)?;
+        compact.extend_from_slice(&self.bytes);
+        Ok(compact)
     }
 }
 

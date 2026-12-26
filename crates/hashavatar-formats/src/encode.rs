@@ -25,12 +25,12 @@ pub fn encode(
         prepared.render_reusing(&mut scratch)?;
         let output = encode_avif(scratch.pixels(), prepared.width(), prepared.height())?;
         let metadata = completion(prepared, format, output.bytes().len())?;
-        return Ok(EncodedAvatar::new(output.into_inner(), metadata));
+        return Ok(EncodedAvatar::new(output.into_inner()?, metadata));
     }
     let mut output =
         SanitizingWriter::try_with_capacity(prepared.resource_budget().canonical_rgba_bytes())?;
     let metadata = encode_to_writer(prepared, format, &mut output)?;
-    Ok(EncodedAvatar::new(output.into_inner(), metadata))
+    Ok(EncodedAvatar::new(output.into_inner()?, metadata))
 }
 
 /// Renders and writes one encoded image to a caller-owned writer.

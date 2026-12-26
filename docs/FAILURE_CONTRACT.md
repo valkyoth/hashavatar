@@ -58,8 +58,11 @@ The owned-image path discards its private allocation on failure.
 validate scene and options before the first write. A
 destination `fmt::Write` failure returns `AvatarError::SvgWrite` and may leave an
 arbitrary valid prefix in the destination. Retry with a fresh destination.
-Owned SVG output is capped at 64 KiB and uses fallible initial reservation;
-capacity exhaustion returns an error.
+Owned SVG output is capped at 64 KiB. It uses fallible reservation for
+the staging buffer and for compacting the result to the document length.
+During compaction both allocations coexist. Reservation failure returns
+`AvatarError::Allocation`. Owned image encoding similarly returns
+`FormatError::Allocation` if it cannot compact an oversized output buffer.
 
 The crate promises deterministic typed errors for admitted checks, not strong
 exception safety after execution starts. A global allocator may abort rather
