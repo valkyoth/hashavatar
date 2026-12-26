@@ -16,10 +16,9 @@ output contract. A patch or minor release must not silently change canonical
 pixels or SVG unless a security/correctness fix requires it and the release
 notes explicitly identify the change.
 
-Prerelease APIs and pixels may change. Every intentional change must update
-known-answer tests, release notes, migration guidance, and cache-domain
-documentation. Callers must use a separate style-version and cache namespace
-for each 2.0 prerelease trial.
+Prerelease APIs may change. The [artwork freeze](STABILITY.md#artwork-freeze)
+preserves canonical pixels and SVG from the approved alpha.5 baseline through
+stable 2.0.0. Callers should isolate trial caches from production.
 
 ## Alpha.1 Contract
 

@@ -49,17 +49,19 @@ portable core, established-format provider, and recommended facade workflow:
 - source-size enforcement at 500 lines per Rust file;
 - portable core CI for WASM, AArch64 Linux, and 32-bit x86 Linux.
 
-The revised alpha.5 artwork uses `hashavatar/render/v2-alpha5`. Family
+The [artwork is frozen](STABILITY.md#artwork-freeze) at `46be99e` through
+stable 2.0.0, using `hashavatar/render/v2-alpha5`. Family
 geometry and face layers share a centered short-side coordinate system.
 Rerender cached previews before visual review; see
 [refreshing an alpha.5 trial](MIGRATION_2.0.md#refreshing-an-alpha5-trial).
 The paired CPU and SVG review sheets cover the full family catalog, all
 single layers, and representative dense stacks.
 
-The alpha.5 implementation-stop candidate is ready for exact-commit external pentesting.
-The milestone is not complete until findings are resolved, the permanent
-pentest digest is added, GitHub is green, and `hashavatar-website` passes
-against the final reviewed commit.
+The [renderer review](../security/pentest/v2.0.0-alpha.5-renderer.md) covers
+`813aa0c..46be99e`, not all alpha.5 work since alpha.4. The local website
+trial passed with all three crates unpacked from workspace archives.
+Closing alpha.5 still requires the full milestone record and green GitHub
+CI, CodeQL, and downstream checks on the final candidate.
 
 ## Prerelease Policy
 

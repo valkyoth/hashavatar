@@ -72,8 +72,9 @@ ordered per-family fingerprints then prevent unreviewed drift within 2.0.
 Applications that require exact 1.3 pixels should pin `hashavatar = "=1.3.1"`.
 Applications trialing 2.0 must use a new style-version and cache namespace. See
 the [migration guide](docs/MIGRATION_2.0.md) for the rollout contract.
-The revised alpha.5 artwork uses `hashavatar/render/v2-alpha5`. Rendered
-assets cached under an earlier render contract need to be regenerated.
+The [2.0 artwork is frozen](docs/STABILITY.md#artwork-freeze) at `46be99e`
+under `hashavatar/render/v2-alpha5`. Regenerate assets cached under earlier
+render contracts. This does not freeze the prerelease Rust API.
 
 ## Prepared Request
 
@@ -351,8 +352,10 @@ cargo test --release --test catalog_matrix -- --ignored --nocapture
 cargo test --release -p hashavatar-formats --all-features --test formats -- --ignored
 ```
 
-These exercise all 7,585,890 supported explicit style combinations at
-64 x 64 for one identity, both policies for every accessory input order,
+The normal suite checks 2,175 automatic and stacked requests against the
+approved RGBA and SVG outputs. The longer tests check all 7,585,890
+supported explicit styles at 64 x 64 for one identity against the same
+artwork baseline, both policies for every accessory input order,
 and 8,060 encode/decode checks. Other tests sample different identities,
 seeds, and sizes. See the [catalog contract](docs/CATALOG_CONTRACT.md) for
 what the counts cover.

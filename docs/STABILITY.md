@@ -8,7 +8,7 @@ frozen pixels remain governed by the documentation and corpus on that branch.
 
 ## 2.0 Prereleases
 
-Alpha, beta, and RC APIs and pixels may change. Each milestone ends at a named
+Alpha, beta, and RC APIs may change. Each milestone ends at a named
 implementation-stop commit used for exact-SHA testing; prerelease tags are not
 created and crates are not uploaded to crates.io. Every milestone must update
 its release note, current status, crate matrix, tests, and pentest digest before
@@ -38,9 +38,26 @@ following are intentional current contracts:
 - typed writer and allocation failures with documented partial-output rules;
 - no exposure of raw identity digests or scene internals.
 
-Changing current domain labels, catalog order, family compilers, rounding,
-command order, containment tests, colors, or SVG serialization changes output
-and requires explicit KAT updates and release-note disclosure.
+## Artwork Freeze
+
+The approved 2.0 artwork is the renderer at `46be99e`
+(`hashavatar/render/v2-alpha5`). Through stable 2.0.0, do not add, replace,
+or restyle subjects, backgrounds, frames, palettes, expressions or accessories.
+Keep identity-derived variation, default and automatic choices, landmarks,
+layer placement and order unchanged.
+
+Technical work may change how rendering is implemented, not what the same
+request produces. Preserve canonical RGBA8 bytes and deterministic SVG
+documents and fragments. Caller-storage rendering must match canonical CPU
+pixels. Codec bitstreams, browser antialiasing and the optional GPU backend
+have separate contracts; they must not redefine the reference artwork.
+
+Treat a changed [catalog fingerprint](CATALOG_CONTRACT.md#verification)
+as a regression. Do not refresh fixtures to make a test pass. A necessary
+correctness or security exception requires explicit maintainer approval,
+before/after review, a regression test, and documented render-contract,
+cache migration and release-note decisions. Defer aesthetic changes and
+new art until after 2.0.0.
 
 ## Stable 2.0
 

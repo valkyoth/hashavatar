@@ -498,8 +498,9 @@ pixels does not make bytes stable across dependency upgrades.
 - Explicit unsupported styles return typed errors.
 - Automatic styles use a frozen fallback policy.
 - `LayoutReport` records accepted, adjusted, rejected, and substituted layers.
-- Do not add new avatar families merely to fill the 2.0 schedule. Port and
-  stabilize the existing catalog first; new art can resume after 2.0.
+- The [artwork freeze](STABILITY.md#artwork-freeze) starts at `46be99e`.
+  All remaining milestones are technical work. Preserve the same canonical
+  pixels and SVG for equivalent requests; no new or revised art through 2.0.0.
 
 ## Security And Privacy Rules
 
@@ -702,7 +703,7 @@ real downstream demand justifies maintaining and auditing two renderers.
 
 ## 2.0 Alpha Releases
 
-Alpha APIs and pixels may change. Each alpha must compile examples, document
+Alpha APIs may change. Each alpha must compile examples, document
 its current limitations, and pass the repository's local and GitHub gates. The
 sequence contains release-critical work only. Alpha, beta, and release-
 candidate milestones use named implementation-stop commits for local downstream
@@ -808,8 +809,9 @@ reported.
 
 ### v2.0.0-alpha.5 - Portable Core, Formats Baseline, And Facade
 
-**Status:** Implementation complete; pending exact-commit pentest, downstream
-website validation, and green GitHub checks before beginning alpha.6.
+**Status:** Artwork approved and frozen at `46be99e`. The renderer review
+and local packaged website trial passed. Full milestone evidence and green
+GitHub checks are still required before beginning alpha.6.
 
 **Goal:** Assemble the portable core, established formats baseline, and facade
 before adding the remaining isolated 2.0 components.
@@ -952,8 +954,8 @@ a stronger backend-specific claim.
 
 ## 2.0 Beta Releases
 
-No new architecture or art enters after beta. A breaking correction resets the
-line to another alpha.
+No new architecture enters beta. The alpha.5 artwork freeze continues.
+A breaking correction resets the line to another alpha.
 
 ### v2.0.0-beta.1 - Public API And Contract Freeze
 

@@ -1,8 +1,7 @@
 # hashavatar 2.0.0-alpha.5
 
 `2.0.0-alpha.5` is a source-only implementation-stop milestone. It is not
-tagged or published to crates.io, and its API, keys, and pixels remain
-prerelease.
+tagged or published to crates.io. The API and keys remain prerelease.
 
 ## Prepared Request Boundary
 
@@ -82,13 +81,13 @@ that do not use the versioned asset keys.
   evidence, writer-failure tests, key tests, scratch-reuse tests, and a bounded
   format/writer fuzz target.
 - Adds codec-free/default/per-format/all-format dependency and build gates,
-  MSRV checks, package inspection, a reproducible core archive, and stable
-  formats/facade file-list evidence. Their registry archives remain deferred
-  while prerelease dependencies are intentionally unpublished.
+  MSRV checks, and byte-for-byte reproducibility checks for all three
+  unpublished workspace archives.
+- Pins per-family RGBA and SVG fingerprints for 2,175 routine requests and
+  the full explicit style matrix, independently of asset keys.
 
-The alpha.5 visual baseline is accepted only after reviewing complete raster
-and SVG contact sheets and testing the exact candidate in
-`hashavatar-website`. Exact 1.3 pixels remain available from the `release/1.3`
+The [approved artwork](../docs/STABILITY.md#artwork-freeze) at `46be99e`
+is frozen through stable 2.0.0. Exact 1.3 pixels remain available from the `release/1.3`
 branch; 2.0 preserves subject identity and visual intent, not the old floating-
 point raster implementation.
 

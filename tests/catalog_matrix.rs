@@ -11,6 +11,9 @@ use std::hash::{DefaultHasher, Hasher};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
+#[path = "catalog_matrix/freeze.rs"]
+mod freeze;
+
 type Layers = (AvatarExpression, AccessoryStack);
 
 // Generate multisets independently of the resolver. Include repeated requests
@@ -167,7 +170,11 @@ fn every_layer_request_is_resolved_or_explicitly_rejected() -> Result<(), Avatar
     Ok(())
 }
 
-fn render_group(base: AvatarStyle, layers: &[Layers]) -> Result<usize, AvatarError> {
+fn render_group(
+    base: AvatarStyle,
+    layers: &[Layers],
+    output: &mut freeze::Fingerprint,
+) -> Result<usize, AvatarError> {
     let mut outputs = HashMap::new();
     let mut keys = HashSet::new();
     for &set in layers {
@@ -196,6 +203,8 @@ fn render_group(base: AvatarStyle, layers: &[Layers]) -> Result<usize, AvatarErr
             "duplicate asset key: {style:?}"
         );
         let svg = prepared.render_svg()?;
+        output.record(image.pixels());
+        output.record(svg.as_bytes());
         assert!(
             roxmltree::Document::parse(&svg)
                 .is_ok_and(|doc| doc.root_element().has_tag_name("svg")),
@@ -209,16 +218,6 @@ fn render_group(base: AvatarStyle, layers: &[Layers]) -> Result<usize, AvatarErr
 #[ignore = "render and parse all 7,585,890 canonical explicit styles at minimum size"]
 fn every_explicit_style_renders_rgba_and_svg() -> Result<(), AvatarError> {
     let layers = valid_layers()?;
-    let mut groups = Vec::new();
-    for kind in AvatarKind::ALL {
-        for palette in AvatarPalette::ALL {
-            for background in AvatarBackground::ALL {
-                for shape in AvatarShape::ALL {
-                    groups.push(AvatarStyle::new(kind, background, shape).with_palette(palette));
-                }
-            }
-        }
-    }
     let next = AtomicUsize::new(0);
     let total = AtomicUsize::new(0);
     let workers = thread::available_parallelism()
@@ -228,12 +227,23 @@ fn every_explicit_style_renders_rgba_and_svg() -> Result<(), AvatarError> {
         let mut handles = Vec::new();
         for _ in 0..workers {
             handles.push(scope.spawn(|| {
-                while let Some(&base) = groups.get(next.fetch_add(1, Ordering::Relaxed)) {
-                    let count = render_group(base, &layers)?;
-                    let before = total.fetch_add(count, Ordering::Relaxed);
-                    if before / 500_000 != (before + count) / 500_000 {
-                        eprintln!("{} styles rendered", before + count);
+                // One worker owns a whole family, so scheduling cannot
+                // change the order of the bytes in its fingerprint.
+                while let Some(&kind) = AvatarKind::ALL.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let mut output = freeze::Fingerprint::new();
+                    let mut rendered = 0;
+                    for palette in AvatarPalette::ALL {
+                        for background in AvatarBackground::ALL {
+                            for shape in AvatarShape::ALL {
+                                let style =
+                                    AvatarStyle::new(kind, background, shape).with_palette(palette);
+                                rendered += render_group(style, &layers, &mut output)?;
+                            }
+                        }
                     }
+                    output.verify(kind, freeze::EXPLICIT);
+                    total.fetch_add(rendered, Ordering::Relaxed);
+                    eprintln!("{kind:?}: {rendered} styles rendered");
                 }
                 Ok::<_, AvatarError>(())
             }));

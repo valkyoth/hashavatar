@@ -11,10 +11,11 @@ add tests for public behavior, rendering, parsing, arithmetic, or error changes.
 Do not add bundled avatar art, unreviewed binary assets, service dependencies,
 or public scene internals.
 
-Rendering changes must state whether they intentionally change trait vectors,
-pixels, SVG, work estimates, or allocation bounds. Update KATs only after the
-new output has been reviewed, and document the reason in the changelog and
-release note.
+The [artwork freeze](STABILITY.md#artwork-freeze) applies through 2.0.0.
+Preserve the output at `46be99e`. Run the full
+[catalog checks](CATALOG_CONTRACT.md#verification) for work on rendering,
+storage or style resolution. Fix drift in the implementation rather than
+regenerating fingerprints. Document changes to work or allocation bounds.
 
 Root `PENTEST.md` is temporary review input. Resolve each finding, test concrete
 bugs, document accepted limitations, delete the scratch report, and retain a
@@ -22,4 +23,4 @@ sanitized milestone digest under
 [`security/pentest`](../security/pentest/README.md).
 
 The 1.3 maintenance branch accepts serious security and correctness fixes.
-Feature work and visual changes target the current 2.0 prerelease on `main`.
+Technical feature work targets the current 2.0 prerelease on `main`.

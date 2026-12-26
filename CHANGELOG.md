@@ -14,7 +14,9 @@
   semantic/build-bound encoded keys, and typed format-owned errors.
 - Added exact WebP/PNG round trips, bounded JPEG/GIF evidence, writer and
   scratch tests, format fuzzing, feature/dependency isolation, and reproducible
-  core archive/package-list checks.
+  archive checks for every workspace crate.
+- Froze the approved artwork at `46be99e` through 2.0.0 with per-family
+  RGBA and SVG fingerprints for routine and exhaustive catalog tests.
 - Reworked all 31 subjects and anchored face layers to the same centered
   square. Fixed missing expressions, misaligned accessories, clipped artwork,
   low-contrast palettes, and valid four-item stacks exceeding the path limit.
