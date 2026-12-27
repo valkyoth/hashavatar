@@ -37,7 +37,7 @@ panic = "abort"
 
 [package]
 name = "hashavatar"
-version = "2.0.0-beta.1"
+version = "2.0.0"
 edition.workspace = true
 rust-version.workspace = true
 description = "Deterministic procedural avatars from identifiers, with RGBA, SVG and WebP output"
@@ -62,8 +62,8 @@ exclude = [
 ]
 
 [dependencies]
-hashavatar-core = { path = "crates/hashavatar-core", version = "2.0.0-beta.1" }
-hashavatar-formats = { path = "crates/hashavatar-formats", version = "2.0.0-beta.1", default-features = false, optional = true }
+hashavatar-core = { path = "crates/hashavatar-core", version = "2.0.0" }
+hashavatar-formats = { path = "crates/hashavatar-formats", version = "2.0.0", default-features = false, optional = true }
 
 [features]
 default = ["webp"]
@@ -75,7 +75,7 @@ avif = ["dep:hashavatar-formats", "hashavatar-formats/avif"]
 all-formats = ["webp", "png", "jpeg", "gif", "avif"]
 
 [dev-dependencies]
-hashavatar-heapless = { path = "crates/hashavatar-heapless", version = "2.0.0-beta.1" }
+hashavatar-heapless = { path = "crates/hashavatar-heapless", version = "2.0.0" }
 roxmltree.workspace = true
 sanitization-crypto-interop.workspace = true
 

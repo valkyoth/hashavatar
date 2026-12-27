@@ -1,45 +1,45 @@
 [release]
-version = "2.0.0-beta.1"
+version = "2.0.0"
 publish_order = ["hashavatar-core", "hashavatar-formats", "hashavatar-heapless", "hashavatar-schema", "hashavatar-gpu", "hashavatar"]
 
 [crates.hashavatar-core]
 previous_version = "0.0.0"
-version = "2.0.0-beta.1"
+version = "2.0.0"
 change = "initial"
-publish = false
+publish = true
 reason = "First registry release with the 2.0 workspace."
 
 [crates.hashavatar-formats]
 previous_version = "0.0.0"
-version = "2.0.0-beta.1"
+version = "2.0.0"
 change = "initial"
-publish = false
+publish = true
 reason = "First registry release with the 2.0 workspace."
 
 [crates.hashavatar-heapless]
 previous_version = "0.0.0"
-version = "2.0.0-beta.1"
+version = "2.0.0"
 change = "initial"
-publish = false
+publish = true
 reason = "First registry release with the 2.0 workspace."
 
 [crates.hashavatar-schema]
 previous_version = "0.0.0"
-version = "2.0.0-beta.1"
+version = "2.0.0"
 change = "initial"
-publish = false
+publish = true
 reason = "First registry release with the 2.0 workspace."
 
 [crates.hashavatar-gpu]
 previous_version = "0.0.0"
-version = "2.0.0-beta.1"
+version = "2.0.0"
 change = "initial"
-publish = false
+publish = true
 reason = "First registry release with the 2.0 workspace."
 
 [crates.hashavatar]
 previous_version = "1.3.1"
-version = "2.0.0-beta.1"
+version = "2.0.0"
 change = "code"
-publish = false
+publish = true
 reason = "Ship the prepared-request facade and the 2.0 render contract."

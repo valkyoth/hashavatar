@@ -6,10 +6,10 @@ the outstanding approval process. This document describes the target API,
 not a claim that the release is available on crates.io.
 
 The exact checkout version is in [Cargo.toml](../Cargo.toml); publication
-decisions are in [release-crates.toml](../release-crates.toml). The current
-checkpoint has passed external review, CI, default CodeQL and automated
-website tests. Final website sign-off and approval to promote all six
-packages are pending.
+decisions are in [release-crates.toml](../release-crates.toml). All six
+manifests now target 2.0.0. The maintainer confirmed the website integration
+after external review, CI, default CodeQL and automated website tests passed
+on the implementation checkpoint. Tagging and publication are separate steps.
 
 ## Contracts
 

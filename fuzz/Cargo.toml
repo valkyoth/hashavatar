@@ -9,8 +9,8 @@ rust-version = "1.90"
 cargo-fuzz = true
 
 [dependencies]
-hashavatar = { path = "..", version = "2.0.0-beta.1", features = ["all-formats"] }
-hashavatar-heapless = { path = "../crates/hashavatar-heapless", version = "2.0.0-beta.1" }
+hashavatar = { path = "..", version = "2.0.0", features = ["all-formats"] }
+hashavatar-heapless = { path = "../crates/hashavatar-heapless", version = "2.0.0" }
 libfuzzer-sys = "0.4.13"
 roxmltree = "0.21.3"
 
