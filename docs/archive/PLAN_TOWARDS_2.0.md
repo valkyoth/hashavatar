@@ -763,7 +763,7 @@ renderer receives focused adversarial review.
 ### v2.0.0-alpha.3 - Existing Catalog Port
 
 **Status:** Complete. Exact-commit external pentest passed after remediation;
-permanent evidence is recorded in `security/pentest/v2.0.0-alpha.3.md`.
+permanent evidence is recorded in `security/pentest/v2.0.0.md#review-history`.
 The first downstream 1.3 comparison was deferred until alpha.5 and exposed
 over-simplified geometry and generic palettes; alpha.5 remediates that visual
 acceptance gap and rebases the prerelease catalog KAT.
@@ -790,7 +790,7 @@ the prior compatibility decision.
 
 **Status:** Complete. Exact-commit pentest, downstream website validation, and
 GitHub checks passed; permanent evidence is recorded in
-`security/pentest/v2.0.0-alpha.4.md`.
+`security/pentest/v2.0.0.md#review-history`.
 
 **Goal:** Complete secure, deterministic style composition.
 
@@ -838,7 +838,7 @@ pixels.
 
 ### v2.0.0-alpha.6 - Heapless Caller Storage
 
-**Status:** Implemented at `47dcfc9`. The [changed-code review](../../security/pentest/v2.0.0-alpha.6.md)
+**Status:** Implemented at `47dcfc9`. The [changed-code review](../../security/pentest/v2.0.0.md#review-history)
 reported no findings, the packaged website trial passed and the maintainer
 confirmed green GitHub checks. See the [storage contract](../HEAPLESS_CONTRACT.md).
 
@@ -866,7 +866,7 @@ and unchanged visible pixels.
 
 **Status:** Implemented for testing. See the [V1 contract](../SCHEMA_CONTRACT.md).
 Local packaged website and independent consumer trials passed. The maintainer
-confirmed green GitHub checks; see the [review](../../security/pentest/v2.0.0-alpha.7.md).
+confirmed green GitHub checks; see the [review](../../security/pentest/v2.0.0.md#review-history).
 
 **Goal:** Provide reusable service-building data contracts without importing
 HTTP or deployment policy into Hashavatar.
@@ -891,7 +891,7 @@ policy remain application-owned.
 
 **Status:** Implemented for testing. See [AVIF admission](../AVIF_ADMISSION.md)
 for the provider decision, lossless contract and measured costs. GitHub
-checks passed; see the [review](../../security/pentest/v2.0.0-alpha.8.md).
+checks passed; see the [review](../../security/pentest/v2.0.0.md#review-history).
 
 **Goal:** Ship AVIF as a securely admitted, explicit output feature.
 
@@ -915,7 +915,7 @@ waits rather than weakening policy or shipping a misleading feature.
 ### v2.0.0-alpha.9 - GPU Backend Boundary
 
 **Status:** [V1 protocol and preflight](../GPU_CONTRACT.md) implemented.
-[External review](../../security/pentest/v2.0.0-alpha.9.md) passed for the
+[External review](../../security/pentest/v2.0.0.md#review-history) passed for the
 checkpoint. GitHub green after the follow-up CodeQL fix.
 
 **Goal:** Establish an optional GPU crate without exposing mutable scene

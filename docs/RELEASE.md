@@ -39,8 +39,9 @@ scripts/release_crates.py --prepare-only
    this version. Never carry checksums across a version change.
 3. Confirm downstream tests, independent review and GitHub results on the
    promoted revision. Record the permanent PASS evidence using the
-   [report format](../security/pentest/README.md) in
-   `security/pentest/v2.0.0.md`. Its reviewed range must end at the full
+   [report format](../security/pentest/README.md) in the
+   [consolidated report](../security/pentest/v2.0.0.md), preserving its
+   checkpoint history. Its reviewed range must end at the full
    reviewed SHA. The publisher accepts HEAD or its immediate parent when
    the only subsequent change is that report. Check CI again.
 4. Only with explicit release approval, create a signed annotated `v2.0.0`

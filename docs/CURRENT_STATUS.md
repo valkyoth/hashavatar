@@ -26,6 +26,7 @@ on the implementation checkpoint. Tagging and publication are separate steps.
 ## Verification
 
 Development uses Rust 1.101.0, minimum Rust 1.90.0 and Cargo resolver 3.
-See [verification](VERIFICATION.md) and the [review history](../security/pentest/README.md).
+See [verification](VERIFICATION.md), the [release notes](../release-notes/RELEASE_NOTES_2.0.0.md)
+and the [review history](../security/pentest/v2.0.0.md#review-history).
 The verified implementation commit is `ec27947`. Repeat the
 [release checks](RELEASE.md#stable-promotion) on the promoted revision.
